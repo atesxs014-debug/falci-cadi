@@ -1,0 +1,78 @@
+{
+  "expo": {
+    "name": "Falcı Cadı",
+    "slug": "falci-cadi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.falcicadi",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Fincanının ve avucunun fotoğrafını çekmek için kameraya ihtiyacımız var.",
+        "NSPhotoLibraryUsageDescription": "Fincan fotoğrafını galeriden seçebilmen için.",
+        "NSUserTrackingUsageDescription": "Sana daha uygun reklamlar gösterebilmek için."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#1A0B33",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "app.falcicadi",
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-web-browser",
+      "expo-audio",
+      "expo-sharing",
+      "expo-font",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-8175359886383035~2205478895",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#f3c868"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Fincanının ve avucunun fotoğrafını çekmek için kameraya ihtiyacımız var."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220,
+          "backgroundColor": "#140A26"
+        }
+      ]
+    ],
+    "scheme": "falcicadi",
+    "backgroundColor": "#1a0b2e",
+    "extra": {
+      "supabaseUrl": "https://htktygkmkhtzkjbrkvqt.supabase.co",
+      "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh0a3R5Z2tta2h0emtqYnJrdnF0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDM3MzUsImV4cCI6MjExMjcxOTczNX0.Zt2YKFt3um1b0_bNwdu7IHOREqyRPcpm1Av-UTqOtlw",
+      "admobRewardedAndroid": "ca-app-pub-8175359886383035/2090762970",
+      "admobRewardedIos": "",
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}

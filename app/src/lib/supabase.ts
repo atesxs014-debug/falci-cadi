@@ -1,0 +1,73 @@
+import "react-native-url-polyfill/auto";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createClient } from "@supabase/supabase-js";
+import Constants from "expo-constants";
+import { AppState } from "react-native";
+
+const ek = (Constants.expoConfig?.extra ?? {}) as { supabaseUrl: string; supabaseAnonKey: string };
+
+export const supabase = createClient(ek.supabaseUrl, ek.supabaseAnonKey, {
+  auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: "pkce" },
+});
+
+AppState.addEventListener("change", (durum) => {
+  if (durum === "active") supabase.auth.startAutoRefresh();
+  else supabase.auth.stopAutoRefresh();
+});
+
+export type Profil = {
+  id: string;
+  ad: string | null;
+  dogum_tarihi: string | null;
+  dogum_saati: string | null;
+  dogum_yeri: string | null;
+  cinsiyet: string | null;
+  iliski: string | null;
+  gunes_burcu: string | null;
+  yukselen: string | null;
+  ay_burcu: string | null;
+  fal_hakki: number;
+  sirdas_bitis: string | null;
+  sirdas_son_bedava: string | null;
+  davet_kodu: string;
+  davet_eden: string | null;
+  seri_gun: number;
+  son_reklam_fali: string | null;
+  bildirim_izni: boolean;
+  yas_onay: boolean;
+  kvkk_onay_at: string | null;
+};
+
+export type FalTuru = "kahve" | "tarot" | "ruya" | "el" | "ask" | "yildizname";
+
+export type Fal = {
+  id: string;
+  tur: FalTuru;
+  girdi: Record<string, any>;
+  durum: "hazirlaniyor" | "hazir" | "hata";
+  yorum: string | null;
+  ozet: string | null;
+  puanlar: { ask: number; kariyer: number; saglik: number; kismet: number } | null;
+  semboller: string[] | null;
+  hazir_olma_zamani: string;
+  cikti: boolean | null;
+  olusturuldu: string;
+};
+
+export type Urun = { ad: string; fiyat: number; fal?: number; gun?: number };
+
+export const sirdasMi = (p?: Profil | null) => !!p?.sirdas_bitis && new Date(p.sirdas_bitis) > new Date();
+
+/** Edge function çağrısı; hata durumunda Türkçe mesajla Error fırlatır. */
+export async function fonksiyon<T>(ad: string, govde?: unknown): Promise<T> {
+  const { data, error } = await supabase.functions.invoke(ad, { body: govde as Record<string, unknown> });
+  if (error) {
+    let mesaj = "Bir şeyler ters gitti, tekrar dener misin?";
+    try {
+      const ic = await (error as { context?: Response }).context?.json();
+      if (ic?.hata) mesaj = ic.hata;
+    } catch {}
+    throw new Error(mesaj);
+  }
+  return data as T;
+}

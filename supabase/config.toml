@@ -1,0 +1,9 @@
+# Supabase CLI ayarları (yalnızca fonksiyonlar için gerekli kısım)
+[functions.shopier-webhook]
+verify_jwt = false
+
+[functions.reklam-dogrula]
+verify_jwt = false
+
+[functions.gunluk-fisilti]
+verify_jwt = false

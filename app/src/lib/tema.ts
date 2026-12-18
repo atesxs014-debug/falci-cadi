@@ -1,0 +1,30 @@
+export const renk = {
+  arka: "#1a0b2e",
+  arkaKoyu: "#0d0618",
+  arkaUst: "#3a1760",
+  kart: "#2b1548",
+  kartAlt: "#190c2c",
+  kenar: "rgba(107,63,160,0.35)",
+  altin: "#f3c868",
+  altinKoyu: "#d39b2e",
+  altinAcik: "#ffe08a",
+  mor: "#b77cff",
+  morKoyu: "#7c3aed",
+  lila: "#c9a8ff",
+  pembe: "#f472b6",
+  yesil: "#4ade80",
+  kirmizi: "#f87171",
+  metin: "#efe6ff",
+  soluk: "#b9a6d6",
+  cokSoluk: "#8f7bb0",
+  yazi: "#2a1446",
+};
+
+export const yazi = {
+  baslik: "Cinzel_700Bold",
+  normal: "Poppins_400Regular",
+  orta: "Poppins_500Medium",
+  kalin: "Poppins_600SemiBold",
+  cokKalin: "Poppins_700Bold",
+  siyah: "Poppins_800ExtraBold",
+};

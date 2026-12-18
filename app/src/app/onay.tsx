@@ -1,0 +1,70 @@
+import * as WebBrowser from "expo-web-browser";
+import { useState } from "react";
+import { Pressable, Text, View } from "react-native";
+import { Cadi } from "@/components/Cadi";
+import { Ikon } from "@/components/Ikon";
+import { Dugme, Ekran, Kart, T } from "@/components/Ui";
+import { bildirimIzniAl } from "@/lib/bildirim";
+import { useOturum } from "@/lib/oturum";
+import { supabase } from "@/lib/supabase";
+import { BELGE_ADRESI } from "@/lib/sabit";
+import { renk, yazi } from "@/lib/tema";
+
+
+
+function Kutu({ secili, onPress, children }: { secili: boolean; onPress: () => void; children: React.ReactNode }) {
+  return (
+    <Pressable onPress={onPress} style={{ flexDirection: "row", gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.06)" }}>
+      <View style={{ width: 22, height: 22, borderRadius: 6, alignItems: "center", justifyContent: "center", backgroundColor: secili ? renk.altin : "transparent", borderWidth: secili ? 0 : 1.5, borderColor: renk.mor }}>
+        {secili && <Ikon ad="tik" boyut={14} renk={renk.yazi} />}
+      </View>
+      <View style={{ flex: 1 }}>{children}</View>
+    </Pressable>
+  );
+}
+
+export default function Onay() {
+  const { profil, yenile } = useOturum();
+  const [yas, setYas] = useState(false);
+  const [kvkk, setKvkk] = useState(false);
+  const [kosul, setKosul] = useState(false);
+  const [bildirim, setBildirim] = useState(false);
+  const [bekle, setBekle] = useState(false);
+  const link = (yol: string) => () => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/${yol}`);
+  const metin = { color: renk.metin, fontFamily: yazi.normal, fontSize: 12.5, lineHeight: 18 };
+  const altin = { color: renk.altin, fontFamily: yazi.cokKalin };
+
+  return (
+    <Ekran>
+      <View style={{ alignItems: "center", marginTop: 10 }}>
+        <Cadi genislik={160} />
+        <T tur="baslik" style={{ fontSize: 24, color: renk.altin }}>Falcı Cadı</T>
+        <T tur="soluk" style={{ marginTop: 4 }}>Hoş geldin güzel ruh, başlamadan önce…</T>
+      </View>
+      <Kart style={{ marginTop: 16, paddingVertical: 4 }}>
+        <Kutu secili={yas} onPress={() => setYas(!yas)}><Text style={[metin, { fontFamily: yazi.cokKalin }]}>18 yaşından büyüğüm.</Text></Kutu>
+        <Kutu secili={kvkk} onPress={() => setKvkk(!kvkk)}>
+          <Text style={metin}><Text style={altin} onPress={link("kvkk")}>KVKK Aydınlatma Metni</Text>’ni okudum. Fotoğraflarımın, mesajlarımın ve doğum bilgilerimin fal yorumu için yurt dışındaki hizmet sağlayıcılara aktarılmasına <Text style={altin} onPress={link("acik-riza")}>açık rıza</Text> veriyorum.</Text>
+        </Kutu>
+        <Kutu secili={kosul} onPress={() => setKosul(!kosul)}>
+          <Text style={metin}><Text style={altin} onPress={link("kosullar")}>Kullanım Koşulları</Text>’nı ve <Text style={altin} onPress={link("mesafeli-satis")}>Mesafeli Satış Sözleşmesi</Text>’ni kabul ediyorum.</Text>
+        </Kutu>
+        <Kutu secili={bildirim} onPress={() => setBildirim(!bildirim)}>
+          <Text style={metin}>Günün fısıltısı ve kampanyalar için bildirim almak istiyorum. <Text style={{ color: renk.cokSoluk }}>(isteğe bağlı)</Text></Text>
+        </Kutu>
+      </Kart>
+      <Kart style={{ marginTop: 10, flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 10 }}>
+        <Ikon ad="isilti" boyut={18} renk={renk.altin} />
+        <T tur="soluk" style={{ flex: 1, fontSize: 11.5 }}>Fallar ve yorumlar eğlence amaçlıdır; kesinlik içermez.</T>
+      </Kart>
+      <Dugme yazi="Devam Et" style={{ marginTop: 16 }} devreDisi={!(yas && kvkk && kosul)} yukleniyor={bekle} onPress={async () => {
+        if (!profil) return;
+        setBekle(true);
+        await supabase.from("profiller").update({ yas_onay: true, kvkk_onay_at: new Date().toISOString() }).eq("id", profil.id);
+        if (bildirim) await bildirimIzniAl(profil.id);
+        await yenile();
+        setBekle(false);
+      }} />
+    </Ekran>
+  );
+}

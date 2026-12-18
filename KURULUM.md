@@ -1,0 +1,185 @@
+# Falcı Cadı — Kurulum Rehberi
+
+Bu rehber, kodu çalışır hâle getirip mağazaya göndermek için gereken adımları sırayla anlatır.
+Toplam süre: hesaplar hazırsa yaklaşık 1 gün; mağaza onayları ayrıca 1–7 gün sürer.
+
+## 0. Klasörler
+
+| Klasör | Ne |
+|---|---|
+| `app/` | Mobil uygulama (Expo / React Native, Android + iOS) |
+| `supabase/` | Veritabanı (migrations) ve sunucu fonksiyonları (functions) |
+| `panel/` | Yönetim paneli (web, Vite + React) |
+| `yasal/` | KVKK, kullanım koşulları, mesafeli satış, gizlilik taslakları |
+| `fncheck/` | Sunucu fonksiyonlarının tür kontrolü için yardımcı (yayına çıkmaz) |
+
+Bilgisayarında **Node.js 22+** ve **Git** kurulu olmalı.
+
+## 1. Açman gereken hesaplar ve aylık maliyet fikri
+
+| Hizmet | Ne için | Ücret |
+|---|---|---|
+| [Supabase](https://supabase.com) | Veritabanı, giriş, dosya, sunucu fonksiyonları | Başlangıçta ücretsiz, büyüyünce Pro $25/ay |
+| [Anthropic Console](https://console.anthropic.com) | Fal ve sohbet yorumları (Claude Opus 5.5) | Kullandıkça. Bir fal yaklaşık 3–6 bin token ≈ birkaç cent |
+| [Shopier](https://www.shopier.com) | Kartla ödeme | Satış başına komisyon |
+| [Google AdMob](https://admob.google.com) | Ödüllü reklamlar | Ücretsiz, gelir getirir |
+| [ElevenLabs](https://elevenlabs.io) | Sesli yorum | Aylık paket, $5'tan başlar |
+| SMS sağlayıcı (Twilio, Vonage veya MessageBird) | Telefonla giriş kodu | SMS başına |
+| [Expo / EAS](https://expo.dev) | Uygulamayı derleyip mağazaya göndermek | Ücretsiz plan yeterli |
+| Google Play Console | Android mağazası | Tek seferlik $25 |
+| Apple Developer | iOS mağazası, Apple ile giriş | Yıllık $99 |
+| Alan adı `falcicadi.app` | Yasal metinlerin yayını | Yıllık ~$15 |
+
+## 2. Supabase
+
+```bash
+npm i -g supabase
+supabase login
+supabase link --project-ref PROJE_ID        # supabase.com'da yeni proje açınca verilen kimlik
+supabase db push                             # supabase/migrations içindeki tabloları kurar
+```
+
+Bölge olarak **Frankfurt (eu-central-1)** seç; KVKK metninde de bu bölge yazmalı.
+
+### Gizli anahtarlar (secrets)
+
+```bash
+supabase secrets set \
+  ANTHROPIC_API_KEY=sk-ant-... \
+  SHOPIER_API_KEY=... \
+  SHOPIER_API_SECRET=... \
+  ELEVENLABS_API_KEY=... \
+  ELEVENLABS_SES_ID=... \
+  ADMOB_REKLAM_BIRIMLERI=ca-app-pub-XXX/111,ca-app-pub-XXX/222   # Android ve iOS ödüllü reklam birimleri
+# isteğe bağlı: SHOPIER_WEBSITE_INDEX=1  ELEVENLABS_MODEL=eleven_multilingual_v2
+```
+
+`SUPABASE_URL` ve `SUPABASE_SERVICE_ROLE_KEY` Supabase tarafından otomatik verilir.
+
+### Fonksiyonları yayınla
+
+```bash
+supabase functions deploy
+```
+
+`supabase/config.toml` dosyası Shopier, AdMob ve günlük fısıltı uç noktalarının giriş istemeden çalışmasını ayarlar; bunlar kendi imzalarıyla doğrulanır.
+
+### Kendini yönetici yap
+
+Uygulamadan veya Supabase panelinden (Authentication → Users → Add user, e-posta + şifre) bir hesap aç, sonra SQL Editor'de:
+
+```sql
+insert into yoneticiler (user_id) select id from auth.users where email = 'senin@epostan.com';
+```
+
+## 3. Giriş yöntemleri (Supabase → Authentication → Providers)
+
+- **Email**: açık kalsın (yalnızca yönetim paneline giriş için).
+- **Phone**: aç, SMS sağlayıcının bilgilerini gir.
+- **Google**: Google Cloud Console'da OAuth istemcisi oluştur, Client ID/Secret'ı gir.
+- **Apple**: Apple Developer'da Services ID ve anahtar oluştur. iOS'ta Google ile giriş varsa Apple ile giriş de **zorunludur**.
+- Authentication → URL Configuration → **Redirect URLs** listesine ekle: `falcicadi://**`
+
+## 4. Shopier
+
+1. Shopier hesabında **API erişimi** (kullanıcı adı / şifre) bilgilerini al ve yukarıdaki secrets'a yaz.
+2. Shopier panelinde **geri dönüş (callback) adresi** olarak şunu gir:
+   `https://htktygkmkhtzkjbrkvqt.supabase.co/functions/v1/shopier-geri-donus`
+3. Shopier'den küçük bir gerçek ödeme yapıp fal hakkının geldiğini doğrula.
+
+> **Önemli:** Shopier imza formatı, yaygın kullanılan açık kaynak kütüphaneden alındı (`random_nr + sipariş no + tutar + para birimi`, HMAC-SHA256). Canlıya çıkmadan önce Shopier'in sana verdiği güncel entegrasyon dokümanıyla karşılaştır. Kod: `supabase/functions/odeme-baslat` ve `shopier-geri-donus`.
+
+## 5. AdMob
+
+1. AdMob'da Android ve iOS için birer uygulama ve birer **Ödüllü (Rewarded)** reklam birimi oluştur.
+2. `app/app.json` içinde:
+   - `react-native-google-mobile-ads` eklentisindeki `androidAppId` / `iosAppId` değerlerini kendi uygulama kimliklerinle değiştir (şu an Google'ın **test** kimlikleri var).
+   - `extra.admobRewardedAndroid` / `extra.admobRewardedIos` alanlarına reklam birimi kimliklerini yaz.
+3. Her reklam biriminde **Sunucu tarafı doğrulama (SSV)** aç, adres:
+   `https://htktygkmkhtzkjbrkvqt.supabase.co/functions/v1/reklam-dogrula`
+   Reklam ödülü yalnızca bu doğrulama gelince ve yalnızca `ADMOB_REKLAM_BIRIMLERI` içindeki birimlerden gelirse sayılır; böylece hile yapılamaz.
+
+## 6. ElevenLabs (sesli yorum)
+
+Voice Library'den Türkçe konuşabilen, sıcak bir kadın sesi seç ya da kendi sesini oluştur; **Voice ID**'yi `ELEVENLABS_SES_ID` olarak kaydet. Ticari kullanım için ücretli plan gerekir.
+
+## 7. Mobil uygulama
+
+```bash
+cd app
+npm install
+```
+
+`app/app.json` → `extra` bölümünü doldur:
+
+```json
+"supabaseUrl": "https://htktygkmkhtzkjbrkvqt.supabase.co",
+"supabaseAnonKey": "Supabase → Project Settings → API → anon key",
+"eas": { "projectId": "eas init komutunun verdiği kimlik" }
+```
+
+Telefonda denemek için (reklam ve bildirim modülleri Expo Go'da çalışmaz, geliştirme sürümü gerekir):
+
+```bash
+npm i -g eas-cli
+eas login
+eas init
+eas build --profile development --platform android   # çıkan APK'yı telefona kur
+npx expo start --dev-client
+```
+
+Mağaza sürümü:
+
+```bash
+eas build --platform android      # Google Play için .aab
+eas build --platform ios          # App Store için
+eas submit --platform android
+eas submit --platform ios
+```
+
+Bildirimlerin çalışması için EAS'ta Android FCM anahtarı ve iOS push sertifikası tanımlanmalı (`eas credentials`).
+
+## 8. Yönetim paneli
+
+```bash
+cd panel
+cp .env.example .env      # Supabase adresi ve anon key'i yaz
+npm install
+npm run dev               # bilgisayarda açmak için
+npm run build             # dist/ klasörünü Netlify, Vercel veya Cloudflare Pages'e yükle
+```
+
+Panelde: günlük ciro ve fal sayıları, kullanıcı arama ve elle fal hakkı ekleme, satış listesi, destek taleplerine yanıt, herkese bildirim gönderme, fiyat ve kural ayarları (reklam sayısı, bekleme süresi, ücretsiz mesaj sayısı vb.). Fiyatı panelden değiştirdiğinde uygulama yeni fiyatı hemen gösterir.
+
+### Panel güvenliği
+
+Yönetici hesabında Supabase **iki adımlı doğrulamayı (MFA)** aç ve güçlü bir şifre kullan. Bu hesap ele geçirilirse fiyatlar ve fal hakları değiştirilebilir.
+
+## 9. Yasal metinler
+
+`yasal/` klasöründeki taslakları avukata kontrol ettir, köşeli parantezli yerleri doldur ve `falcicadi.app` sitesinde şu adreslerde yayınla: `/kvkk`, `/acik-riza`, `/kosullar`, `/mesafeli-satis`, `/gizlilik`. Ayrıca:
+
+- Şahıs şirketi veya limited şirket ile vergi kaydı (Shopier de bunu ister).
+- VERBİS kaydı gerekip gerekmediğini muhasebecine/avukatına sor.
+- Yurt dışına veri aktarımı (Anthropic, ElevenLabs, Supabase) için KVKK m. 9 kapsamında standart sözleşme veya açık rıza yolunu netleştir.
+
+## 10. Mağaza kuralları (dikkat)
+
+- **Google Play:** Türkiye'de dijital ürünlerin Google Play Faturalandırma dışında (ör. Shopier) satılmasına, Google'ın duyurusuna göre **31 Aralık 2026'dan itibaren** belirli şartlar ve hizmet ücretiyle izin veriliyor. Göndermeden önce Play Console'da Türkiye için "alternatif faturalandırma / harici bağlantı" programına kaydol ve güncel şartları oku.
+- **App Store:** Apple'ın Türkiye için dijital ürünlerde harici ödemeye izni ayrı kontrol edilmeli. İzin yoksa iOS'ta Apple uygulama içi satın alma eklemek gerekir (bu kodda yok).
+- Her iki mağazada da yaş sınırı 18+, kategori "Eğlence", açıklamada "eğlence amaçlıdır" ifadesi kullan.
+- Gizlilik formlarında (Play "Data safety", App Store "Privacy Nutrition Label") toplanan verileri `yasal/gizlilik.md` ile uyumlu doldur.
+
+## 11. Yayından önce kontrol listesi
+
+- [ ] Shopier'de gerçek küçük bir ödeme, hakkın gelmesi, panelde satışın görünmesi
+- [ ] 3 reklam izleyip ücretsiz fal, 8 saat kuralının işlemesi
+- [ ] Her fal türünden birer deneme, sesli dinleme, paylaşım kartı
+- [ ] Sohbette 5 mesaj sınırı ve Sırdaş üyelikte sınırsız sohbet
+- [ ] Bildirim izni, sabah 09:00 günlük fal bildirimi, "falın hazır" bildirimi
+- [ ] Hesap silme
+- [ ] AdMob test kimliklerinin gerçek kimliklerle değiştirilmesi
+
+## Yorum motoru hakkında
+
+Fal yorumları **Claude Sonnet 5.5**, sohbet ve günün fısıltısı **Claude Haiku 5.5** ile hazırlanır (Supabase secret `FAL_MODELI` / `SOHBET_MODELI` ile değiştirilebilir) (`supabase/functions/_shared/cadi.ts`). Güvenlik sınıflandırıcısı bir isteği reddederse, istek otomatik olarak uygun bir yedek modele yönlendirilir (`fallbacks: "default"`); böylece kullanıcı boş yorum görmez. Hata olursa kullanıcının hakkı iade edilir.
