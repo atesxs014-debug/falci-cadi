@@ -72,7 +72,10 @@
       "admobRewardedIos": "",
       "eas": {
         "projectId": ""
-      }
+      },
+      "girisYontemleri": [
+        "eposta"
+      ]
     }
   }
 }

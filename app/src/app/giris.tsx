@@ -1,6 +1,7 @@
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
+import Constants from "expo-constants";
 import { Alert, Platform, TextInput, View } from "react-native";
 import { Cadi } from "@/components/Cadi";
 import { Dugme, Ekran, s, T } from "@/components/Ui";
@@ -8,6 +9,10 @@ import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 WebBrowser.maybeCompleteAuthSession();
+
+// app.json → extra.girisYontemleri: Supabase'de açılan yöntemler ("eposta", "telefon", "google", "apple")
+const yontemler: string[] = ((Constants.expoConfig?.extra ?? {}) as { girisYontemleri?: string[] }).girisYontemleri ?? ["eposta"];
+const acik = (y: string) => yontemler.includes(y);
 
 async function sosyalGiris(saglayici: "google" | "apple") {
   const donus = Linking.createURL("giris");
@@ -22,7 +27,9 @@ async function sosyalGiris(saglayici: "google" | "apple") {
 }
 
 export default function Giris() {
-  const [asama, setAsama] = useState<"secim" | "telefon" | "kod">("secim");
+  const [asama, setAsama] = useState<"secim" | "telefon" | "kod" | "eposta">("secim");
+  const [eposta, setEposta] = useState("");
+  const [sifre, setSifre] = useState("");
   const [tel, setTel] = useState("+90");
   const [kod, setKod] = useState("");
   const [bekle, setBekle] = useState(false);
@@ -45,9 +52,29 @@ export default function Giris() {
 
       {asama === "secim" && (
         <View style={{ gap: 10 }}>
-          <Dugme yazi="Telefon Numarasıyla Devam Et" ikon="kilit" onPress={() => setAsama("telefon")} />
-          <Dugme yazi="Google ile Devam Et" tur="cizgi" onPress={() => calistir(() => sosyalGiris("google"))} yukleniyor={bekle} />
-          {Platform.OS === "ios" && <Dugme yazi="Apple ile Devam Et" tur="cizgi" onPress={() => calistir(() => sosyalGiris("apple"))} />}
+          {acik("eposta") && <Dugme yazi="E-posta ile Devam Et" ikon="kilit" onPress={() => setAsama("eposta")} />}
+          {acik("telefon") && <Dugme yazi="Telefon Numarasıyla Devam Et" tur={acik("eposta") ? "cizgi" : undefined} onPress={() => setAsama("telefon")} />}
+          {acik("google") && <Dugme yazi="Google ile Devam Et" tur="cizgi" onPress={() => calistir(() => sosyalGiris("google"))} yukleniyor={bekle} />}
+          {acik("apple") && Platform.OS === "ios" && <Dugme yazi="Apple ile Devam Et" tur="cizgi" onPress={() => calistir(() => sosyalGiris("apple"))} />}
+        </View>
+      )}
+
+      {asama === "eposta" && (
+        <View style={{ gap: 10 }}>
+          <T style={s.etiket}>E-posta adresin</T>
+          <TextInput style={s.girdi} value={eposta} onChangeText={setEposta} keyboardType="email-address" autoCapitalize="none" autoComplete="email" placeholder="ornek@mail.com" placeholderTextColor={renk.cokSoluk} />
+          <T style={s.etiket}>Şifre (en az 6 karakter)</T>
+          <TextInput style={s.girdi} value={sifre} onChangeText={setSifre} secureTextEntry autoCapitalize="none" placeholder="••••••" placeholderTextColor={renk.cokSoluk} />
+          <Dugme yazi="Giriş Yap" yukleniyor={bekle} devreDisi={!eposta.includes("@") || sifre.length < 6} onPress={() => calistir(async () => {
+            const { error } = await supabase.auth.signInWithPassword({ email: eposta.trim().toLowerCase(), password: sifre });
+            if (error) throw new Error(/confirm/i.test(error.message) ? "E-postana gelen bağlantıyla hesabını onayla" : "E-posta ya da şifre hatalı. Hesabın yoksa “Hesap Oluştur”a bas.");
+          })} />
+          <Dugme yazi="Hesap Oluştur" tur="cizgi" devreDisi={bekle || !eposta.includes("@") || sifre.length < 6} onPress={() => calistir(async () => {
+            const { data, error } = await supabase.auth.signUp({ email: eposta.trim().toLowerCase(), password: sifre });
+            if (error) throw new Error(/registered|exists/i.test(error.message) ? "Bu e-postayla zaten hesap var, “Giriş Yap”a bas." : /password/i.test(error.message) ? "Şifre en az 6 karakter olmalı" : "Hesap oluşturulamadı, tekrar dene");
+            if (!data.session) Alert.alert("Neredeyse bitti", "E-postana gelen bağlantıyla hesabını onayla, sonra buradan giriş yap.");
+          })} />
+          <Dugme yazi="Geri" tur="cizgi" onPress={() => setAsama("secim")} />
         </View>
       )}
 
