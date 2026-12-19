@@ -1,0 +1,33 @@
+name: Android tani (gecici)
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/android-tani.yml"]
+permissions: { contents: read }
+jobs:
+  tani:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy: { fail-fast: false, matrix: { api: [30, 31, 33] } }
+    steps:
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download surum-9 -R ${{ github.repository }} -p falci-cadi.apk -O app.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb shell getprop ro.product.cpu.abilist
+            adb install -r app.apk
+            adb shell dumpsys package app.falcicadi | grep -iE "primaryCpuAbi|secondaryCpuAbi|nativeLibrary" || true
+            adb logcat -c
+            adb shell am start -W -n app.falcicadi/.MainActivity || true
+            sleep 40
+            adb shell pidof app.falcicadi || echo YOK
+            adb logcat -d > l.txt || true
+            grep -iE "falcicadi|DEBUG  |libc  |F libc|crash_dump|has died|SIGSEGV|SIGILL|ndk_translation|houdini|ReactNativeJS|AndroidRuntime" l.txt | grep -v "Monkey" | head -150 || true
