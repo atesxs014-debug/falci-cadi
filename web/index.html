@@ -36,6 +36,7 @@
 <script src="/ortak.js"></script>
 <script>
   const kod = (new URLSearchParams(location.search).get("davet") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16);
+  FALCI.uygulamayaYonlendir("");
   FALCI.davetKutusu(document.getElementById("davet"), kod);
   FALCI.magazaDugmeleri(document.getElementById("magaza"));
 </script>

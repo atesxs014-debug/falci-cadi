@@ -194,4 +194,8 @@ Supabase'in kendi alan adı HTML sayfası sunmadığı için ayrı bir yerde yay
 2. Çıkan adresi (ör. `https://falci-cadi.pages.dev` veya kendi alan adın) `app/app.json` → `extra.paylasimAdresi` alanına yaz ve uygulamayı yeniden derle.
 3. Uygulama mağazalara çıkınca `web/ayar.js` içindeki `googlePlay` / `appStore` linklerini doldur.
 
+Link telefonda açılınca önce uygulamayı açmayı dener (`falcicadi://f/{kod}` → uygulamadaki `f/[kod]` ekranı); uygulama yüklü değilse
+1,5 sn sonra telefona göre Google Play / App Store'a gider (linkler `web/ayar.js`'te). Mağaza linki yoksa ya da bilgisayardaysa fal sayfası görünür.
+Mağazalara çıkınca daha pürüzsüz geçiş için Universal Links (iOS, Apple Team ID gerekir) ve Android App Links (imza SHA-256 gerekir) eklenebilir.
+
 Veritabanı tarafı: `fallar.paylasim_kodu`, `fal_paylasim_ac` (sahibi kod alır) ve `paylasilan_fal` (herkes, yalnız özet + kısa alıntı + puanlar) — migration `20261219000000_fal_paylasim.sql`.

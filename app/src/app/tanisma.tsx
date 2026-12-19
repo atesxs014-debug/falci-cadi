@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
 import { Cadi } from "@/components/Cadi";
 import { Secim } from "@/components/Secim";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { ayBurcu, BURC_SEMBOL, gunesBurcu, SEHIRLER, tarihCoz, yukselen } from "@/lib/burc";
 import { useOturum } from "@/lib/oturum";
+import { BEKLEYEN_DAVET } from "@/lib/paylasim";
 import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -18,6 +20,8 @@ export default function Tanisma() {
   const [iliski, setIliski] = useState<string | null>(null);
   const [davetKodu, setDavetKodu] = useState("");
   const [bekle, setBekle] = useState(false);
+  // Paylaşılan bir fal linkinden geldiyse arkadaşının kodu hazır gelir.
+  useEffect(() => { AsyncStorage.getItem(BEKLEYEN_DAVET).then((k) => k && setDavetKodu((d) => d || k)); }, []);
 
   const t = tarihCoz(tarih);
   const saatGecerli = /^\d{1,2}:\d{2}$/.test(saat) ? saat : null;
@@ -36,7 +40,8 @@ export default function Tanisma() {
     // Arkadaşının davet kodu: ilk falına baktırınca ikinize de 1 fal hakkı.
     if (davetKodu.trim()) {
       const { data } = await supabase.rpc("davet_kodu_kullan", { kod: davetKodu.trim() });
-      if (!data) Alert.alert("Davet kodu", "Bu kod geçersiz görünüyor. Profil sayfasından sonra tekrar girebilirsin.");
+      if (data) await AsyncStorage.removeItem(BEKLEYEN_DAVET);
+      else Alert.alert("Davet kodu", "Bu kod geçersiz görünüyor. Profil sayfasından sonra tekrar girebilirsin.");
     }
     setBekle(false);
     yenile();

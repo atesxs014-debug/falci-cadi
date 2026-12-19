@@ -25,6 +25,8 @@ function Gezinti() {
   const tanisti = !!profil?.dogum_tarihi;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: renk.arka }, animation: "fade" }}>
+      {/* Paylaşılan fal linki: girişli ya da girişsiz herkes görebilir. */}
+      <Stack.Screen name="f/[kod]" />
       <Stack.Protected guard={!girisli}>
         <Stack.Screen name="giris" />
       </Stack.Protected>

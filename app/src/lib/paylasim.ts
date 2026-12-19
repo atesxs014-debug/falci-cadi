@@ -2,6 +2,9 @@ import { falLinki, uygulamaLinki } from "./sabit";
 import type { Fal } from "./supabase";
 import { TUR_BILGI } from "./turler";
 
+/** Paylaşılan fal linkinden gelen arkadaş davet kodu; kayıt ekranında kendiliğinden doldurulur. */
+export const BEKLEYEN_DAVET = "bekleyen_davet_kodu";
+
 /** Yorumun ilk bir iki cümlesi: merak uyandıracak kadar, hepsini vermeden. */
 export function kisaYorum(yorum: string | null | undefined, sinir = 170) {
   // Başlıkları at; ilk paragraf genelde selam + niyetin tekrarı olduğundan, birden çok paragraf varsa atla

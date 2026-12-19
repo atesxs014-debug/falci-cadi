@@ -38,6 +38,8 @@
   const parca = location.pathname.split("/").filter(Boolean);
   const kod = (new URLSearchParams(location.search).get("k") || (parca[0] === "f" ? parca[1] : "") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16);
 
+  if (kod) FALCI.uygulamayaYonlendir("f/" + kod);
+
   let fal = null;
   if (kod) {
     try {
@@ -94,6 +96,7 @@
     kutu.appendChild(k);
     document.getElementById("cagri").textContent = fal.tur === "kahve" ? "Senin fincanında neler var?" : fal.tur === "tarot" ? "Senin kartların ne söylüyor?" : fal.tur === "ask" ? "Senin aşk uyumun kaç?" : "Cadı Falı senin için ne fısıldayacak?";
   }
+  if (kod) FALCI.uygulamadaAcDugmesi(document.getElementById("davet"), "f/" + kod);
   FALCI.davetKutusu(document.getElementById("davet"), fal && fal.davet_kodu);
   FALCI.magazaDugmeleri(document.getElementById("magaza"));
 })();

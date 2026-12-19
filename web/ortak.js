@@ -30,5 +30,32 @@
     kutu.appendChild(satir);
   }
 
-  window.FALCI = { el, magazaDugmeleri, davetKutusu };
+  /**
+   * Telefonda link açılınca: önce uygulamayı açmayı dener (falcicadi://yol);
+   * uygulama yüklü değilse ~1,5 sn sonra telefona göre Google Play / App Store'a gider.
+   * Mağaza linki henüz yoksa ya da bilgisayardaysa sayfa olduğu gibi kalır.
+   */
+  function uygulamayaYonlendir(yol) {
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/i.test(ua), android = /Android/i.test(ua);
+    if (!ios && !android) return;
+    const magaza = ios ? A.appStore : A.googlePlay;
+    let gitti = false;
+    const birak = () => { if (document.hidden) gitti = true; };
+    document.addEventListener("visibilitychange", birak);
+    window.addEventListener("pagehide", () => { gitti = true; });
+    location.href = A.sema + "://" + yol;
+    setTimeout(() => {
+      document.removeEventListener("visibilitychange", birak);
+      if (!gitti && !document.hidden && magaza) location.href = magaza;
+    }, 1500);
+  }
+
+  function uygulamadaAcDugmesi(kutu, yol) {
+    const a = el("a", "dugme dolu", "Uygulamada aç");
+    a.href = A.sema + "://" + yol;
+    kutu.appendChild(a);
+  }
+
+  window.FALCI = { el, magazaDugmeleri, davetKutusu, uygulamayaYonlendir, uygulamadaAcDugmesi };
 })();
