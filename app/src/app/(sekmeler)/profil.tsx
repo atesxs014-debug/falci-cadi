@@ -23,6 +23,7 @@ function Satir({ ikon, yazi: metin, sag, onPress }: { ikon: IkonAdi; yazi: strin
 export default function Profil() {
   const { profil, yenile } = useOturum();
   const [kod, setKod] = useState("");
+  const [hediye, setHediye] = useState("");
   if (!profil) return null;
   const sirdas = sirdasMi(profil);
 
@@ -34,6 +35,16 @@ export default function Profil() {
     const { data } = await supabase.rpc("davet_kodu_kullan", { kod });
     Alert.alert("Davet kodu", data ? "Kod kaydedildi! İlk falını baktırınca ikinize de 1 fal hakkı gelecek." : "Kod geçersiz ya da daha önce bir kod girmişsin.");
     if (data) { setKod(""); yenile(); }
+  };
+
+  const hediyeGir = async () => {
+    const { data, error } = await supabase.rpc("kod_kullan", { p_kod: hediye.trim() });
+    const r = data as { gecerli: boolean; tur?: string; kod?: string; mesaj: string } | null;
+    if (error || !r) return Alert.alert("Kod", "Kod kontrol edilemedi, tekrar dene.");
+    if (!r.gecerli) return Alert.alert("Kod", r.mesaj);
+    setHediye("");
+    if (r.tur === "indirim") return router.push(`/odeme?kod=${encodeURIComponent(r.kod!)}`);
+    Alert.alert("Hediye 🎁", r.mesaj); yenile();
   };
 
   const hesapSil = () => Alert.alert("Hesabımı sil", "Tüm fallarını, fotoğraflarını ve kalan fal haklarını kalıcı olarak sileceğiz. Emin misin?", [
@@ -91,6 +102,14 @@ export default function Profil() {
         )}
       </Kart>
 
+      <Kart style={{ marginTop: 12 }}>
+        <T tur="kalin">Hediye veya kampanya kodu</T>
+        <T tur="soluk" style={{ fontSize: 11 }}>Bedava fal kodun ya da indirim kodun varsa buraya gir</T>
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
+          <TextInput value={hediye} onChangeText={setHediye} autoCapitalize="characters" autoCorrect={false} placeholder="Kod" placeholderTextColor={renk.cokSoluk} style={[s.girdi, { flex: 1, paddingVertical: 9 }]} />
+          <Dugme yazi="Kullan" tur="cizgi" onPress={hediyeGir} devreDisi={hediye.trim().length < 3} />
+        </View>
+      </Kart>
       <Kart style={{ marginTop: 12, paddingVertical: 2 }}>
         <Satir ikon="zil" yazi="Günlük fal bildirimi" sag={<Switch value={profil.bildirim_izni} trackColor={{ true: renk.altinKoyu }} onValueChange={async (v) => {
           if (v) await bildirimIzniAl(profil.id);
