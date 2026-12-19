@@ -73,7 +73,9 @@ Deno.serve(async (req) => {
     return new Response("ok");
   }
 
-  const { error } = await yonetici().from("reklam_izlemeleri").insert({ user_id: kullaniciNo, islem_no: islem });
+  // Uygulama custom_data olarak bir nonce gönderir; reklam-izle de aynı nonce'u kullanır, böylece ödül iki kez sayılmaz.
+  const nonce = p.get("custom_data");
+  const { error } = await yonetici().from("reklam_izlemeleri").insert({ user_id: kullaniciNo, islem_no: nonce ? `n:${nonce}` : islem });
   if (error && error.code !== "23505") { // 23505: aynı işlem daha önce kaydedilmiş
     console.error(error);
     return new Response("kaydedilemedi", { status: 500 });

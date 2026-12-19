@@ -1,6 +1,6 @@
 // Ödeme başlatır: sipariş kaydı açar, Shopier'de bu siparişe özel tek kullanımlık dijital ürün oluşturur
 // ve ürünün ödeme sayfası adresini döner. Ödeme onayı shopier-webhook fonksiyonuna gelir.
-import { ayar, cors, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
+import { ayar, cors, gerekli, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
 import { ic, shopier } from "../_shared/shopier.ts";
 
 type Urun = { ad: string; fiyat: number; fal?: number; gun?: number };
@@ -20,13 +20,24 @@ Deno.serve(async (req) => {
     .eq("user_id", k.id).eq("durum", "bekliyor").gte("olusturuldu", new Date(Date.now() - 3600_000).toISOString());
   if ((count ?? 0) >= 10) return hata("Çok fazla ödeme denemesi, biraz sonra tekrar dene", 429);
 
+  // Temizlik: 3 saatten eski, ödenmemiş siparişlerin Shopier ürünlerini kaldır (mağazada çöp ürün birikmesin).
+  const { data: eskiler } = await db.from("odemeler").select("siparis_no, shopier_urun_id")
+    .eq("durum", "bekliyor").not("shopier_urun_id", "is", null)
+    .lt("olusturuldu", new Date(Date.now() - 3 * 3600_000).toISOString()).limit(5);
+  for (const e of eskiler ?? []) {
+    await shopier(`/products/${encodeURIComponent(e.shopier_urun_id!)}`, { method: "DELETE" }).catch((h) => console.warn("eski ürün silinemedi", e.siparis_no, String(h)));
+    await db.from("odemeler").update({ durum: "basarisiz" }).eq("siparis_no", e.siparis_no).eq("durum", "bekliyor");
+  }
+
   const siparis = `CF-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
   const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar: u.fiyat, fal: u.fal ?? 0, gun: u.gun ?? 0 });
   if (error) return hata("Sipariş açılamadı", 500);
 
   try {
     const baslik = `${u.ad} · ${siparis}`;
-    const yanit = ic<{ id?: string | number; url?: string; link?: string }>(await shopier("/products", {
+    // Shopier ürün için görsel istiyor ("media is required"); kendi gorsel fonksiyonumuzu veriyoruz.
+    const gorsel = Deno.env.get("SHOPIER_URUN_GORSELI") ?? `${gerekli("SUPABASE_URL")}/functions/v1/gorsel/falci-cadi.png`;
+    const ham = ic<Record<string, unknown>>(await shopier("/products", {
       method: "POST",
       body: {
         title: baslik,
@@ -35,11 +46,20 @@ Deno.serve(async (req) => {
         priceData: { currency: "TRY", price: Math.round(Number(u.fiyat) * 100) / 100 },
         stockStatus: "inStock",
         stockQuantity: 1,
+        shippingPayer: "sellerPays",
+        media: [{ url: gorsel, type: "image", placement: 1 }],
       },
     }));
-    const adres = yanit.url ?? yanit.link;
-    if (!yanit.id || !adres) throw new Error(`Beklenmeyen Shopier yanıtı: ${JSON.stringify(yanit).slice(0, 300)}`);
-    await db.from("odemeler").update({ shopier_urun_id: String(yanit.id) }).eq("siparis_no", siparis);
+    const urunNesne = (typeof ham.product === "object" && ham.product ? ham.product : {}) as Record<string, unknown>;
+    const al = (...anahtarlar: string[]) => {
+      for (const a of anahtarlar) for (const o of [ham, urunNesne]) if (o[a] !== undefined && o[a] !== null && o[a] !== "") return String(o[a]);
+      return undefined;
+    };
+    const urunNo = al("id", "productId");
+    if (!urunNo) throw new Error(`Beklenmeyen Shopier yanıtı: ${JSON.stringify(ham).slice(0, 300)}`);
+    const adres = al("paymentUrl", "checkoutUrl", "url", "link", "buy_url") ?? `https://shopier.com/product/${urunNo}`;
+    console.log("Shopier ürünü açıldı", siparis, urunNo, adres, "alanlar:", Object.keys(ham).join(","));
+    await db.from("odemeler").update({ shopier_urun_id: urunNo }).eq("siparis_no", siparis);
     return json({ siparis_no: siparis, adres });
   } catch (e) {
     console.error("Shopier ürünü oluşturulamadı", siparis, e);

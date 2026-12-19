@@ -1,0 +1,28 @@
+// Uygulama ödüllü reklam bitince bunu çağırır. AdMob'un sunucu doğrulaması (reklam-dogrula) gecikir
+// ya da hiç gelmezse (test reklamları, yeni birim) sayaç yine ilerlesin diye.
+// Aynı reklam için iki yoldan gelen kayıt "n:<nonce>" işlem numarasıyla tekilleşir.
+import { ayar, cors, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const k = await kullanici(req);
+  if (!k) return hata("Giriş yapmalısın", 401);
+  const govde = await req.json().catch(() => null) as { nonce?: string } | null;
+  const nonce = String(govde?.nonce ?? "");
+  if (!/^[a-z0-9-]{12,64}$/i.test(nonce)) return hata("Geçersiz istek");
+
+  const db = yonetici();
+  const kural = await ayar<{ gereken_reklam: number; istemci_onay?: boolean }>(db, "reklam");
+  if (kural.istemci_onay === false) return json({ durum: "sunucu_dogrulamasi_bekleniyor" });
+
+  const { data: bekleyen } = await db.from("reklam_izlemeleri").select("olusturuldu")
+    .eq("user_id", k.id).eq("kullanildi", false).order("olusturuldu", { ascending: false });
+  if ((bekleyen?.length ?? 0) >= kural.gereken_reklam) return json({ durum: "tamam", izlenen: bekleyen!.length });
+  // Bir ödüllü reklam en az ~15 sn sürer; daha sık gelen istekler sayılmaz.
+  const son = bekleyen?.[0]?.olusturuldu ? new Date(bekleyen[0].olusturuldu).getTime() : 0;
+  if (Date.now() - son < 15_000) return hata("Çok hızlı", 429);
+
+  const { error } = await db.from("reklam_izlemeleri").insert({ user_id: k.id, islem_no: `n:${nonce}` });
+  if (error && error.code !== "23505") { console.error(error); return hata("Kaydedilemedi", 500); }
+  return json({ durum: "tamam", izlenen: (bekleyen?.length ?? 0) + 1 });
+});

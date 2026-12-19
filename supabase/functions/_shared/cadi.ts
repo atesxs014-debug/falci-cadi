@@ -47,17 +47,32 @@ export const KARAKTER = `Sen "Cadı Falı"sın: Falcı Cadı uygulamasının sı
 - Kullanıcı kendine zarar vermekten, intihardan ya da şiddetten söz ederse fal karakterinden çıkmadan şefkatle yaklaş ve 112'yi ya da güvendiği birini aramasını öner.
 - Kendiliğinden yapay zekâdan, modelden ya da programdan söz etme. Ama kullanıcı gerçekten bir insanla mı yoksa yapay zekâyla mı konuştuğunu sorarsa asla gerçek bir insan olduğunu iddia etme: Cadı Falı'nın bu uygulamanın yapay zekâ destekli fal karakteri olduğunu ve yorumların eğlence amaçlı olduğunu dürüstçe, karakterini bozmadan söyle.`;
 
+const puan = z.coerce.number().transform((n) => Math.max(0, Math.min(100, Math.round(n))));
 export const FalSemasi = z.object({
-  yorum: z.string().describe("Kullanıcıya gösterilecek tam fal yorumu. Başlıklar için satır başında '## ' kullan. 250-450 kelime."),
-  ozet: z.string().describe("Paylaşım kartı için tek cümlelik, merak uyandıran özet. En fazla 70 karakter."),
-  puanlar: z.object({
-    ask: z.number().int().min(0).max(100),
-    kariyer: z.number().int().min(0).max(100),
-    saglik: z.number().int().min(0).max(100),
-    kismet: z.number().int().min(0).max(100),
-  }),
-  semboller: z.array(z.string()).describe("Yorumda öne çıkan sembol ya da kartlar, en fazla 6 tane."),
+  yorum: z.string(),
+  ozet: z.string(),
+  puanlar: z.object({ ask: puan, kariyer: puan, saglik: puan, kismet: puan }),
+  semboller: z.array(z.string()).transform((a) => a.slice(0, 6)),
 });
+
+// Claude yapılandırılmış çıktısı için elle yazılmış şema (min/max gibi desteklenmeyen alanlar yok)
+const puanSema = { type: "integer", description: "0 ile 100 arası puan" };
+export const FAL_JSON_SEMA: Record<string, unknown> = {
+  type: "object",
+  additionalProperties: false,
+  required: ["yorum", "ozet", "puanlar", "semboller"],
+  properties: {
+    yorum: { type: "string", description: "Kullanıcıya gösterilecek tam fal yorumu. Başlıklar için satır başında '## ' kullan. 250-450 kelime." },
+    ozet: { type: "string", description: "Paylaşım kartı için tek cümlelik, merak uyandıran özet. En fazla 70 karakter." },
+    puanlar: {
+      type: "object",
+      additionalProperties: false,
+      required: ["ask", "kariyer", "saglik", "kismet"],
+      properties: { ask: puanSema, kariyer: puanSema, saglik: puanSema, kismet: puanSema },
+    },
+    semboller: { type: "array", items: { type: "string" }, description: "Yorumda öne çıkan sembol ya da kartlar, en fazla 6 tane." },
+  },
+};
 export type Fal = z.infer<typeof FalSemasi>;
 
 export const TAROT_DESTESI = [
@@ -105,7 +120,7 @@ export async function falYorumla(
 
   if (NVIDIA_MI()) {
     const metinParca = (icerik.at(-1) as { text: string }).text;
-    const sema = JSON.stringify(z.toJSONSchema(FalSemasi));
+    const sema = JSON.stringify(FAL_JSON_SEMA);
     const parcalar: NvIcerik = [
       ...fotograflar.map((f) => ({ type: "image_url" as const, image_url: { url: `data:${f.media_type};base64,${f.data}` } })),
       { type: "text" as const, text: `${metinParca}\n\nYanıtını YALNIZCA şu JSON şemasına uyan tek bir JSON nesnesi olarak ver, başka hiçbir şey yazma:\n${sema}` },
@@ -122,7 +137,7 @@ export async function falYorumla(
     ...yedek(FAL_MODELI()),
     output_config: {
       effort: "medium",
-      format: { type: "json_schema", schema: z.toJSONSchema(FalSemasi) as Record<string, unknown> },
+      format: { type: "json_schema", schema: FAL_JSON_SEMA },
     },
     system: KARAKTER,
     messages: [{ role: "user", content: icerik }],

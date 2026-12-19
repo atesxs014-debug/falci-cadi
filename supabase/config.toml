@@ -7,3 +7,6 @@ verify_jwt = false
 
 [functions.gunluk-fisilti]
 verify_jwt = false
+
+[functions.gorsel]
+verify_jwt = false
