@@ -72,13 +72,19 @@ Uygulamadan veya Supabase panelinden (Authentication → Users → Add user, e-p
 insert into yoneticiler (user_id) select id from auth.users where email = 'senin@epostan.com';
 ```
 
-## 3. Giriş yöntemleri (Supabase → Authentication → Providers)
+## 3. Giriş yöntemleri (Supabase → Authentication → Sign In / Providers)
 
-- **Email**: açık kalsın (yalnızca yönetim paneline giriş için).
-- **Phone**: aç, SMS sağlayıcının bilgilerini gir.
-- **Google**: Google Cloud Console'da OAuth istemcisi oluştur, Client ID/Secret'ı gir.
-- **Apple**: Apple Developer'da Services ID ve anahtar oluştur. iOS'ta Google ile giriş varsa Apple ile giriş de **zorunludur**.
-- Authentication → URL Configuration → **Redirect URLs** listesine ekle: `falcicadi://**`
+Uygulama giriş ekranındaki düğmeleri Supabase'de **açık olan** sağlayıcılara göre kendisi gösterir
+(`/auth/v1/settings`). Supabase'de bir yöntemi açınca yeni sürüm derlemeye gerek yok. `app.json → extra.girisYontemleri` yalnızca bu bilgi okunamazsa kullanılır.
+
+- **Email**: açık kalsın (yönetim paneli ve e-posta ile giriş).
+- **Phone**: aç, SMS sağlayıcı olarak Twilio seç (Account SID, Auth Token, Messaging Service SID). Telefon numarası uygulamada `05xx…` yazılsa da `+905xx…` biçimine çevrilir.
+- **Google**:
+  1. [Google Cloud Console](https://console.cloud.google.com) → yeni proje → **Google Auth Platform / OAuth consent screen**: uygulama adı "Falcı Cadı", kullanıcı türü **External**, destek e-postası. Kapsamlar: `email`, `profile`, `openid` (doğrulama gerektirmez). Yayın durumunu **In production** yap, yoksa yalnız test kullanıcıları girebilir.
+  2. **Clients / Credentials → Create OAuth client ID** → tür **Web application**. *Authorized redirect URIs*: `https://htktygkmkhtzkjbrkvqt.supabase.co/auth/v1/callback`
+  3. Çıkan **Client ID** ve **Client Secret**'ı Supabase → Providers → Google'a yapıştır, aç.
+- **Apple**: Apple Developer hesabı (yıllık $99) gerekir: Services ID + Sign in with Apple anahtarı. iOS'ta App Store'a çıkarken Google ile giriş varsa Apple ile giriş de **zorunludur** (Yönerge 4.8). Hesap yokken Apple düğmesi görünmez.
+- Authentication → URL Configuration → **Redirect URLs** listesine ekle: `falcicadi://**` (Google/Apple girişi uygulamaya buradan döner).
 
 ## 4. Shopier
 

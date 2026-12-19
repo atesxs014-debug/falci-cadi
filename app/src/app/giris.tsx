@@ -1,6 +1,6 @@
 import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Constants from "expo-constants";
 import { Alert, Platform, TextInput, View } from "react-native";
 import { Cadi } from "@/components/Cadi";
@@ -10,9 +10,30 @@ import { renk, yazi } from "@/lib/tema";
 
 WebBrowser.maybeCompleteAuthSession();
 
-// app.json → extra.girisYontemleri: Supabase'de açılan yöntemler ("eposta", "telefon", "google", "apple")
-const yontemler: string[] = ((Constants.expoConfig?.extra ?? {}) as { girisYontemleri?: string[] }).girisYontemleri ?? ["eposta"];
-const acik = (y: string) => yontemler.includes(y);
+const ek = (Constants.expoConfig?.extra ?? {}) as { girisYontemleri?: string[]; supabaseUrl: string; supabaseAnonKey: string };
+// Yedek liste (app.json → extra.girisYontemleri). Asıl liste Supabase'de açık olan sağlayıcılardan okunur,
+// böylece Supabase panelinde Google/Telefon açılınca yeni sürüm derlemeden düğmeler görünür.
+const yedekYontemler: string[] = ek.girisYontemleri ?? ["eposta"];
+
+async function acikYontemler(): Promise<string[]> {
+  const r = await fetch(`${ek.supabaseUrl}/auth/v1/settings`, { headers: { apikey: ek.supabaseAnonKey } });
+  if (!r.ok) throw new Error(String(r.status));
+  const d = (await r.json()) as { external?: Record<string, boolean> };
+  const x = d.external ?? {};
+  return [x.email && "eposta", x.phone && "telefon", x.google && "google", x.apple && "apple"].filter(Boolean) as string[];
+}
+
+/** 05xx…, 5xx…, 905xx… ya da +90… yazımlarını +905xxxxxxxxx biçimine çevirir. */
+function telefonDuzelt(girdi: string): string | null {
+  const ham = girdi.trim();
+  let r = ham.replace(/\D/g, "");
+  if (ham.startsWith("+")) return r.length >= 10 && r.length <= 15 ? "+" + r : null;
+  if (r.startsWith("00")) r = r.slice(2);
+  else if (r.startsWith("0")) r = "90" + r.slice(1);
+  else if (r.length === 10 && r.startsWith("5")) r = "90" + r;
+  if (r.startsWith("90")) return r.length === 12 ? "+" + r : null;
+  return r.length >= 10 && r.length <= 15 ? "+" + r : null;
+}
 
 async function sosyalGiris(saglayici: "google" | "apple") {
   const donus = Linking.createURL("giris");
@@ -33,6 +54,29 @@ export default function Giris() {
   const [tel, setTel] = useState("+90");
   const [kod, setKod] = useState("");
   const [bekle, setBekle] = useState(false);
+  const [yontemler, setYontemler] = useState<string[]>(yedekYontemler);
+  const [sayac, setSayac] = useState(0);
+  const acik = (y: string) => yontemler.includes(y);
+  const numara = telefonDuzelt(tel);
+
+  useEffect(() => {
+    acikYontemler().then((l) => l.length && setYontemler(l)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (sayac <= 0) return;
+    const z = setTimeout(() => setSayac((x) => x - 1), 1000);
+    return () => clearTimeout(z);
+  }, [sayac]);
+
+  const kodGonder = async () => {
+    if (!numara) throw new Error("Numarayı 05xx xxx xx xx biçiminde yaz");
+    const { error } = await supabase.auth.signInWithOtp({ phone: numara });
+    if (error) throw new Error(/rate|seconds|limit/i.test(error.message) ? "Biraz bekleyip tekrar dene" : "Kod gönderilemedi, numarayı kontrol et");
+    setKod("");
+    setSayac(60);
+    setAsama("kod");
+  };
 
   const calistir = async (f: () => Promise<void>) => {
     setBekle(true);
@@ -81,24 +125,22 @@ export default function Giris() {
       {asama === "telefon" && (
         <View style={{ gap: 10 }}>
           <T style={s.etiket}>Telefon numaran</T>
-          <TextInput style={s.girdi} value={tel} onChangeText={setTel} keyboardType="phone-pad" placeholder="+90 5xx xxx xx xx" placeholderTextColor={renk.cokSoluk} />
-          <Dugme yazi="Kod Gönder" yukleniyor={bekle} onPress={() => calistir(async () => {
-            const { error } = await supabase.auth.signInWithOtp({ phone: tel.replace(/\s/g, "") });
-            if (error) throw new Error("Kod gönderilemedi, numarayı kontrol et");
-            setAsama("kod");
-          })} />
+          <TextInput style={s.girdi} value={tel} onChangeText={setTel} keyboardType="phone-pad" autoComplete="tel" placeholder="05xx xxx xx xx" placeholderTextColor={renk.cokSoluk} />
+          <Dugme yazi="Kod Gönder" yukleniyor={bekle} devreDisi={!numara} onPress={() => calistir(kodGonder)} />
           <Dugme yazi="Geri" tur="cizgi" onPress={() => setAsama("secim")} />
         </View>
       )}
 
       {asama === "kod" && (
         <View style={{ gap: 10 }}>
-          <T style={s.etiket}>{tel} numarasına gelen 6 haneli kod</T>
-          <TextInput style={[s.girdi, { letterSpacing: 8, fontSize: 20, textAlign: "center" }]} value={kod} onChangeText={setKod} keyboardType="number-pad" maxLength={6} />
+          <T style={s.etiket}>{numara} numarasına gelen 6 haneli kod</T>
+          <TextInput style={[s.girdi, { letterSpacing: 8, fontSize: 20, textAlign: "center" }]} value={kod} onChangeText={(x) => setKod(x.replace(/\D/g, ""))} keyboardType="number-pad" autoComplete="sms-otp" textContentType="oneTimeCode" maxLength={6} autoFocus />
           <Dugme yazi="Giriş Yap" yukleniyor={bekle} devreDisi={kod.length < 6} onPress={() => calistir(async () => {
-            const { error } = await supabase.auth.verifyOtp({ phone: tel.replace(/\s/g, ""), token: kod, type: "sms" });
+            const { error } = await supabase.auth.verifyOtp({ phone: numara!, token: kod, type: "sms" });
             if (error) throw new Error("Kod hatalı ya da süresi doldu");
           })} />
+          <Dugme yazi={sayac > 0 ? `Kodu Tekrar Gönder (${sayac})` : "Kodu Tekrar Gönder"} tur="cizgi" devreDisi={bekle || sayac > 0} onPress={() => calistir(kodGonder)} />
+          <Dugme yazi="Numarayı Değiştir" tur="cizgi" onPress={() => setAsama("telefon")} />
         </View>
       )}
 
