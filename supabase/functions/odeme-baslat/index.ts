@@ -9,11 +9,23 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const k = await kullanici(req);
   if (!k) return hata("Giriş yapmalısın", 401);
-  const { urun } = (await req.json().catch(() => ({}))) as { urun?: string };
+  const { urun, kod: hamKod } = (await req.json().catch(() => ({}))) as { urun?: string; kod?: string };
   const db = yonetici();
   const urunler = await ayar<Record<string, Urun>>(db, "urunler");
   const u = urun ? urunler[urun] : undefined;
   if (!u) return hata("Ürün bulunamadı");
+
+  // İndirim kodu (yönetim panelinden üretilir). Kullanım, ödeme onaylanınca odeme_tamamla'da sayılır.
+  let tutar = Math.round(Number(u.fiyat) * 100) / 100;
+  let kod: string | null = null;
+  if (hamKod?.trim()) {
+    kod = hamKod.trim().toUpperCase();
+    const { data: kk } = await db.from("kodlar").select("*").eq("kod", kod).maybeSingle();
+    const { count: kullandi } = await db.from("kod_kullanimlari").select("id", { count: "exact", head: true }).eq("kod", kod).eq("user_id", k.id);
+    if (!kk || kk.tur !== "indirim" || !kk.aktif || (kk.bitis && new Date(kk.bitis) < new Date())
+      || (kk.max_kullanim && kk.kullanim >= kk.max_kullanim) || (kullandi ?? 0) > 0) return hata("İndirim kodu geçerli değil");
+    tutar = Math.max(1, Math.round(Number(u.fiyat) * (100 - kk.yuzde)) / 100);
+  }
 
   // Kötüye kullanım sınırı: bir saatte en fazla 10 bekleyen sipariş
   const { count } = await db.from("odemeler").select("id", { count: "exact", head: true })
@@ -30,7 +42,8 @@ Deno.serve(async (req) => {
   }
 
   const siparis = `CF-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
-  const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar: u.fiyat, fal: u.fal ?? 0, gun: u.gun ?? 0, mesaj: u.mesaj ?? 0 });
+  const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar, fal: u.fal ?? 0, gun: u.gun ?? 0, mesaj: u.mesaj ?? 0,
+    ...(kod ? { kod, liste_fiyati: u.fiyat } : {}) });
   if (error) return hata("Sipariş açılamadı", 500);
 
   try {
@@ -43,7 +56,7 @@ Deno.serve(async (req) => {
         title: baslik,
         description: `Falcı Cadı dijital hizmet. Sipariş no: ${siparis}`,
         type: "digital",
-        priceData: { currency: "TRY", price: Math.round(Number(u.fiyat) * 100) / 100 },
+        priceData: { currency: "TRY", price: tutar },
         stockStatus: "inStock",
         stockQuantity: 1,
         shippingPayer: "sellerPays",

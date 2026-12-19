@@ -149,7 +149,7 @@ npm run dev               # bilgisayarda açmak için
 npm run build             # dist/ klasörünü Netlify, Vercel veya Cloudflare Pages'e yükle
 ```
 
-Panelde: günlük ciro ve fal sayıları, kullanıcı arama ve elle fal hakkı ekleme, satış listesi, destek taleplerine yanıt, herkese bildirim gönderme, fiyat ve kural ayarları (reklam sayısı, bekleme süresi, ücretsiz mesaj sayısı vb.). Fiyatı panelden değiştirdiğinde uygulama yeni fiyatı hemen gösterir.
+Panelde: grafikli genel bakış (brüt/net ciro, önceki döneme göre değişim, aylık hedef, saat yoğunluğu), kullanıcı arama ve detay (fal geçmişi, fotoğraflar, sohbet, ödemeler, fal hakkı/Sırdaş günü verme, engelleme, hesap silme), tüm fallar ve hak iadesi, satışlar (tarih filtresi, CSV, takılan siparişi elle onay), destek (hazır yanıtlar), gruplara/tek kişiye anında veya zamanlanmış bildirim ve geçmişi, kampanya kodları (bedava fal / yüzde indirim), reklam ve davet istatistikleri, form tabanlı ayarlar ve fiyat paketleri (eski değere dönme), yönetici rolleri (tam / destek / izleyici) ve işlem kaydı. Menüdeki rozetler açık destek, yeni satış ve hatalı falları gösterir. Telefonda menü üstteki ☰ düğmesinden açılır. Shopier komisyon oranını ve aylık hedefi Ayarlar → Panel bölümüne gir.
 
 ### Panel güvenliği
 
