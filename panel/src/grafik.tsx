@@ -102,7 +102,7 @@ export function SaatIsi({ saatler }: { saatler: number[] }) {
 /** Önceki döneme göre değişim rozeti. */
 export function Degisim({ simdi, onceki }: { simdi: number; onceki: number }) {
   if (!onceki && !simdi) return null;
-  if (!onceki) return <span className="rozet yesil">yeni</span>;
+  if (!onceki) return <span className="degisim yesil">yeni</span>;
   const y = Math.round((100 * (simdi - onceki)) / onceki);
-  return <span className={`rozet ${y > 0 ? "yesil" : y < 0 ? "kirmizi" : "soluk"}`}>{y > 0 ? "▲" : y < 0 ? "▼" : "•"} %{Math.abs(y)}</span>;
+  return <span className={`degisim ${y > 0 ? "yesil" : y < 0 ? "kirmizi" : "soluk"}`}>{y > 0 ? "▲" : y < 0 ? "▼" : "•"} %{Math.abs(y)}</span>;
 }
