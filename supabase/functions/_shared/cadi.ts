@@ -75,11 +75,7 @@ export const FAL_JSON_SEMA: Record<string, unknown> = {
 };
 export type Fal = z.infer<typeof FalSemasi>;
 
-export const TAROT_DESTESI = [
-  "Deli", "Büyücü", "Azize", "İmparatoriçe", "İmparator", "Aziz", "Aşıklar", "Savaş Arabası", "Güç", "Ermiş",
-  "Kader Çarkı", "Adalet", "Asılan Adam", "Ölüm", "Denge", "Şeytan", "Yıkılan Kule", "Yıldız", "Ay", "Güneş",
-  "Mahkeme", "Dünya",
-];
+export { TAROT_KARTLARI } from "./tarot.ts";
 
 type Profil = { ad?: string | null; dogum_tarihi?: string | null; gunes_burcu?: string | null; yukselen?: string | null; iliski?: string | null; cinsiyet?: string | null };
 
@@ -96,7 +92,7 @@ function profilMetni(p: Profil): string {
 
 const TALIMAT: Record<string, string> = {
   kahve: "Ekteki fincan ve tabak fotoğraflarına bakarak geleneksel Türk kahve falı yorumla. Önce fincanın dibini, sonra kenarlarını, en son tabağı anlat. Gördüğün şekilleri (kuş, yol, kalp, balık, harf vb.) gerçekten fotoğraftaki telveye dayandır. Fotoğraf fincan değilse ya da telve görünmüyorsa bunu nazikçe söyle ve yine de genel bir yorum yap.",
-  tarot: "Kullanıcının seçtiği tarot kartlarını verilen sırayla (geçmiş, şimdi, gelecek) yorumla ve sonunda kartları birleştiren bir mesaj ver.",
+  tarot: "Kullanıcının seçtiği tarot kartlarını verilen sırayla (geçmiş, şimdi, gelecek) yorumla ve sonunda kartları birleştiren bir mesaj ver. Her kartın yanında geleneksel anlamı (anlam) verildi; ters çıkan kartın ters anlamı yazılı. Yorumu bu anlamlara dayandır ama kullanıcının niyetine ve açılım türüne (genel, aşk, kariyer) göre kişiselleştir. Kartların adını yorumda an.",
   ruya: "Kullanıcının anlattığı rüyayı geleneksel rüya tabirlerine göre yorumla. Seçtiği sembollerin anlamlarını tek tek açıkla, sonra bütün bir yorum yap.",
   el: "Ekteki avuç fotoğrafına bakarak el falı yorumla: hayat, kalp ve akıl çizgilerini, varsa kader çizgisini ve parmak yapısını anlat. Fotoğraf avuç içi değilse bunu nazikçe söyle.",
   ask: "İki kişinin burç bilgilerine göre aşk ve ilişki uyumunu yorumla. Tutku, iletişim, güven ve gelecek başlıklarını ayrı ayrı ele al. Puanlarda ask alanını genel uyum yüzdesi olarak kullan.",

@@ -1,7 +1,7 @@
 // Yeni fal isteği: ödemeyi (fal hakkı / reklam / sırdaş bedava hakkı) düşer, falı kaydeder,
 // yorumu arka planda üretir. Yorum, hazir_olma_zamani gelince uygulamada görünür.
 import { ayar, cors, hata, json, kullanici, sirdasMi, yonetici } from "../_shared/ortak.ts";
-import { falYorumla, TAROT_DESTESI } from "../_shared/cadi.ts";
+import { falYorumla, TAROT_KARTLARI } from "../_shared/cadi.ts";
 
 const TURLER = ["kahve", "tarot", "ruya", "el", "ask", "yildizname"] as const;
 type Tur = typeof TURLER[number];
@@ -72,10 +72,11 @@ Deno.serve(async (req) => {
 
   // ---- Tarot kartlarını sunucu çeker (hile yapılamasın diye) ----
   if (govde.tur === "tarot") {
-    const deste = [...TAROT_DESTESI];
+    const deste = [...TAROT_KARTLARI];
     const kartlar = ["Geçmiş", "Şimdi", "Gelecek"].map((konum) => {
-      const kart = deste.splice(rastgele(deste.length), 1)[0];
-      return { konum, kart, ters: rastgele(4) === 0 };
+      const k = deste.splice(rastgele(deste.length), 1)[0];
+      const ters = rastgele(4) === 0;
+      return { konum, kart: k.ad, id: k.id, ters, anlam: ters ? k.ters : k.duz };
     });
     girdi.kartlar = kartlar;
   }
