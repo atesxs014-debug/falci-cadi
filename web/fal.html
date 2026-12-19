@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Falıma Cadı Falı baktı 🔮 · Falcı Cadı</title>
+<meta name="description" content="Arkadaşının falını oku, sen de Falcı Cadı'da falına baktır.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Falcı Cadı">
+<meta property="og:title" content="Falıma Cadı Falı baktı 🔮">
+<meta property="og:description" content="Ne çıktığını görmek için tıkla. Sen de falına baktır, davet koduyla ilk falında hediye fal!">
+<meta property="og:image" content="/paylasim.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a0b2e">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/stil.css">
+</head>
+<body>
+<main>
+  <div class="ust"><img src="/ikon.png" alt=""><div><div class="marka">Falcı Cadı</div><div class="alt-yazi">Cadı Falı fısıldıyor…</div></div></div>
+  <div id="fal"><div class="yukleniyor">Kristal küreye bakılıyor…</div></div>
+  <div class="kart">
+    <div class="etiket">✦ Sıra sende</div>
+    <h1 id="cagri">Senin fincanında neler var?</h1>
+    <div id="davet"></div>
+    <div id="magaza"></div>
+  </div>
+  <p class="not">Fallar eğlence amaçlıdır. 18 yaş ve üzeri içindir.</p>
+</main>
+<script src="/ayar.js"></script>
+<script src="/ortak.js"></script>
+<script>
+(async function () {
+  const { el } = FALCI, A = window.FALCI_AYAR;
+  const TUR = { kahve: "Kahve Falı", tarot: "Tarot", ruya: "Rüya Yorumu", el: "El Falı", ask: "Aşk Uyumu", yildizname: "Yıldızname" };
+  const kutu = document.getElementById("fal");
+  const parca = location.pathname.split("/").filter(Boolean);
+  const kod = (new URLSearchParams(location.search).get("k") || (parca[0] === "f" ? parca[1] : "") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16);
+
+  let fal = null;
+  if (kod) {
+    try {
+      const y = await fetch(A.supabaseUrl + "/rest/v1/rpc/paylasilan_fal", {
+        method: "POST",
+        headers: { apikey: A.supabaseAnonKey, Authorization: "Bearer " + A.supabaseAnonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ p_kod: kod }),
+      });
+      if (y.ok) fal = await y.json();
+    } catch {}
+  }
+
+  kutu.textContent = "";
+  if (!fal) {
+    const k = el("div", "kart");
+    k.appendChild(el("h1", null, "Bu fal bulunamadı"));
+    k.appendChild(el("p", "alt-yazi", "Link eksik ya da fal kaldırılmış olabilir. Ama senin falın seni bekliyor!"));
+    kutu.appendChild(k);
+  } else {
+    const kim = fal.ad ? fal.ad + "'in" : "Arkadaşının";
+    document.title = (fal.ad ? fal.ad + "'in " : "") + (TUR[fal.tur] || "Fal") + " · Falcı Cadı";
+    const k = el("div", "kart altin");
+    k.appendChild(el("div", "etiket", "✦ " + kim + " " + (TUR[fal.tur] || "falı").toLocaleLowerCase("tr")));
+    if (fal.ozet) k.appendChild(el("h1", null, "“" + fal.ozet + "”"));
+
+    if (Array.isArray(fal.kartlar) && fal.kartlar.length) {
+      const sira = el("div", "kartlar");
+      fal.kartlar.forEach((t) => {
+        const d = el("div", "tarot");
+        d.appendChild(el("small", null, t.konum + (t.ters ? " · ters" : "")));
+        d.appendChild(el("b", null, t.kart));
+        sira.appendChild(d);
+      });
+      k.appendChild(sira);
+    }
+    if (fal.alinti) k.appendChild(el("p", "alinti", fal.alinti));
+    k.appendChild(el("p", "bulanik", "Devamında Cadı Falı aşk hayatına, işine ve önümüzdeki günlere dair neler gördüğünü tek tek anlatıyor…"));
+    k.appendChild(el("p", "alt-yazi", "🔒 Falın devamı yalnızca sahibine açık."));
+
+    if (fal.puanlar) {
+      const p = el("div", "puanlar");
+      [["Aşk", fal.puanlar.ask, "var(--pembe)"], ["Kariyer", fal.puanlar.kariyer, "var(--altin)"], ["Sağlık", fal.puanlar.saglik, "var(--yesil)"], ["Kısmet", fal.puanlar.kismet, "var(--lila)"]]
+        .filter(([, v]) => v != null).forEach(([a, v, r]) => {
+          const d = el("div", "puan"); const b = el("b", null, "%" + v); b.style.color = r;
+          d.appendChild(b); d.appendChild(el("span", null, a)); p.appendChild(d);
+        });
+      k.appendChild(p);
+    }
+    if (Array.isArray(fal.semboller) && fal.semboller.length) {
+      const s = el("div", "semboller");
+      fal.semboller.slice(0, 6).forEach((x) => s.appendChild(el("span", null, x)));
+      k.appendChild(s);
+    }
+    kutu.appendChild(k);
+    document.getElementById("cagri").textContent = fal.tur === "kahve" ? "Senin fincanında neler var?" : fal.tur === "tarot" ? "Senin kartların ne söylüyor?" : fal.tur === "ask" ? "Senin aşk uyumun kaç?" : "Cadı Falı senin için ne fısıldayacak?";
+  }
+  FALCI.davetKutusu(document.getElementById("davet"), fal && fal.davet_kodu);
+  FALCI.magazaDugmeleri(document.getElementById("magaza"));
+})();
+</script>
+</body>
+</html>
