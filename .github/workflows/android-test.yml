@@ -1,0 +1,51 @@
+name: Android acilis testi
+
+on:
+  workflow_dispatch:
+    inputs:
+      etiket: { description: "Release etiketi (bos = en son)", required: false }
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/android-test.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [30, 34]
+    steps:
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: APK indir
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download ${{ inputs.etiket }} -R ${{ github.repository }} -p falci-cadi.apk -O app.apk && ls -la app.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r app.apk
+            adb logcat -c
+            adb shell monkey -p app.falcicadi -c android.intent.category.LAUNCHER 1
+            sleep 40
+            adb shell pidof app.falcicadi || echo "UYGULAMA CALISMIYOR"
+            adb logcat -d > logcat.txt || true
+            adb exec-out screencap -p > ekran.png || true
+            grep -nE "FATAL|AndroidRuntime|ReactNativeJS|Exception|Error" logcat.txt | head -200 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logcat-${{ matrix.api }}
+          path: |
+            logcat.txt
+            ekran.png
