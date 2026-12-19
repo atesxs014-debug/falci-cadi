@@ -38,7 +38,7 @@ Deno.serve(async (req) => {
 
   const adaylar = [...degerler(siparis)].filter((d) => d.length < 100);
   const { data: odemeler } = await db.from("odemeler").select("siparis_no, shopier_urun_id")
-    .in("shopier_urun_id", adaylar).eq("durum", "bekliyor");
+    .in("shopier_urun_id", adaylar).in("durum", ["bekliyor", "iptal"]);
   for (const o of odemeler ?? []) {
     const { error } = await db.rpc("odeme_tamamla", { siparis: o.siparis_no, odeme_no: siparisNo });
     if (error) { console.error("ödeme tamamlanamadı", o.siparis_no, error); return new Response("Hata", { status: 500 }); }

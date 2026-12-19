@@ -497,17 +497,21 @@ end $$;
 revoke all on function public.kod_kullan(text) from public, anon;
 grant execute on function public.kod_kullan(text) to authenticated;
 
--- Ödeme tamamlanınca indirim kodunun kullanımı kaydedilir.
+-- Ödeme tamamlanınca indirim kodunun kullanımı da kaydedilir.
+-- odeme_iptal ('iptal' durumu) ve sohbet_mesaj_hakki (mesaj paketleri) sürümlerini kapsar; onlardan sonra çalışmalı.
+alter table public.profiller add column if not exists mesaj_hakki int not null default 0 check (mesaj_hakki >= 0);
+alter table public.odemeler add column if not exists mesaj int not null default 0;
 create or replace function public.odeme_tamamla(siparis text, odeme_no text) returns boolean
 language plpgsql security definer set search_path = public as $$
 declare o odemeler;
 begin
   update odemeler set durum = 'odendi', odendi = now(), shopier_odeme_no = odeme_no
-    where siparis_no = siparis and durum = 'bekliyor' returning * into o;
+    where siparis_no = siparis and durum in ('bekliyor', 'iptal') returning * into o;
   if not found then return false; end if;
   if o.user_id is not null then
     update profiller set
       fal_hakki = fal_hakki + o.fal,
+      mesaj_hakki = mesaj_hakki + o.mesaj,
       sirdas_bitis = case when o.gun > 0 then greatest(coalesce(sirdas_bitis, now()), now()) + make_interval(days => o.gun) else sirdas_bitis end
     where id = o.user_id;
   end if;
@@ -518,6 +522,19 @@ begin
   return true;
 end $$;
 revoke all on function public.odeme_tamamla(text, text) from public, anon, authenticated;
+
+
+create or replace function public.yonetim_mesaj_ver(uid uuid, adet int, sebep text default '') returns int
+language plpgsql security definer set search_path = public as $$
+declare yeni int;
+begin
+  if not tam_yetkili() then raise exception 'yetkisiz'; end if;
+  if adet = 0 or abs(adet) > 10000 then raise exception 'gecersiz adet'; end if;
+  update profiller set mesaj_hakki = mesaj_hakki + adet where id = uid and mesaj_hakki + adet >= 0 returning mesaj_hakki into yeni;
+  if yeni is null then raise exception 'hak eksiye dusemez'; end if;
+  perform yonetim_kaydet('mesaj', uid, jsonb_build_object('adet', adet, 'sebep', sebep, 'yeni', yeni));
+  return yeni;
+end $$;
 
 -- ---------- BİLDİRİMLER (anında, zamanlanmış, geçmiş) ----------
 create table if not exists public.bildirimler (
@@ -638,7 +655,7 @@ do $$ declare f text; begin
     'yonetim_pano(int)', 'yonetim_kullanicilar(text,text,text,int)', 'yonetim_kullanici(uuid)',
     'yonetim_hak_ver(uuid,int,text)', 'yonetim_sirdas_ver(uuid,int,text)', 'yonetim_fal_iade(uuid,text)',
     'yonetim_odeme_onayla(text,text)', 'yonetim_fallar(text,text,text,int)', 'yonetim_reklam_davet(int)',
-    'yonetim_bildirim_kitle(text,uuid)', 'yonetim_engelle(uuid,boolean,text)', 'yonetim_sohbet(uuid,timestamptz)', 'yonetim_kod_kaydet(text,text,int,int,int,timestamptz,boolean,text)', 'yonetim_kod_sil(text)', 'yonetim_bildirim(text,text,text,uuid,timestamptz)', 'yonetim_bildirim_iptal(bigint)', 'yonetim_rozetler(timestamptz)', 'yonetim_yoneticiler()', 'yonetim_yonetici_ekle(text,text)', 'yonetim_yonetici_cikar(uuid)'
+    'yonetim_bildirim_kitle(text,uuid)', 'yonetim_engelle(uuid,boolean,text)', 'yonetim_sohbet(uuid,timestamptz)', 'yonetim_kod_kaydet(text,text,int,int,int,timestamptz,boolean,text)', 'yonetim_kod_sil(text)', 'yonetim_bildirim(text,text,text,uuid,timestamptz)', 'yonetim_bildirim_iptal(bigint)', 'yonetim_rozetler(timestamptz)', 'yonetim_mesaj_ver(uuid,int,text)', 'yonetim_yoneticiler()', 'yonetim_yonetici_ekle(text,text)', 'yonetim_yonetici_cikar(uuid)'
   ] loop
     execute format('revoke all on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);

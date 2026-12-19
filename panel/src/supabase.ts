@@ -21,7 +21,7 @@ export const TUR_AD: Record<string, string> = {
 };
 export const ODEME_TURU_AD: Record<string, string> = { hak: "Fal hakkı", reklam: "Reklam", sirdas: "Sırdaş" };
 export const DURUM_AD: Record<string, string> = {
-  odendi: "Ödendi", bekliyor: "Bekliyor", basarisiz: "Başarısız",
+  odendi: "Ödendi", bekliyor: "Bekliyor", basarisiz: "Başarısız", iptal: "İptal",
   hazir: "Hazır", hazirlaniyor: "Hazırlanıyor", hata: "Hata",
   acik: "Açık", yanitlandi: "Yanıtlandı", kapandi: "Kapandı",
 };

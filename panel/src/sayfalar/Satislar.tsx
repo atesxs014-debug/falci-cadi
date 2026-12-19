@@ -56,7 +56,7 @@ export function Satislar({ durumIlk = "odendi" }: { durumIlk?: string }) {
     <>
       <div className="baslik-satir"><h1>Satışlar</h1><button className="dugme ince" onClick={disaAktar}>⬇ Excel (CSV)</button></div>
       <Sekmeler deger={durum} degis={(d) => { setSayfa(0); setDurum(d); }}
-        secenekler={[["odendi", "Ödenenler"], ["bekliyor", "Bekleyenler"], ["basarisiz", "Başarısız"], ["", "Hepsi"]]} />
+        secenekler={[["odendi", "Ödenenler"], ["bekliyor", "Bekleyenler"], ["iptal", "İptal"], ["basarisiz", "Başarısız"], ["", "Hepsi"]]} />
       <div className="satir" style={{ marginTop: 12 }}>
         <label className="satir-ic">Başlangıç <input type="date" value={bas} onChange={(e) => { setSayfa(0); setBas(e.target.value); }} /></label>
         <label className="satir-ic">Bitiş <input type="date" value={son} onChange={(e) => { setSayfa(0); setSon(e.target.value); }} /></label>

@@ -88,7 +88,7 @@ export default function FalSonucu() {
   if (!fal) return <Yukleniyor />;
   const b = TUR_BILGI[fal.tur];
   const hazir = fal.durum === "hazir" && new Date(fal.hazir_olma_zamani).getTime() <= simdi;
-  const kartlar = (fal.girdi.kartlar ?? []) as { konum: string; kart: string; ters: boolean }[];
+  const kartlar = (fal.girdi.kartlar ?? []) as { konum: string; kart: string; id?: string; ters: boolean }[];
 
   return (
     <Ekran>
@@ -98,7 +98,7 @@ export default function FalSonucu() {
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 10, marginBottom: 10 }}>
           {kartlar.map((k) => (
             <View key={k.konum} style={{ alignItems: "center" }}>
-              <TarotKart genislik={96} ad={k.kart} ters={k.ters} />
+              <TarotKart genislik={96} ad={k.kart} id={k.id} ters={k.ters} />
               <T tur="soluk" style={{ fontSize: 11, marginTop: 4 }}>{k.konum.toLocaleUpperCase("tr")}{k.ters ? " · ters" : ""}</T>
             </View>
           ))}
@@ -137,7 +137,7 @@ export default function FalSonucu() {
           <SesCalar falNo={fal.id} />
           {fal.yorum && <Yorum metin={fal.yorum} />}
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push("/sohbet")} />
+            <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push({ pathname: "/sohbet", params: { fal: fal.id } })} />
             <Dugme style={{ flex: 1 }} yazi="Falını Paylaş" ikon="paylas" onPress={() => router.push(`/paylas/${fal.id}`)} />
           </View>
           <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 12 }}>Fallar eğlence amaçlıdır.</T>

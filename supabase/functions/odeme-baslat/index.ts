@@ -3,7 +3,7 @@
 import { ayar, cors, gerekli, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
 import { ic, shopier } from "../_shared/shopier.ts";
 
-type Urun = { ad: string; fiyat: number; fal?: number; gun?: number };
+type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -20,17 +20,17 @@ Deno.serve(async (req) => {
     .eq("user_id", k.id).eq("durum", "bekliyor").gte("olusturuldu", new Date(Date.now() - 3600_000).toISOString());
   if ((count ?? 0) >= 10) return hata("Çok fazla ödeme denemesi, biraz sonra tekrar dene", 429);
 
-  // Temizlik: 3 saatten eski, ödenmemiş siparişlerin Shopier ürünlerini kaldır (mağazada çöp ürün birikmesin).
+  // Aynı kullanıcının yarım kalan eski ödemesinin Shopier ürününü hemen kaldır (mağazada birikmesin).
+  // Diğer kullanıcılarınkini her 10 dakikada bir shopier-temizlik siler.
   const { data: eskiler } = await db.from("odemeler").select("siparis_no, shopier_urun_id")
-    .eq("durum", "bekliyor").not("shopier_urun_id", "is", null)
-    .lt("olusturuldu", new Date(Date.now() - 3 * 3600_000).toISOString()).limit(5);
+    .eq("user_id", k.id).eq("durum", "bekliyor").not("shopier_urun_id", "is", null).limit(10);
   for (const e of eskiler ?? []) {
     await shopier(`/products/${encodeURIComponent(e.shopier_urun_id!)}`, { method: "DELETE" }).catch((h) => console.warn("eski ürün silinemedi", e.siparis_no, String(h)));
-    await db.from("odemeler").update({ durum: "basarisiz" }).eq("siparis_no", e.siparis_no).eq("durum", "bekliyor");
+    await db.from("odemeler").update({ durum: "iptal" }).eq("siparis_no", e.siparis_no).eq("durum", "bekliyor");
   }
 
   const siparis = `CF-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
-  const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar: u.fiyat, fal: u.fal ?? 0, gun: u.gun ?? 0 });
+  const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar: u.fiyat, fal: u.fal ?? 0, gun: u.gun ?? 0, mesaj: u.mesaj ?? 0 });
   if (error) return hata("Sipariş açılamadı", 500);
 
   try {

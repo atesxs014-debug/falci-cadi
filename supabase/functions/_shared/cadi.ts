@@ -75,11 +75,7 @@ export const FAL_JSON_SEMA: Record<string, unknown> = {
 };
 export type Fal = z.infer<typeof FalSemasi>;
 
-export const TAROT_DESTESI = [
-  "Deli", "Büyücü", "Azize", "İmparatoriçe", "İmparator", "Aziz", "Aşıklar", "Savaş Arabası", "Güç", "Ermiş",
-  "Kader Çarkı", "Adalet", "Asılan Adam", "Ölüm", "Denge", "Şeytan", "Yıkılan Kule", "Yıldız", "Ay", "Güneş",
-  "Mahkeme", "Dünya",
-];
+export { TAROT_KARTLARI } from "./tarot.ts";
 
 type Profil = { ad?: string | null; dogum_tarihi?: string | null; gunes_burcu?: string | null; yukselen?: string | null; iliski?: string | null; cinsiyet?: string | null };
 
@@ -96,7 +92,7 @@ function profilMetni(p: Profil): string {
 
 const TALIMAT: Record<string, string> = {
   kahve: "Ekteki fincan ve tabak fotoğraflarına bakarak geleneksel Türk kahve falı yorumla. Önce fincanın dibini, sonra kenarlarını, en son tabağı anlat. Gördüğün şekilleri (kuş, yol, kalp, balık, harf vb.) gerçekten fotoğraftaki telveye dayandır. Fotoğraf fincan değilse ya da telve görünmüyorsa bunu nazikçe söyle ve yine de genel bir yorum yap.",
-  tarot: "Kullanıcının seçtiği tarot kartlarını verilen sırayla (geçmiş, şimdi, gelecek) yorumla ve sonunda kartları birleştiren bir mesaj ver.",
+  tarot: "Kullanıcının seçtiği tarot kartlarını verilen sırayla (geçmiş, şimdi, gelecek) yorumla ve sonunda kartları birleştiren bir mesaj ver. Her kartın yanında geleneksel anlamı (anlam) verildi; ters çıkan kartın ters anlamı yazılı. Yorumu bu anlamlara dayandır ama kullanıcının niyetine ve açılım türüne (genel, aşk, kariyer) göre kişiselleştir. Kartların adını yorumda an.",
   ruya: "Kullanıcının anlattığı rüyayı geleneksel rüya tabirlerine göre yorumla. Seçtiği sembollerin anlamlarını tek tek açıkla, sonra bütün bir yorum yap.",
   el: "Ekteki avuç fotoğrafına bakarak el falı yorumla: hayat, kalp ve akıl çizgilerini, varsa kader çizgisini ve parmak yapısını anlat. Fotoğraf avuç içi değilse bunu nazikçe söyle.",
   ask: "İki kişinin burç bilgilerine göre aşk ve ilişki uyumunu yorumla. Tutku, iletişim, güven ve gelecek başlıklarını ayrı ayrı ele al. Puanlarda ask alanını genel uyum yüzdesi olarak kullan.",
@@ -147,18 +143,27 @@ export async function falYorumla(
   return FalSemasi.parse(JSON.parse(metin));
 }
 
+/** Sohbette konuşulan falın özeti (kullanıcı fal sonucundan "Sohbete Sor"a bastıysa). */
+export type SohbetFali = { tur: string; girdi: Record<string, unknown>; yorum: string | null; olusturuldu: string };
+
+const TUR_ADI: Record<string, string> = { kahve: "kahve falı", tarot: "tarot açılımı", ruya: "rüya yorumu", el: "el falı", ask: "aşk uyumu", yildizname: "yıldızname" };
+
 export async function sohbetYanit(
   gecmis: { rol: "user" | "assistant"; icerik: string }[],
   profil: Profil,
+  fal?: SohbetFali | null,
 ): Promise<string> {
-  const sistem = `${KARAKTER}\n\nBu bir sohbet. Kısa ve sıcak cevaplar ver (en fazla 4-5 cümle). Uygun olduğunda kullanıcıya kahve falı göndermesini, tarot kartı seçmesini ya da rüyasını anlatmasını öner.\n\nKullanıcı bilgileri:\n${profilMetni(profil) || "(bilinmiyor)"}`;
+  const falMetni = fal
+    ? `\n\nKullanıcı şu an sana daha önce baktığın ${TUR_ADI[fal.tur] ?? "fal"} hakkında soru soruyor (${new Date(fal.olusturuldu).toLocaleDateString("tr-TR")}). Cevaplarını bu fala dayandır, falda yazanlarla çelişme; falda olmayan bir şey sorulursa bu falın genel enerjisinden yola çıkarak yorumla.\nFal bilgileri: ${JSON.stringify(fal.girdi).slice(0, 1500)}\nSenin yorumun:\n${(fal.yorum ?? "").slice(0, 6000)}`
+    : "";
+  const sistem = `${KARAKTER}\n\nBu bir sohbet. Kısa ve sıcak cevaplar ver (en fazla 4-5 cümle). Uygun olduğunda kullanıcıya kahve falı göndermesini, tarot kartı seçmesini ya da rüyasını anlatmasını öner.\n\nKullanıcı bilgileri:\n${profilMetni(profil) || "(bilinmiyor)"}${falMetni}`;
   if (NVIDIA_MI()) return await nvidia(sistem, gecmis.map((m) => ({ role: m.rol, content: m.icerik })), 800);
   const yanit = await claude().beta.messages.create({
     model: SOHBET_MODELI(),
     max_tokens: 2000,
     ...yedek(SOHBET_MODELI()),
     output_config: { effort: "low" },
-    system: `${KARAKTER}\n\nBu bir sohbet. Kısa ve sıcak cevaplar ver (en fazla 4-5 cümle). Uygun olduğunda kullanıcıya kahve falı göndermesini, tarot kartı seçmesini ya da rüyasını anlatmasını öner.\n\nKullanıcı bilgileri:\n${profilMetni(profil) || "(bilinmiyor)"}`,
+    system: sistem,
     messages: gecmis.map((m) => ({ role: m.rol, content: m.icerik })),
   });
   if (yanit.stop_reason === "refusal") return "Bu konuda yıldızlar sessiz kaldı canım… Başka neyi merak ediyorsun?";

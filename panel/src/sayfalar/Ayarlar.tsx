@@ -14,9 +14,11 @@ const BOLUMLER: Bolum[] = [
     { k: "gereken_reklam", etiket: "1 fal için izlenecek reklam", birim: "reklam", min: 1, max: 10 },
     { k: "bekleme_saat", etiket: "İki reklamlı fal arası bekleme", birim: "saat", min: 0, max: 72 },
   ] },
-  { anahtar: "sohbet", baslik: "Cadıyla sohbet", aciklama: "Günlük mesaj sınırları (24 saatte).", alanlar: [
-    { k: "gunluk_ucretsiz_mesaj", etiket: "Ücretsiz kullanıcının mesaj hakkı", birim: "mesaj", min: 0, max: 100 },
-    { k: "sirdas_gunluk_sinir", etiket: "Sırdaş üyesinin mesaj sınırı", birim: "mesaj", min: 0, max: 2000 },
+  { anahtar: "sohbet", baslik: "Cadıyla sohbet", aciklama: "Mesaj hakları ve sınırlar (24 saatte).", alanlar: [
+    { k: "gunluk_ucretsiz_mesaj", etiket: "Herkese günlük ücretsiz mesaj", birim: "mesaj", min: 0, max: 100, ipucu: "0 = ücretsiz mesaj yok" },
+    { k: "reklam_mesaj", etiket: "1 reklamla kazanılan mesaj", birim: "mesaj", min: 0, max: 50 },
+    { k: "gunluk_reklam_siniri", etiket: "Günde en fazla sohbet reklamı", birim: "reklam", min: 0, max: 100 },
+    { k: "sirdas_gunluk_sinir", etiket: "Sırdaş üyesinin günlük sınırı", birim: "mesaj", min: 0, max: 2000 },
   ] },
   { anahtar: "bekleme", baslik: "Yorum bekleme süresi", aciklama: "Fincan ve el falında yorumun gelmesi için beklenen süre.", alanlar: [
     { k: "min_dk", etiket: "En az", birim: "dakika", min: 0, max: 60 },
@@ -105,7 +107,7 @@ function AyarFormu({ bolum, satir, gecmis, yenile }: { bolum: Bolum; satir: Ayar
   return (
     <form className="kart dikey" onSubmit={async (e) => {
       e.preventDefault();
-      try { await kaydetAyar(bolum.anahtar, d); setMesaj("Kaydedildi ✓"); yenile(); } catch (h) { setMesaj((h as Error).message); }
+      try { await kaydetAyar(bolum.anahtar, Object.fromEntries(Object.entries(d).filter(([, v]) => v != null))); setMesaj("Kaydedildi ✓"); yenile(); } catch (h) { setMesaj((h as Error).message); }
     }}>
       <div><h3 style={{ margin: 0 }}>{bolum.baslik}</h3><div className="soluk kucuk">{bolum.aciklama}</div></div>
       {bolum.alanlar.map((a) => (
@@ -129,7 +131,7 @@ function AyarFormu({ bolum, satir, gecmis, yenile }: { bolum: Bolum; satir: Ayar
   );
 }
 
-type Urun = { ad: string; fiyat: number; fal?: number; gun?: number };
+type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number };
 // Uygulama bu paketlere adıyla bağlı; silinemez.
 const SABIT = ["fal_1", "sirdas_ay", "sirdas_yil"];
 
@@ -141,21 +143,23 @@ function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]
   const degisti = JSON.stringify(u) !== JSON.stringify(satir.deger);
   const falPaketleri = Object.entries(u).filter(([k]) => k.startsWith("fal_")).sort((a, b) => (a[1].fal ?? 0) - (b[1].fal ?? 0));
   const sirdas = Object.entries(u).filter(([k]) => k.startsWith("sirdas_"));
-  const diger = Object.entries(u).filter(([k]) => !k.startsWith("fal_") && !k.startsWith("sirdas_"));
+  const mesajPaketleri = Object.entries(u).filter(([k]) => k.startsWith("mesaj_")).sort((a, b) => (a[1].mesaj ?? 0) - (b[1].mesaj ?? 0));
+  const diger = Object.entries(u).filter(([k]) => !k.startsWith("fal_") && !k.startsWith("sirdas_") && !k.startsWith("mesaj_"));
   const guncelle = (k: string, alan: keyof Urun, v: string) => { setMesaj(""); setU({ ...u, [k]: { ...u[k], [alan]: alan === "ad" ? v : Number(v) } }); };
-  const ekle = () => {
-    let n = Math.max(0, ...falPaketleri.map(([, p]) => p.fal ?? 0)) + 5;
-    while (u[`fal_${n}`]) n++;
-    setU({ ...u, [`fal_${n}`]: { ad: `${n} Fal`, fal: n, fiyat: n * 60 } });
+  const ekle = (tur: "fal" | "mesaj") => {
+    const liste = tur === "fal" ? falPaketleri : mesajPaketleri;
+    let n = Math.max(0, ...liste.map(([, p]) => (tur === "fal" ? p.fal : p.mesaj) ?? 0)) + (tur === "fal" ? 5 : 50);
+    while (u[`${tur}_${n}`]) n++;
+    setU({ ...u, [`${tur}_${n}`]: tur === "fal" ? { ad: `${n} Fal`, fal: n, fiyat: n * 60 } : { ad: `${n} Mesaj`, mesaj: n, fiyat: Math.round(n * 1.8) } });
   };
   const sil = (k: string) => { const y = { ...u }; delete y[k]; setU(y); };
   const birimFiyat = (p: Urun) => (p.fal ? tl(Math.round((p.fiyat / p.fal) * 100) / 100) : "");
-  const satirCiz = (k: string, p: Urun, tur: "fal" | "gun") => (
+  const satirCiz = (k: string, p: Urun, tur: "fal" | "gun" | "mesaj") => (
     <tr key={k}>
       <td data-e="Paket adı"><input disabled={!tam} value={p.ad} onChange={(e) => guncelle(k, "ad", e.target.value)} /></td>
-      <td data-e={tur === "fal" ? "Fal hakkı" : "Süre (gün)"}><input disabled={!tam} type="number" min={1} className="kisa" value={(tur === "fal" ? p.fal : p.gun) ?? ""} onChange={(e) => guncelle(k, tur, e.target.value)} /></td>
+      <td data-e={{ fal: "Fal hakkı", gun: "Süre (gün)", mesaj: "Mesaj" }[tur]}><input disabled={!tam} type="number" min={1} className="kisa" value={p[tur] ?? ""} onChange={(e) => guncelle(k, tur, e.target.value)} /></td>
       <td data-e="Fiyat (₺)"><input disabled={!tam} type="number" min={1} className="kisa" value={p.fiyat} onChange={(e) => guncelle(k, "fiyat", e.target.value)} /></td>
-      <td data-e="Birim" className="soluk kucuk">{tur === "fal" ? `fal başı ${birimFiyat(p)}` : p.gun ? `günlük ${tl(Math.round((p.fiyat / p.gun) * 100) / 100)}` : ""}</td>
+      <td data-e="Birim" className="soluk kucuk">{tur === "fal" ? `fal başı ${birimFiyat(p)}` : tur === "mesaj" ? (p.mesaj ? `mesaj başı ${tl(Math.round((p.fiyat / p.mesaj) * 100) / 100)}` : "") : p.gun ? `günlük ${tl(Math.round((p.fiyat / p.gun) * 100) / 100)}` : ""}</td>
       <td>{tam && !SABIT.includes(k) && <button className="dugme ince tehlike" onClick={() => sil(k)}>Sil</button>}</td>
     </tr>
   );
@@ -168,7 +172,15 @@ function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]
         <thead><tr><th>Paket adı</th><th>Fal hakkı</th><th>Fiyat (₺)</th><th /><th /></tr></thead>
         <tbody>{falPaketleri.map(([k, p]) => satirCiz(k, p, "fal"))}</tbody>
       </table></div>
-      {tam && <div><button className="dugme ince" onClick={ekle}>＋ Fal paketi ekle</button></div>}
+      {tam && <div><button className="dugme ince" onClick={() => ekle("fal")}>＋ Fal paketi ekle</button></div>}
+      {mesajPaketleri.length > 0 && <>
+        <h4>Sohbet mesaj paketleri</h4>
+        <div className="tablo-kap"><table className="tablo form-tablo">
+          <thead><tr><th>Paket adı</th><th>Mesaj</th><th>Fiyat (₺)</th><th /><th /></tr></thead>
+          <tbody>{mesajPaketleri.map(([k, p]) => satirCiz(k, p, "mesaj"))}</tbody>
+        </table></div>
+      </>}
+      {tam && <div><button className="dugme ince" onClick={() => ekle("mesaj")}>＋ Mesaj paketi ekle</button></div>}
       <h4>Cadının Sırdaşı üyelikleri</h4>
       <div className="tablo-kap"><table className="tablo form-tablo">
         <thead><tr><th>Paket adı</th><th>Süre (gün)</th><th>Fiyat (₺)</th><th /><th /></tr></thead>
@@ -176,7 +188,7 @@ function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]
       </table></div>
       {diger.length > 0 && <div className="soluk kucuk">Diğer paketler: {diger.map(([k, p]) => `${p.ad} (${tl(p.fiyat)})`).join(", ")}</div>}
       <div className="satir" style={{ margin: 0 }}>
-        {tam && <button className="dugme" disabled={!degisti || falPaketleri.some(([, p]) => !p.fiyat || !p.fal || !p.ad)} onClick={async () => {
+        {tam && <button className="dugme" disabled={!degisti || [...falPaketleri, ...mesajPaketleri].some(([, p]) => !p.fiyat || !(p.fal || p.mesaj) || !p.ad)} onClick={async () => {
           try { await kaydetAyar("urunler", u); setMesaj("Kaydedildi ✓"); yenile(); } catch (h) { setMesaj((h as Error).message); }
         }}>Kaydet</button>}
         {degisti && <button className="dugme ince" onClick={() => setU(satir.deger as Record<string, Urun>)}>Geri al</button>}

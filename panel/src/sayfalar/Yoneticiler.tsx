@@ -10,7 +10,7 @@ const ROL_ACIKLAMA: Record<Rol, string> = {
 };
 
 const ISLEM_AD: Record<string, string> = {
-  hak: "Fal hakkı", sirdas: "Sırdaş", iade: "Hak iadesi", odeme_onay: "Sipariş elle onay", ayar: "Ayar değişikliği", destek: "Destek",
+  hak: "Fal hakkı", mesaj: "Mesaj hakkı", sirdas: "Sırdaş", iade: "Hak iadesi", odeme_onay: "Sipariş elle onay", ayar: "Ayar değişikliği", destek: "Destek",
   engelle: "Engelleme", engel_kaldir: "Engel kaldırma", hesap_sil: "Hesap silme", bildirim: "Bildirim", kod: "Kampanya kodu", kod_sil: "Kod silme",
   yonetici_ekle: "Yönetici ekleme", yonetici_cikar: "Yönetici çıkarma",
 };
@@ -22,6 +22,7 @@ function ozetle(i: Islem): string {
   const s = d.sebep ? ` · “${d.sebep}”` : "";
   switch (i.islem) {
     case "hak": return `${Number(d.adet) > 0 ? "+" : ""}${d.adet} fal hakkı (yeni: ${d.yeni})${s}`;
+    case "mesaj": return `${Number(d.adet) > 0 ? "+" : ""}${d.adet} mesaj hakkı (yeni: ${d.yeni})${s}`;
     case "sirdas": return `${Number(d.gun) === 0 ? "Üyelik bitirildi" : `${Number(d.gun) > 0 ? "+" : ""}${d.gun} gün Sırdaş`}${s}`;
     case "iade": return `1 hak iade edildi${s}`;
     case "odeme_onay": return `${d.siparis}${s}`;
