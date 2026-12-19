@@ -189,7 +189,8 @@ Fal yorumları **Claude Sonnet 5.5**, sohbet ve günün fısıltısı **Claude H
 Paylaşılan fal linkleri (`{site}/f/{kod}`) ve uygulama indirme sayfası (`{site}/?davet=CADI-XXXX`) `web/` klasöründeki statik sitedir.
 Supabase'in kendi alan adı HTML sayfası sunmadığı için ayrı bir yerde yayınlanmalı:
 
-1. Cloudflare Pages (ücretsiz) → Create project → GitHub'dan bu depoyu bağla → Build command boş, output directory `web`.
+1. Şu an Cloudflare Workers'ta yayında: https://falci-cadi.299ates.workers.dev (Workers → falci-cadi → Domains → workers.dev açık olmalı).
+   Güncellemek için depo kökünde `npx wrangler deploy` (ayar `wrangler.jsonc`). Alternatif: Cloudflare Pages, output directory `web`.
    (`web/_redirects` dosyası `/f/*` linklerini `fal.html`'e yönlendirir; Vercel kullanılırsa `web/vercel.json` aynı işi yapar.)
 2. Çıkan adresi (ör. `https://falci-cadi.pages.dev` veya kendi alan adın) `app/app.json` → `extra.paylasimAdresi` alanına yaz ve uygulamayı yeniden derle.
 3. Uygulama mağazalara çıkınca `web/ayar.js` içindeki `googlePlay` / `appStore` linklerini doldur.
