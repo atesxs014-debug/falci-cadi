@@ -16,7 +16,9 @@ Uygulamayı yalnızca **18 yaşını doldurmuş** kişiler kullanabilir. Üye ol
 - Ücretli fal paketleri ve "Cadının Sırdaşı" üyeliği Shopier üzerinden tek seferlik ödemeyle satın alınır; **otomatik yenilenmez.**
 - Sırdaş üyeliği; reklamsız kullanım, sınırsız sohbet, haftada 1 ücretsiz fal ve sesli yorum içerir. İçerik ve fiyatlar önceden duyurularak değiştirilebilir; değişiklik satın alınmış süreleri etkilemez.
 - Satın alınan fal hakları süresizdir ancak hesap silindiğinde kullanılmamış haklar da silinir.
-- Davet ödülleri, davet edilen kişinin ilk falını baktırmasıyla tanımlanır. Sahte hesaplarla elde edilen ödüller iptal edilir.
+- Davet ödülleri (Altın), davet edilen kişinin ilk falını baktırmasıyla tanımlanır. Sahte hesaplarla elde edilen ödüller iptal edilir.
+- Kullanıcılar ödüllü reklam izleyerek, anket doldurarak, uygulama içi görevleri tamamlayarak ve arkadaş davet ederek Altın kazanabilir. Kazanılan Altın yalnızca uygulama içinde fal, mesaj ve Sırdaş üyeliği için harcanır; nakde, hediye çekine veya başka bir değere çevrilmez, başka hesaba aktarılmaz ve iade edilmez. Günlük kazanım sınırları ve ödül miktarları önceden duyurulmaksızın değiştirilebilir.
+- Fal değerlendirmesi görevi yalnızca kullanıcının kendi baktırdığı fal için yapılabilir. Ödül verilen puandan bağımsızdır; olumlu ya da olumsuz her dürüst değerlendirme aynı ödülü kazanır. Uygulama mağazalarında (Google Play, App Store) yapılan yorum ve puanlar için ödül verilmez. Anlamsız, kopya veya uygunsuz değerlendirmeler gizlenebilir ve verilen ödül geri alınabilir.
 
 ## 4. Kullanıcı içerikleri
 Yüklediğiniz fotoğrafların ve yazdığınız içeriklerin size ait olduğunu ve başkalarının haklarını ihlal etmediğini kabul edersiniz. Başkasının kişisel verilerini (ör. partnerinizin doğum tarihi) yalnızca onun bilgisi dâhilinde girin. Hakaret, müstehcen içerik veya yasa dışı talepler yanıtsız bırakılabilir ve hesap kapatılabilir.

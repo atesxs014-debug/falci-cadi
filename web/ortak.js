@@ -19,7 +19,7 @@
 
   function davetKutusu(kutu, kod) {
     if (!kod) return;
-    kutu.appendChild(el("p", "alt-yazi", "Uygulamaya girerken bu davet kodunu yaz, ilk falında ikinize de 1 fal hediye 🎁"));
+    kutu.appendChild(el("p", "alt-yazi", "Uygulamaya girerken bu davet kodunu yaz, ilk falında ikinize de Altın hediye 🎁"));
     const satir = el("div", "davet");
     satir.appendChild(el("div", "kod", kod));
     const b = el("button", "dugme cizgi kopyala", "Kopyala");

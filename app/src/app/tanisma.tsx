@@ -37,7 +37,7 @@ export default function Tanisma() {
       gunes_burcu: burclar.gunes, ay_burcu: burclar.ay, yukselen: burclar.yukselen,
     }).eq("id", profil.id);
     if (error) { setBekle(false); Alert.alert("Cadı Falı", "Bilgilerin kaydedilemedi, tekrar dener misin?"); return; }
-    // Arkadaşının davet kodu: ilk falına baktırınca ikinize de 1 fal hakkı.
+    // Arkadaşının davet kodu: ilk falına baktırınca ikinize de Altın.
     if (davetKodu.trim()) {
       const { data } = await supabase.rpc("davet_kodu_kullan", { kod: davetKodu.trim() });
       if (data) await AsyncStorage.removeItem(BEKLEYEN_DAVET);
@@ -81,7 +81,7 @@ export default function Tanisma() {
       )}
       <Text style={[s.etiket, { marginTop: 10 }]}>Arkadaşının davet kodu (varsa)</Text>
       <TextInput style={s.girdi} value={davetKodu} onChangeText={setDavetKodu} autoCapitalize="characters" placeholder="CADI-XXXX" placeholderTextColor={renk.cokSoluk} />
-      <T tur="soluk" style={{ fontSize: 11, marginTop: 4 }}>İlk falına baktırınca ikinize de 1 fal hediye 🎁</T>
+      <T tur="soluk" style={{ fontSize: 11, marginTop: 4 }}>İlk falına baktırınca ikinize de Altın hediye 🎁</T>
       <Dugme yazi="Devam Et" style={{ marginTop: 14 }} onPress={kaydet} yukleniyor={bekle} devreDisi={!t || !ad.trim()} />
     </Ekran>
   );

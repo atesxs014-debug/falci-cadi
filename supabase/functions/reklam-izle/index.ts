@@ -15,6 +15,25 @@ Deno.serve(async (req) => {
   const kural = await ayar<{ gereken_reklam: number; istemci_onay?: boolean }>(db, "reklam");
   if (kural.istemci_onay === false) return json({ durum: "sunucu_dogrulamasi_bekleniyor" });
 
+  // "a-" ile başlayan nonce: Altın kazanmak için izlenen reklam.
+  if (nonce.startsWith("a-")) {
+    // AdMob doğrulaması önce geldiyse bu reklam zaten sayılmıştır.
+    const { data: var_ } = await db.from("reklam_izlemeleri").select("id").eq("islem_no", `n:${nonce}`).limit(1);
+    if (var_?.length) {
+      const { data: p } = await db.from("profiller").select("altin").eq("id", k.id).single();
+      return json({ durum: "tamam", altin: p?.altin ?? 0 });
+    }
+    const { data: sonAltin } = await db.from("reklam_izlemeleri").select("olusturuldu")
+      .eq("user_id", k.id).eq("amac", "altin").order("olusturuldu", { ascending: false }).limit(1);
+    const sonA = sonAltin?.[0]?.olusturuldu ? new Date(sonAltin[0].olusturuldu).getTime() : 0;
+    if (Date.now() - sonA < 15_000) return hata("Çok hızlı", 429);
+    const { data: yeni, error } = await db.rpc("altin_reklam_odulu", { uid: k.id, islem: `n:${nonce}` });
+    if (error) { console.error(error); return hata("Kaydedilemedi", 500); }
+    if (yeni === -1) return hata("Bugünlük reklam sınırına ulaştın, yarın yine gel ✨", 429);
+    const { data: p } = await db.from("profiller").select("altin").eq("id", k.id).single();
+    return json({ durum: "tamam", altin: p?.altin ?? 0 });
+  }
+
   // "s-" ile başlayan nonce: sohbet için izlenen reklam, doğrudan mesaj hakkı verir.
   if (nonce.startsWith("s-")) {
     const { data: sonSohbet } = await db.from("reklam_izlemeleri").select("olusturuldu")

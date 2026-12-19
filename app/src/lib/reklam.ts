@@ -10,10 +10,10 @@ const birim = __DEV__ ? TestIds.REWARDED : (Platform.OS === "ios" ? ek.admobRewa
  * Ödüllü reklam gösterir. Ödül, AdMob'un sunucumuza gönderdiği doğrulamayla (reklam-dogrula) kaydedilir;
  * burada dönen "izlendi" yalnızca arayüzü güncellemek içindir.
  */
-export function odulluReklamGoster(kullaniciNo: string, amac: "fal" | "sohbet" = "fal"): Promise<"izlendi" | "yarida" | "yok"> {
+export function odulluReklamGoster(kullaniciNo: string, amac: "fal" | "sohbet" | "altin" = "fal"): Promise<"izlendi" | "yarida" | "yok"> {
   return new Promise((coz) => {
-    // "s-" öneki sunucuya bu reklamın sohbet mesajı için izlendiğini söyler.
-    const nonce = `${amac === "sohbet" ? "s-" : ""}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+    // "s-" öneki sunucuya bu reklamın sohbet mesajı, "a-" öneki Altın için izlendiğini söyler.
+    const nonce = `${amac === "sohbet" ? "s-" : amac === "altin" ? "a-" : ""}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
     const reklam = RewardedAd.createForAdRequest(birim, {
       requestNonPersonalizedAdsOnly: false,
       serverSideVerificationOptions: { userId: kullaniciNo, customData: nonce },

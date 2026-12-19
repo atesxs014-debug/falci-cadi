@@ -75,6 +75,13 @@ Deno.serve(async (req) => {
 
   // Uygulama custom_data olarak bir nonce gönderir; reklam-izle de aynı nonce'u kullanır, böylece ödül iki kez sayılmaz.
   const nonce = p.get("custom_data");
+  if (nonce?.startsWith("a-")) {
+    // Altın kazanmak için izlenen reklam (reklam-izle ile aynı nonce bir kez sayılır).
+    const { data, error } = await yonetici().rpc("altin_reklam_odulu", { uid: kullaniciNo, islem: `n:${nonce}` });
+    if (error) { console.error(error); return new Response("kaydedilemedi", { status: 500 }); }
+    if (data === -1) console.warn("altın reklam sınırı", kullaniciNo);
+    return new Response("ok");
+  }
   if (nonce?.startsWith("s-")) {
     // Sohbet için izlenen reklam: mesaj hakkı verilir (aynı nonce reklam-izle'den de gelse bir kez sayılır).
     const { data, error } = await yonetici().rpc("sohbet_reklam_odulu", { uid: kullaniciNo, islem: `n:${nonce}` });

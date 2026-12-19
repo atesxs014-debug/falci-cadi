@@ -164,13 +164,13 @@ export default function AnaSayfa() {
         <Kutucuk baslik="Aşk Uyumu" aciklama="İki burcun enerjisi ne diyor?" ikon="kalp" r={renk.pembe} yol="/fal/ask" />
         <Kutucuk baslik="Yıldızname" aciklama="Adın ve anne adınla yıldızını bul" ikon="yildiz" r="#fde68a" yol="/fal/yildizname" />
       </View>
-      <Kart onPress={() => router.push("/profil")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 12, borderColor: "rgba(74,222,128,0.35)" }}>
-        <Ikon ad="insanlar" boyut={28} renk={renk.yesil} />
+      <Kart onPress={() => router.push("/kazan")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 12, borderColor: "rgba(217,164,65,0.45)" }}>
+        <Ikon ad="hediye" boyut={28} renk={renk.altin} />
         <View style={{ flex: 1 }}>
-          <T tur="kalin" style={{ fontSize: 13 }}>Arkadaşını davet et</T>
-          <T tur="soluk" style={{ fontSize: 11 }}>İkinize de <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin }}>1 bedava fal</Text></T>
+          <T tur="kalin" style={{ fontSize: 13 }}>Altın kazan</T>
+          <T tur="soluk" style={{ fontSize: 11 }}>Reklam izle, anket doldur, görev yap, <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin }}>arkadaşını davet et</Text></T>
         </View>
-        <Text style={{ color: renk.metin, fontFamily: yazi.cokKalin, fontSize: 11.5 }}>DAVET ET ›</Text>
+        <Text style={{ color: renk.metin, fontFamily: yazi.cokKalin, fontSize: 11.5 }}>KAZAN ›</Text>
       </Kart>
     </Ekran>
   );

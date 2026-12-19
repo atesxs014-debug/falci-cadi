@@ -140,6 +140,10 @@ export default function FalSonucu() {
             <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push({ pathname: "/sohbet", params: { fal: fal.id } })} />
             <Dugme style={{ flex: 1 }} yazi="Falını Paylaş" ikon="paylas" onPress={() => router.push(`/paylas/${fal.id}`)} />
           </View>
+          <Pressable onPress={() => router.push(`/degerlendir/${fal.id}`)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 14 }}>
+            <Ikon ad="yildiz" boyut={15} renk={renk.altin} />
+            <T tur="altin" style={{ fontSize: 12.5 }}>Bu falı değerlendir, Altın kazan</T>
+          </Pressable>
           <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 12 }}>Fallar eğlence amaçlıdır.</T>
         </>
       )}

@@ -26,7 +26,7 @@ export default function PaylasilanFalEkrani() {
     supabase.rpc("paylasilan_fal", { p_kod: kod }).then(({ data }) => {
       const f = (data as PaylasilanFal | null) ?? null;
       setFal(f);
-      // Arkadaşının davet kodunu sakla: kayıtta kendiliğinden dolar, ilk falda ikisine 1 fal hediye.
+      // Arkadaşının davet kodunu sakla: kayıtta kendiliğinden dolar, ilk falda ikisine Altın hediye.
       if (f?.davet_kodu && f.davet_kodu !== profil?.davet_kodu) AsyncStorage.setItem(BEKLEYEN_DAVET, f.davet_kodu);
     });
   }, [kod]);
