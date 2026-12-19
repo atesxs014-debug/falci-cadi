@@ -26,13 +26,14 @@ function FalKarti({ baslik, aciklama, dugme, r, gorsel, yol }: { baslik: string;
 }
 
 function Kutucuk({ baslik, aciklama, ikon, r, yol }: { baslik: string; aciklama: string; ikon: IkonAdi; r: string; yol: string }) {
+  // Dört kutu da aynı genişlik ve yükseklikte: flex 1 + sabit yükseklik, metin taşarsa kısalır.
   return (
-    <Kart onPress={() => router.push(yol as never)} style={{ flex: 1, padding: 12 }}>
+    <Kart onPress={() => router.push(yol as never)} dis={{ flex: 1, flexBasis: 0, minWidth: 0 }} style={{ height: 132, padding: 12 }}>
       <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: r + "22", borderWidth: 1, borderColor: r + "66", alignItems: "center", justifyContent: "center" }}>
         <Ikon ad={ikon} boyut={22} renk={r} />
       </View>
-      <Text style={{ color: r, fontFamily: yazi.cokKalin, fontSize: 13, marginTop: 8 }}>{baslik}</Text>
-      <T tur="soluk" style={{ fontSize: 10.5 }}>{aciklama}</T>
+      <Text numberOfLines={1} style={{ color: r, fontFamily: yazi.cokKalin, fontSize: 13, marginTop: 8 }}>{baslik}</Text>
+      <T tur="soluk" style={{ fontSize: 10.5, lineHeight: 14 }}>{aciklama}</T>
     </Kart>
   );
 }
@@ -155,11 +156,11 @@ export default function AnaSayfa() {
       <FalKarti baslik="CADIYLA SOHBET" aciklama="Aklındakini sor, Cadı Falı cevaplasın." dugme="SOHBETE BAŞLA" r="#f9a8d4" gorsel={<Ikon ad="kalp" boyut={36} renk={renk.pembe} />} yol="/sohbet" />
       <View style={{ flexDirection: "row", gap: 10 }}>
         <Kutucuk baslik="Rüya Yorumu" aciklama="Rüyanı anlat, sembolleri çözelim" ikon="ay" r="#a5b4fc" yol="/fal/ruya" />
-        <Kutucuk baslik="El Falı" aciklama="Avucunun fotoğrafını çek" ikon="el" r="#fdba74" yol="/fal/el" />
+        <Kutucuk baslik="El Falı" aciklama="Avucunun fotoğrafını çek, çizgilerini okuyalım" ikon="el" r="#fdba74" yol="/fal/el" />
       </View>
       <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
         <Kutucuk baslik="Aşk Uyumu" aciklama="İki burcun enerjisi ne diyor?" ikon="kalp" r={renk.pembe} yol="/fal/ask" />
-        <Kutucuk baslik="Yıldızname" aciklama="Adın ve anne adınla yıldızın" ikon="yildiz" r="#fde68a" yol="/fal/yildizname" />
+        <Kutucuk baslik="Yıldızname" aciklama="Adın ve anne adınla yıldızını bul" ikon="yildiz" r="#fde68a" yol="/fal/yildizname" />
       </View>
       <Kart onPress={() => router.push("/profil")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 12, borderColor: "rgba(74,222,128,0.35)" }}>
         <Ikon ad="insanlar" boyut={28} renk={renk.yesil} />

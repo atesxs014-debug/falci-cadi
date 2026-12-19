@@ -6,12 +6,25 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { renk, yazi } from "@/lib/tema";
 import { Ikon, type IkonAdi } from "./Ikon";
 
+/** Esnemesiz, yalnızca dikey kaydırma ayarları (ScrollView / FlatList için). */
+export const SABIT_KAYDIRMA = {
+  bounces: false,
+  alwaysBounceVertical: false,
+  alwaysBounceHorizontal: false,
+  directionalLockEnabled: true,
+  overScrollMode: "never",
+  showsHorizontalScrollIndicator: false,
+  showsVerticalScrollIndicator: false,
+} as const;
+
 export function Ekran({ children, kaydir = true, alt }: { children: ReactNode; kaydir?: boolean; alt?: ReactNode }) {
   const i = useSafeAreaInsets();
   return (
-    <LinearGradient colors={[renk.arkaUst, renk.arka, renk.arkaKoyu]} locations={[0, 0.45, 1]} style={{ flex: 1 }}>
+    <LinearGradient colors={[renk.arkaUst, renk.arka, renk.arkaKoyu]} locations={[0, 0.45, 1]} style={{ flex: 1, overflow: "hidden" }}>
       {kaydir ? (
-        <ScrollView contentContainerStyle={{ paddingTop: i.top + 8, paddingBottom: i.bottom + 110, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
+        // Sayfa yalnızca dikeyde kayar; kenarlarda esneme (sağa sola / yukarı aşağı sekme) kapalı.
+        <ScrollView {...SABIT_KAYDIRMA} style={{ flex: 1 }}
+          contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 8, paddingBottom: i.bottom + 110, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       ) : (
@@ -39,14 +52,16 @@ export function Baslik({ ust, baslik, geri = true, sag }: { ust?: string; baslik
   );
 }
 
-export function Kart({ children, style, altin, onPress }: { children: ReactNode; style?: StyleProp<ViewStyle>; altin?: boolean; onPress?: () => void }) {
+export function Kart({ children, style, altin, onPress, dis }: { children: ReactNode; style?: StyleProp<ViewStyle>; altin?: boolean; onPress?: () => void; dis?: StyleProp<ViewStyle> }) {
   const ic = (
     <LinearGradient colors={["rgba(43,21,72,0.95)", "rgba(25,12,44,0.85)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={[s.kart, altin && { borderColor: "rgba(217,164,65,0.45)" }, style]}>
+      style={[s.kart, altin && { borderColor: "rgba(217,164,65,0.45)" }, dis ? { flex: 1 } : null, style]}>
       {children}
     </LinearGradient>
   );
-  return onPress ? <Pressable onPress={onPress}>{ic}</Pressable> : ic;
+  // dis: kartın satır/ızgara içindeki yerleşimi (ör. eşit genişlik). Basılabilir kartta Pressable'a uygulanır.
+  if (onPress) return <Pressable onPress={onPress} style={dis}>{ic}</Pressable>;
+  return dis ? <View style={dis}>{ic}</View> : ic;
 }
 
 type DugmeTuru = "altin" | "mor" | "cizgi";

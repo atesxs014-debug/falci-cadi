@@ -15,6 +15,19 @@ Deno.serve(async (req) => {
   const kural = await ayar<{ gereken_reklam: number; istemci_onay?: boolean }>(db, "reklam");
   if (kural.istemci_onay === false) return json({ durum: "sunucu_dogrulamasi_bekleniyor" });
 
+  // "s-" ile başlayan nonce: sohbet için izlenen reklam, doğrudan mesaj hakkı verir.
+  if (nonce.startsWith("s-")) {
+    const { data: sonSohbet } = await db.from("reklam_izlemeleri").select("olusturuldu")
+      .eq("user_id", k.id).eq("amac", "sohbet").order("olusturuldu", { ascending: false }).limit(1);
+    const sonZaman = sonSohbet?.[0]?.olusturuldu ? new Date(sonSohbet[0].olusturuldu).getTime() : 0;
+    if (Date.now() - sonZaman < 15_000) return hata("Çok hızlı", 429);
+    const { data: yeni, error } = await db.rpc("sohbet_reklam_odulu", { uid: k.id, islem: `n:${nonce}` });
+    if (error) { console.error(error); return hata("Kaydedilemedi", 500); }
+    if (yeni === -1) return hata("Bugünlük reklam sınırına ulaştın, yarın yine gel ✨", 429);
+    const { data: p } = await db.from("profiller").select("mesaj_hakki").eq("id", k.id).single();
+    return json({ durum: "tamam", mesaj_hakki: p?.mesaj_hakki ?? 0 });
+  }
+
   const { data: bekleyen } = await db.from("reklam_izlemeleri").select("olusturuldu")
     .eq("user_id", k.id).eq("kullanildi", false).order("olusturuldu", { ascending: false });
   if ((bekleyen?.length ?? 0) >= kural.gereken_reklam) return json({ durum: "tamam", izlenen: bekleyen!.length });
