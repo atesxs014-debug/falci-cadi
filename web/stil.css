@@ -34,3 +34,15 @@ h1{font-family:Georgia,serif;font-size:24px;line-height:1.3;margin:8px 0 4px;col
 .ozellikler li{font-size:14.5px}
 .not{text-align:center;color:#8f7bb0;font-size:11.5px;margin-top:18px}
 .yukleniyor{text-align:center;color:var(--soluk);padding:40px 0}
+/* Yasal sayfalar */
+main.yasal{max-width:720px}
+a.ust{text-decoration:none;color:inherit}
+.yasal article h1{font-size:22px}
+.yasal article h2{font-family:Georgia,serif;color:var(--altin);font-size:17px;margin:18px 0 6px}
+.yasal article p,.yasal article li{font-size:14.5px;margin:6px 0}
+.yasal article ul,.yasal article ol{padding-left:20px}
+.yasal article a,.yasal-menu a{color:var(--altin)}
+.yasal .tablo{overflow-x:auto;margin:10px 0}
+.yasal table{border-collapse:collapse;width:100%;font-size:13px}
+.yasal th,.yasal td{border:1px solid rgba(185,166,214,.3);padding:6px 8px;text-align:left;vertical-align:top}
+.yasal-menu{text-align:center;font-size:12.5px;color:var(--soluk);margin-top:14px}
