@@ -1,0 +1,7 @@
+// Paylaşım sitesi (web/) · Cloudflare Workers static assets.
+// Yayınlamak için depo kökünde: npx wrangler deploy
+{
+  "name": "falci-cadi",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./web" }
+}
