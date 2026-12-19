@@ -3,7 +3,7 @@
 import { ayar, cors, gerekli, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
 import { ic, shopier } from "../_shared/shopier.ts";
 
-type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number };
+type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number; altin?: number };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
   }
 
   const siparis = `CF-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
-  const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar, fal: u.fal ?? 0, gun: u.gun ?? 0, mesaj: u.mesaj ?? 0,
+  const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar, fal: u.fal ?? 0, gun: u.gun ?? 0, mesaj: u.mesaj ?? 0, altin: u.altin ?? 0,
     ...(kod ? { kod, liste_fiyati: u.fiyat } : {}) });
   if (error) return hata("Sipariş açılamadı", 500);
 

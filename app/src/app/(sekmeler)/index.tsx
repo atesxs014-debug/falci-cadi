@@ -2,6 +2,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
+import { AltinPara } from "@/components/AltinPara";
 import { Cadi, Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Dugme, Ekran, Kart, T } from "@/components/Ui";
@@ -59,9 +60,10 @@ export default function AnaSayfa() {
           <Text style={{ fontFamily: yazi.baslik, fontSize: 20, color: renk.altin }}>Falcı Cadı</Text>
           <Text style={{ fontFamily: yazi.kalin, fontSize: 9, letterSpacing: 3, color: renk.lila }}>FALIN FISILDIYOR</Text>
         </View>
-        <Pressable onPress={() => router.push("/odeme")} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: "#2a1446", borderWidth: 1, borderColor: "rgba(217,164,65,0.4)", borderRadius: 30, paddingVertical: 5, paddingLeft: 6, paddingRight: 12 }}>
-          <LinearGradient colors={["#fff1b8", "#e0a733", "#9b6a12"]} style={{ width: 22, height: 22, borderRadius: 11 }} />
-          <Text style={{ color: "#ffe2a0", fontFamily: yazi.cokKalin }}>{profil?.fal_hakki ?? 0} Fal Hakkı</Text>
+        <Pressable onPress={() => router.push("/magaza")} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: "#2a1446", borderWidth: 1, borderColor: "rgba(217,164,65,0.4)", borderRadius: 30, paddingVertical: 5, paddingLeft: 6, paddingRight: 12 }}>
+          <AltinPara boyut={22} />
+          <Text style={{ color: "#ffe2a0", fontFamily: yazi.cokKalin }}>{(profil?.altin ?? 0).toLocaleString("tr-TR")}</Text>
+          {(profil?.fal_hakki ?? 0) > 0 && <Text style={{ color: renk.lila, fontFamily: yazi.orta, fontSize: 11 }}>· {profil?.fal_hakki} fal</Text>}
           <Text style={{ color: renk.altin, fontFamily: yazi.siyah }}>+</Text>
         </Pressable>
       </View>
@@ -132,8 +134,8 @@ export default function AnaSayfa() {
             <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin, fontSize: 12 }}>HEMEN BAK</Text>
           </View>
           <T tur="soluk" style={{ fontSize: 11, marginTop: 6 }}>Beklemeden, detaylı yorum</T>
-          <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 20, marginBottom: 5 }}>{ayarlar?.urunler.fal_1?.fiyat ?? 100} ₺</Text>
-          <Dugme yazi="SATIN AL" onPress={() => router.push("/odeme?urun=fal_1")} />
+          <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 20, marginBottom: 5 }}>{ayarlar?.urunler.fal_1?.fiyat ?? 100} Altın</Text>
+          <Dugme yazi="MAĞAZA" onPress={() => router.push("/magaza?bolum=fal")} />
         </Kart>
       </View>
 

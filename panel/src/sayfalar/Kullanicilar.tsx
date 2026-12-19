@@ -68,7 +68,7 @@ export function Kullanicilar() {
 }
 
 type Detay = {
-  profil: Record<string, unknown> & { id: string; ad: string | null; fal_hakki: number; mesaj_hakki?: number; sirdas_bitis: string | null; engelli: boolean; engel_sebebi: string | null;
+  profil: Record<string, unknown> & { id: string; ad: string | null; fal_hakki: number; mesaj_hakki?: number; altin?: number; sirdas_bitis: string | null; engelli: boolean; engel_sebebi: string | null;
     davet_kodu: string; seri_gun: number; son_giris: string | null; olusturuldu: string; bildirim_var: boolean; bildirim_izni: boolean };
   hesap: { eposta: string | null; telefon: string | null; son_oturum: string | null; saglayici: string | null } | null;
   yonetici: boolean;
@@ -81,7 +81,7 @@ type Detay = {
   islemler: { id: number; islem: string; detay: Record<string, unknown>; olusturuldu: string }[];
 };
 
-type Pencere = null | "hak" | "mesaj" | "sirdas" | "engel" | "sil" | "bildirim";
+type Pencere = null | "hak" | "mesaj" | "altin" | "sirdas" | "engel" | "sil" | "bildirim";
 
 export function KullaniciDetay({ id }: { id: string }) {
   const { tam } = usePanel();
@@ -130,6 +130,7 @@ export function KullaniciDetay({ id }: { id: string }) {
         <div className="islem-dugmeleri">
           <button className="dugme" onClick={() => setPencere("hak")}>＋ Fal hakkı</button>
           <button className="dugme ince" onClick={() => setPencere("mesaj")}>＋ Mesaj hakkı</button>
+          <button className="dugme ince" onClick={() => setPencere("altin")}>✦ Altın</button>
           <button className="dugme ince" onClick={() => setPencere("sirdas")}>✦ Sırdaş günü</button>
           <button className="dugme ince" onClick={() => setPencere("bildirim")}>🔔 Bildirim gönder</button>
           <button className="dugme ince" onClick={() => setPencere("engel")}>{p.engelli ? "Engeli kaldır" : "Engelle"}</button>
@@ -138,7 +139,8 @@ export function KullaniciDetay({ id }: { id: string }) {
       )}
 
       <div className="kartlar">
-        <Istatistik vurgu etiket="Fal hakkı" deger={p.fal_hakki} />
+        <Istatistik vurgu etiket="Altın" deger={String(p.altin ?? 0)} />
+        <Istatistik etiket="Fal hakkı" deger={p.fal_hakki} />
         {p.mesaj_hakki != null && <Istatistik etiket="Mesaj hakkı" deger={String(p.mesaj_hakki)} />}
         <Istatistik etiket="Toplam harcama" deger={tl(s.harcama)} />
         <Istatistik etiket="Bakılan fal" deger={s.fal} />
@@ -198,6 +200,8 @@ export function KullaniciDetay({ id }: { id: string }) {
         aciklama={`Şu an ${p.fal_hakki} hakkı var.`} kapat={kapat} uygula={(n, sebep) => islem("yonetim_hak_ver", { uid: id, adet: n, sebep })} />}
       {pencere === "mesaj" && <IslemPenceresi baslik="Sohbet mesaj hakkı ekle / düş" sayiEtiketi="Adet (eksi sayı düşer)" varsayilan={10} hizli={[5, 10, 30, 100, -10]}
         aciklama={`Şu an ${p.mesaj_hakki ?? 0} mesaj hakkı var.`} kapat={kapat} uygula={(n, sebep) => islem("yonetim_mesaj_ver", { uid: id, adet: n, sebep })} />}
+      {pencere === "altin" && <IslemPenceresi baslik="Altın ekle / düş" sayiEtiketi="Altın (eksi sayı düşer)" varsayilan={100} hizli={[50, 100, 250, 500, -100]}
+        aciklama={`Şu an ${p.altin ?? 0} Altın var. Kullanıcı Mağazadaki hareketlerinde "Hediye Altın" olarak görür.`} kapat={kapat} uygula={(n, sebep) => islem("yonetim_altin_ver", { uid: id, adet: n, sebep })} />}
       {pencere === "sirdas" && <IslemPenceresi baslik="Sırdaş üyeliği" sayiEtiketi="Gün (eksi sayı düşer, 0 üyeliği bitirir)" varsayilan={30} hizli={[7, 30, 365, 0]}
         aciklama={sirdas ? `Üyelik ${new Date(p.sirdas_bitis!).toLocaleDateString("tr-TR")} tarihine kadar.` : "Şu an Sırdaş değil."}
         kapat={kapat} uygula={(n, sebep) => islem("yonetim_sirdas_ver", { uid: id, gun: n, sebep })} />}

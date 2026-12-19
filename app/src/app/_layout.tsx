@@ -47,6 +47,7 @@ function Gezinti() {
         <Stack.Screen name="fal/[id]" />
         <Stack.Screen name="paylas/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="reklam" />
+        <Stack.Screen name="magaza" />
         <Stack.Screen name="odeme" />
         <Stack.Screen name="odeme-sonuc" />
         <Stack.Screen name="premium" options={{ presentation: "modal" }} />

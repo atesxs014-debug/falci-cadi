@@ -126,7 +126,7 @@ export default function Sohbet() {
             <T tur="kalin" style={{ fontSize: 15 }}>Cadı Falı</T>
             <Text style={{ color: renk.yesil, fontSize: 11, fontFamily: yazi.normal }}>● {yaziyor ? "yazıyor…" : "çevrimiçi"}</Text>
           </View>
-          {kalan !== null && <Hap yazi={`${kalan} mesaj`} secili onPress={() => router.push("/odeme?urun=mesaj_10")} />}
+          {kalan !== null && <Hap yazi={`${kalan} mesaj`} secili onPress={() => router.push("/magaza?bolum=mesaj")} />}
         </View>
         {konu && (
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: TUR_BILGI[konu.tur].renk + "1f", borderWidth: 1, borderColor: TUR_BILGI[konu.tur].renk + "66" }}>
@@ -174,7 +174,7 @@ export default function Sohbet() {
               <T tur="soluk" style={{ textAlign: "center", fontSize: 11.5, marginTop: 2, marginBottom: 10 }}>Mesaj hakkın kalmadı. Bir reklam izle ya da mesaj paketi al.</T>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <Dugme style={{ flex: 1 }} tur="mor" ikon="oynat" yazi={`Reklam İzle · +${reklamMesaj}`} onPress={reklamIzle} yukleniyor={reklamda} />
-                <Dugme style={{ flex: 1 }} ikon="kart" yazi="Mesaj Al" onPress={() => router.push("/odeme?urun=mesaj_10")} />
+                <Dugme style={{ flex: 1 }} ikon="kart" yazi="Mesaj Al" onPress={() => router.push("/magaza?bolum=mesaj")} />
               </View>
               <Pressable onPress={() => router.push("/premium")}>
                 <T tur="soluk" style={{ textAlign: "center", fontSize: 11, marginTop: 8 }}>Sınırsız sohbet için <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin }}>Cadının Sırdaşı ol ›</Text></T>
