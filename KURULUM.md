@@ -24,7 +24,7 @@ Bilgisayarında **Node.js 22+** ve **Git** kurulu olmalı.
 | [Shopier](https://www.shopier.com) | Kartla ödeme | Satış başına komisyon |
 | [Google AdMob](https://admob.google.com) | Ödüllü reklamlar | Ücretsiz, gelir getirir |
 | [ElevenLabs](https://elevenlabs.io) | Sesli yorum | Aylık paket, $5'tan başlar |
-| SMS sağlayıcı (Twilio, Vonage veya MessageBird) | Telefonla giriş kodu | SMS başına |
+| SMS sağlayıcı (Netgsm) | Telefonla giriş kodu | SMS başına |
 | [Expo / EAS](https://expo.dev) | Uygulamayı derleyip mağazaya göndermek | Ücretsiz plan yeterli |
 | Google Play Console | Android mağazası | Tek seferlik $25 |
 | Apple Developer | iOS mağazası, Apple ile giriş | Yıllık $99 |
@@ -78,7 +78,11 @@ Uygulama giriş ekranındaki düğmeleri Supabase'de **açık olan** sağlayıc�
 (`/auth/v1/settings`). Supabase'de bir yöntemi açınca yeni sürüm derlemeye gerek yok. `app.json → extra.girisYontemleri` yalnızca bu bilgi okunamazsa kullanılır.
 
 - **Email**: açık kalsın (yönetim paneli ve e-posta ile giriş).
-- **Phone**: aç, SMS sağlayıcı olarak Twilio seç (Account SID, Auth Token, Messaging Service SID). Telefon numarası uygulamada `05xx…` yazılsa da `+905xx…` biçimine çevrilir.
+- **Phone (Netgsm)**: SMS kodları `sms-gonder` fonksiyonu (Supabase "Send SMS" kancası) ile Netgsm'den gider.
+  1. Netgsm'de SMS paketi (giriş kodları için tercihen **OTP SMS** paketi) ve onaylı gönderici adı (başlık) al. Panelde API yetkili bir alt kullanıcı aç, IP kısıtlaması koyma.
+  2. Supabase → Edge Functions → Secrets: `NETGSM_KULLANICI`, `NETGSM_SIFRE`, `NETGSM_BASLIK` (OTP paketi varsa `NETGSM_OTP=1`).
+  3. Authentication → Hooks → **Send SMS** → HTTPS → URL `https://htktygkmkhtzkjbrkvqt.supabase.co/functions/v1/sms-gonder` → "Generate secret", çıkan `v1,whsec_…` değerini `SEND_SMS_HOOK_SECRET` secret'ı olarak ekle.
+  4. Providers → **Phone**'u aç (kanca açıkken oradaki SMS sağlayıcı bilgileri kullanılmaz). Numara uygulamada `05xx…` yazılsa da `+905xx…` biçimine çevrilir.
 - **Google**:
   1. [Google Cloud Console](https://console.cloud.google.com) → yeni proje → **Google Auth Platform / OAuth consent screen**: uygulama adı "Falcı Cadı", kullanıcı türü **External**, destek e-postası. Kapsamlar: `email`, `profile`, `openid` (doğrulama gerektirmez). Yayın durumunu **In production** yap, yoksa yalnız test kullanıcıları girebilir.
   2. **Clients / Credentials → Create OAuth client ID** → tür **Web application**. *Authorized redirect URIs*: `https://htktygkmkhtzkjbrkvqt.supabase.co/auth/v1/callback`

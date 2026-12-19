@@ -13,3 +13,6 @@ verify_jwt = false
 
 [functions.shopier-temizlik]
 verify_jwt = false
+
+[functions.sms-gonder]
+verify_jwt = false
