@@ -1,6 +1,8 @@
 import { router } from "expo-router";
 import { View } from "react-native";
+import { useState } from "react";
 import { useReklamDurumu, type OdemeTuru } from "@/lib/fal";
+import { magazaAl } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
 import { sirdasMi } from "@/lib/supabase";
 import { Dugme, s } from "./Ui";
@@ -9,7 +11,8 @@ import { Dugme, s } from "./Ui";
 export function FalOdeme({ etiket, onGonder, gonderiliyor, hazir }: {
   etiket: string; onGonder: (odeme: OdemeTuru) => void; gonderiliyor: boolean; hazir: boolean;
 }) {
-  const { profil, ayarlar } = useOturum();
+  const { profil, ayarlar, yenile } = useOturum();
+  const [aliniyor, setAliniyor] = useState(false);
   const reklam = useReklamDurumu();
   const fiyat = ayarlar?.urunler.fal_1?.fiyat ?? 100;
   const sirdasBedava = sirdasMi(profil) && (!profil?.sirdas_son_bedava || Date.now() - new Date(profil.sirdas_son_bedava).getTime() > 7 * 864e5);
@@ -27,7 +30,17 @@ export function FalOdeme({ etiket, onGonder, gonderiliyor, hazir }: {
         {!(reklam.hazir && !reklam.beklemede) && (
           <Dugme style={{ flex: 1 }} yazi={`${reklam.gereken} Reklamla Ücretsiz`} tur="mor" ikon="oynat" onPress={() => router.push("/reklam")} />
         )}
-        <Dugme style={{ flex: 1 }} yazi={`${fiyat} ₺ Öde`} tur="cizgi" ikon="kart" onPress={() => router.push("/odeme?urun=fal_1")} />
+        {(profil?.altin ?? 0) >= fiyat ? (
+          // Altın yetiyorsa tek dokunuşla 1 fal hakkı alınır ve fal hemen gönderilir.
+          <Dugme style={{ flex: 1 }} yazi={`${fiyat} Altınla Bak`} tur="cizgi" ikon="yildiz" yukleniyor={aliniyor || gonderiliyor} devreDisi={!hazir} onPress={async () => {
+            setAliniyor(true);
+            const tamam = await magazaAl("fal_1", yenile);
+            setAliniyor(false);
+            if (tamam) onGonder("hak");
+          }} />
+        ) : (
+          <Dugme style={{ flex: 1 }} yazi="Altın Yükle" tur="cizgi" ikon="kart" onPress={() => router.push("/magaza?bolum=yukle")} />
+        )}
       </View>
     </View>
   );

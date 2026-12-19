@@ -131,9 +131,9 @@ function AyarFormu({ bolum, satir, gecmis, yenile }: { bolum: Bolum; satir: Ayar
   );
 }
 
-type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number };
+type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number; altin?: number };
 // Uygulama bu paketlere adıyla bağlı; silinemez.
-const SABIT = ["fal_1", "sirdas_ay", "sirdas_yil"];
+const SABIT = ["fal_1", "sirdas_ay", "sirdas_yil", "altin_100"];
 
 function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]; yenile: () => void }) {
   const { tam } = usePanel();
@@ -144,8 +144,14 @@ function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]
   const falPaketleri = Object.entries(u).filter(([k]) => k.startsWith("fal_")).sort((a, b) => (a[1].fal ?? 0) - (b[1].fal ?? 0));
   const sirdas = Object.entries(u).filter(([k]) => k.startsWith("sirdas_"));
   const mesajPaketleri = Object.entries(u).filter(([k]) => k.startsWith("mesaj_")).sort((a, b) => (a[1].mesaj ?? 0) - (b[1].mesaj ?? 0));
-  const diger = Object.entries(u).filter(([k]) => !k.startsWith("fal_") && !k.startsWith("sirdas_") && !k.startsWith("mesaj_"));
+  const altinPaketleri = Object.entries(u).filter(([k]) => k.startsWith("altin_")).sort((a, b) => a[1].fiyat - b[1].fiyat);
+  const diger = Object.entries(u).filter(([k]) => !["fal_", "sirdas_", "mesaj_", "altin_"].some((o) => k.startsWith(o)));
   const guncelle = (k: string, alan: keyof Urun, v: string) => { setMesaj(""); setU({ ...u, [k]: { ...u[k], [alan]: alan === "ad" ? v : Number(v) } }); };
+  const altinEkle = () => {
+    let n = Math.max(0, ...altinPaketleri.map(([, p]) => p.fiyat)) * 2 || 100;
+    while (u[`altin_${n}`]) n++;
+    setU({ ...u, [`altin_${n}`]: { ad: `${n} Altın`, altin: n, fiyat: n } });
+  };
   const ekle = (tur: "fal" | "mesaj") => {
     const liste = tur === "fal" ? falPaketleri : mesajPaketleri;
     let n = Math.max(0, ...liste.map(([, p]) => (tur === "fal" ? p.fal : p.mesaj) ?? 0)) + (tur === "fal" ? 5 : 50);
@@ -154,11 +160,20 @@ function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]
   };
   const sil = (k: string) => { const y = { ...u }; delete y[k]; setU(y); };
   const birimFiyat = (p: Urun) => (p.fal ? tl(Math.round((p.fiyat / p.fal) * 100) / 100) : "");
+  const altinSatir = (k: string, p: Urun) => (
+    <tr key={k}>
+      <td data-e="Paket adı"><input disabled={!tam} value={p.ad} onChange={(e) => guncelle(k, "ad", e.target.value)} /></td>
+      <td data-e="Kart fiyatı (₺)"><input disabled={!tam} type="number" min={1} className="kisa" value={p.fiyat} onChange={(e) => guncelle(k, "fiyat", e.target.value)} /></td>
+      <td data-e="Verilen Altın"><input disabled={!tam} type="number" min={1} className="kisa" value={p.altin ?? ""} onChange={(e) => guncelle(k, "altin", e.target.value)} /></td>
+      <td data-e="Bonus" className="soluk kucuk">{(p.altin ?? 0) > p.fiyat ? `+${(p.altin ?? 0) - p.fiyat} hediye` : "bonussuz"}</td>
+      <td>{tam && !SABIT.includes(k) && <button className="dugme ince tehlike" onClick={() => sil(k)}>Sil</button>}</td>
+    </tr>
+  );
   const satirCiz = (k: string, p: Urun, tur: "fal" | "gun" | "mesaj") => (
     <tr key={k}>
       <td data-e="Paket adı"><input disabled={!tam} value={p.ad} onChange={(e) => guncelle(k, "ad", e.target.value)} /></td>
       <td data-e={{ fal: "Fal hakkı", gun: "Süre (gün)", mesaj: "Mesaj" }[tur]}><input disabled={!tam} type="number" min={1} className="kisa" value={p[tur] ?? ""} onChange={(e) => guncelle(k, tur, e.target.value)} /></td>
-      <td data-e="Fiyat (₺)"><input disabled={!tam} type="number" min={1} className="kisa" value={p.fiyat} onChange={(e) => guncelle(k, "fiyat", e.target.value)} /></td>
+      <td data-e="Fiyat (Altın)"><input disabled={!tam} type="number" min={1} className="kisa" value={p.fiyat} onChange={(e) => guncelle(k, "fiyat", e.target.value)} /></td>
       <td data-e="Birim" className="soluk kucuk">{tur === "fal" ? `fal başı ${birimFiyat(p)}` : tur === "mesaj" ? (p.mesaj ? `mesaj başı ${tl(Math.round((p.fiyat / p.mesaj) * 100) / 100)}` : "") : p.gun ? `günlük ${tl(Math.round((p.fiyat / p.gun) * 100) / 100)}` : ""}</td>
       <td>{tam && !SABIT.includes(k) && <button className="dugme ince tehlike" onClick={() => sil(k)}>Sil</button>}</td>
     </tr>
@@ -166,34 +181,40 @@ function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]
   return (
     <div className="kart dikey" style={{ marginBottom: 16 }}>
       <div><h3 style={{ margin: 0 }}>Fiyat paketleri</h3>
-        <div className="soluk kucuk">Satın alma ekranında görünen paketler. 1 Fal ve Sırdaş paketleri uygulamaya bağlı olduğundan silinemez, sadece düzenlenir. Siparişte fiyat o anki değerle sabitlenir.</div></div>
-      <h4>Fal paketleri</h4>
+        <div className="soluk kucuk">Kullanıcı kartla (Shopier) yalnızca Altın yükler; fal, mesaj ve Sırdaş Mağazada Altınla alınır (1 Altın ≈ 1 ₺). 1 Fal, Sırdaş ve 100 Altın paketleri uygulamaya bağlı olduğundan silinemez, sadece düzenlenir.</div></div>
+      <h4>Altın yükleme paketleri (kartla satılır)</h4>
       <div className="tablo-kap"><table className="tablo form-tablo">
-        <thead><tr><th>Paket adı</th><th>Fal hakkı</th><th>Fiyat (₺)</th><th /><th /></tr></thead>
+        <thead><tr><th>Paket adı</th><th>Kart fiyatı (₺)</th><th>Verilen Altın</th><th /><th /></tr></thead>
+        <tbody>{altinPaketleri.map(([k, p]) => altinSatir(k, p))}</tbody>
+      </table></div>
+      {tam && <div><button className="dugme ince" onClick={altinEkle}>＋ Altın paketi ekle</button></div>}
+      <h4>Fal paketleri (Altınla alınır)</h4>
+      <div className="tablo-kap"><table className="tablo form-tablo">
+        <thead><tr><th>Paket adı</th><th>Fal hakkı</th><th>Fiyat (Altın)</th><th /><th /></tr></thead>
         <tbody>{falPaketleri.map(([k, p]) => satirCiz(k, p, "fal"))}</tbody>
       </table></div>
       {tam && <div><button className="dugme ince" onClick={() => ekle("fal")}>＋ Fal paketi ekle</button></div>}
       {mesajPaketleri.length > 0 && <>
-        <h4>Sohbet mesaj paketleri</h4>
+        <h4>Sohbet mesaj paketleri (Altınla alınır)</h4>
         <div className="tablo-kap"><table className="tablo form-tablo">
-          <thead><tr><th>Paket adı</th><th>Mesaj</th><th>Fiyat (₺)</th><th /><th /></tr></thead>
+          <thead><tr><th>Paket adı</th><th>Mesaj</th><th>Fiyat (Altın)</th><th /><th /></tr></thead>
           <tbody>{mesajPaketleri.map(([k, p]) => satirCiz(k, p, "mesaj"))}</tbody>
         </table></div>
       </>}
       {tam && <div><button className="dugme ince" onClick={() => ekle("mesaj")}>＋ Mesaj paketi ekle</button></div>}
-      <h4>Cadının Sırdaşı üyelikleri</h4>
+      <h4>Cadının Sırdaşı üyelikleri (Altınla alınır)</h4>
       <div className="tablo-kap"><table className="tablo form-tablo">
-        <thead><tr><th>Paket adı</th><th>Süre (gün)</th><th>Fiyat (₺)</th><th /><th /></tr></thead>
+        <thead><tr><th>Paket adı</th><th>Süre (gün)</th><th>Fiyat (Altın)</th><th /><th /></tr></thead>
         <tbody>{sirdas.map(([k, p]) => satirCiz(k, p, "gun"))}</tbody>
       </table></div>
       {diger.length > 0 && <div className="soluk kucuk">Diğer paketler: {diger.map(([k, p]) => `${p.ad} (${tl(p.fiyat)})`).join(", ")}</div>}
       <div className="satir" style={{ margin: 0 }}>
-        {tam && <button className="dugme" disabled={!degisti || [...falPaketleri, ...mesajPaketleri].some(([, p]) => !p.fiyat || !(p.fal || p.mesaj) || !p.ad)} onClick={async () => {
+        {tam && <button className="dugme" disabled={!degisti || [...falPaketleri, ...mesajPaketleri, ...altinPaketleri].some(([, p]) => !p.fiyat || !(p.fal || p.mesaj || p.altin) || !p.ad)} onClick={async () => {
           try { await kaydetAyar("urunler", u); setMesaj("Kaydedildi ✓"); yenile(); } catch (h) { setMesaj((h as Error).message); }
         }}>Kaydet</button>}
         {degisti && <button className="dugme ince" onClick={() => setU(satir.deger as Record<string, Urun>)}>Geri al</button>}
         <GecmisDugmesi anahtar="urunler" gecmis={gecmis} yenile={yenile}
-          bicim={(d) => Object.values((d ?? {}) as Record<string, Urun>).map((p) => `${p.ad} ${p.fiyat}₺`).join(", ")} />
+          bicim={(d) => Object.entries((d ?? {}) as Record<string, Urun>).map(([k, p]) => `${p.ad} ${p.fiyat}${k.startsWith("altin_") ? "₺" : " Altın"}`).join(", ")} />
         {mesaj && <span className="altin kucuk">{mesaj}</span>}
       </div>
     </div>

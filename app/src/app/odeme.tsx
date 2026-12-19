@@ -2,14 +2,14 @@ import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
-import { Fincan } from "@/components/Cadi";
+import { AltinPara } from "@/components/AltinPara";
 import { Ikon } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
 import { fonksiyon, supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
-const ETIKET: Record<string, string> = { fal_3: "%17", fal_5: "EN AVANTAJLI", mesaj_100: "EN AVANTAJLI" };
+const ETIKET: Record<string, string> = { fal_3: "%17", fal_5: "EN AVANTAJLI", mesaj_100: "EN AVANTAJLI", altin_1000: "EN AVANTAJLI" };
 
 export default function Odeme() {
   const { urun: ilk, kod: ilkKod } = useLocalSearchParams<{ urun?: string; kod?: string }>();
@@ -18,9 +18,10 @@ export default function Odeme() {
   const [indirim, setIndirim] = useState<{ kod: string; yuzde: number } | null>(null);
   const [kodBekle, setKodBekle] = useState(false);
   // Mesaj paketleri ve fal paketleri ayrı listelenir; hangisinin açılacağını gelen ürün belirler.
-  const mesajMi = !!ilk?.startsWith("mesaj_");
-  const onek = mesajMi ? "mesaj_" : "fal_";
-  const [secili, setSecili] = useState(ilk && ilk.startsWith(onek) ? ilk : `${onek}${mesajMi ? 10 : 1}`);
+  // Uygulama artık kartla yalnızca Altın yükler; eski fal/mesaj bağlantıları da Altın yüklemeye düşer.
+  const mesajMi = false;
+  const onek = "altin_";
+  const [secili, setSecili] = useState(ilk && ilk.startsWith(onek) ? ilk : "altin_100");
   const [bekle, setBekle] = useState(false);
   const urunler = Object.entries(ayarlar?.urunler ?? {}).filter(([k]) => k.startsWith(onek));
   const u = ayarlar?.urunler[secili];
@@ -53,16 +54,16 @@ export default function Odeme() {
 
   return (
     <Ekran>
-      <Baslik ust="ÖDEME" baslik={mesajMi ? "Mesaj Satın Al" : "Fal Satın Al"} sag={
+      <Baslik ust="ÖDEME" baslik="Altın Yükle" sag={
         <View style={{ flexDirection: "row", gap: 5, alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 }}>
           <Ikon ad="kalkan" boyut={12} renk={renk.yesil} /><T style={{ fontSize: 11 }}>Güvenli</T>
         </View>} />
       <Kart altin style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}>{mesajMi ? <Ikon ad="kalp" boyut={30} renk={renk.pembe} /> : <Fincan genislik={48} />}</View>
+        <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><AltinPara boyut={44} /></View>
         <View style={{ flex: 1 }}>
           <T tur="soluk" style={{ fontSize: 11 }}>Seçilen paket</T>
           <T tur="kalin" style={{ fontSize: 15 }}>{u?.ad ?? "—"}</T>
-          <T tur="soluk" style={{ fontSize: 11 }}>{mesajMi ? "Cadı Falı ile sohbette kullanılır" : "Kahve, tarot, rüya, el falı… hepsinde geçerli"}</T>
+          <T tur="soluk" style={{ fontSize: 11 }}>Fal, sohbet ve Sırdaş için Mağazada harcanır</T>
         </View>
         <View style={{ alignItems: "flex-end" }}>
           {indirim && <Text style={{ color: renk.cokSoluk, textDecorationLine: "line-through", fontSize: 13 }}>{u?.fiyat} ₺</Text>}
@@ -92,7 +93,7 @@ export default function Odeme() {
               </View>
               <View style={{ flex: 1 }}>
                 <T tur="kalin">{v.ad}</T>
-                <T tur="soluk" style={{ fontSize: 11 }}>{v.mesaj ? `Mesaj başı ${(v.fiyat / v.mesaj).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺` : v.fal && v.fal > 1 ? `Fal başı ${Math.round(v.fiyat / v.fal)} ₺` : "Tek seferlik detaylı yorum"}</T>
+                <T tur="soluk" style={{ fontSize: 11 }}>{v.altin ? (v.altin > v.fiyat ? `${v.fiyat} ₺ + ${v.altin - v.fiyat} hediye Altın` : "Bonussuz, ne yüklersen o") : v.mesaj ? `Mesaj başı ${(v.fiyat / v.mesaj).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺` : v.fal && v.fal > 1 ? `Fal başı ${Math.round(v.fiyat / v.fal)} ₺` : "Tek seferlik detaylı yorum"}</T>
               </View>
               {ETIKET[k] && <View style={{ borderWidth: 1, borderColor: renk.pembe, backgroundColor: "rgba(244,114,182,0.2)", borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3, marginRight: 4 }}><Text style={{ color: "#f9a8d4", fontSize: 10.5, fontFamily: yazi.cokKalin }}>{ETIKET[k]}</Text></View>}
               <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 16 }}>{indirim ? Math.max(1, Math.round(v.fiyat * (100 - indirim.yuzde)) / 100) : v.fiyat} ₺</Text>
@@ -109,7 +110,7 @@ export default function Odeme() {
         <Ikon ad="kilit" boyut={18} renk={renk.yesil} />
       </Kart>
       <Dugme yazi={`Shopier ile Öde · ${fiyat ?? ""} ₺`} ikon="kilit" style={{ marginTop: 14 }} onPress={ode} yukleniyor={bekle} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Ödeme onaylanınca {mesajMi ? "mesajların" : "fal hakkın"} hemen hesabına tanımlanır.{"\n"}Kart bilgilerin uygulamada saklanmaz. Dijital hizmet anında ifa edildiği için cayma hakkı bulunmaz (kullanılmamış haklar 14 gün içinde iade edilir).</T>
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Ödeme onaylanınca Altının hemen hesabına yüklenir.{"\n"}Kart bilgilerin uygulamada saklanmaz. Dijital hizmet anında ifa edildiği için cayma hakkı bulunmaz (kullanılmamış Altın 14 gün içinde iade edilir).</T>
     </Ekran>
   );
 }

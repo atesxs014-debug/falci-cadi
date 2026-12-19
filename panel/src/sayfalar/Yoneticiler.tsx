@@ -10,7 +10,7 @@ const ROL_ACIKLAMA: Record<Rol, string> = {
 };
 
 const ISLEM_AD: Record<string, string> = {
-  hak: "Fal hakkı", mesaj: "Mesaj hakkı", sirdas: "Sırdaş", iade: "Hak iadesi", odeme_onay: "Sipariş elle onay", ayar: "Ayar değişikliği", destek: "Destek",
+  hak: "Fal hakkı", mesaj: "Mesaj hakkı", altin: "Altın", sirdas: "Sırdaş", iade: "Hak iadesi", odeme_onay: "Sipariş elle onay", ayar: "Ayar değişikliği", destek: "Destek",
   engelle: "Engelleme", engel_kaldir: "Engel kaldırma", hesap_sil: "Hesap silme", bildirim: "Bildirim", kod: "Kampanya kodu", kod_sil: "Kod silme",
   yonetici_ekle: "Yönetici ekleme", yonetici_cikar: "Yönetici çıkarma",
 };

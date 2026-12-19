@@ -1,11 +1,11 @@
 import { router } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Alert, Pressable, Text, View } from "react-native";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
-import { fonksiyon, sirdasMi } from "@/lib/supabase";
+import { magazaAl } from "@/lib/magaza";
+import { sirdasMi } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 const OZELLIK: [IkonAdi, string, string][] = [
@@ -17,7 +17,7 @@ const OZELLIK: [IkonAdi, string, string][] = [
 ];
 
 export default function Premium() {
-  const { profil, ayarlar } = useOturum();
+  const { profil, ayarlar, yenile } = useOturum();
   const [secili, setSecili] = useState<"sirdas_ay" | "sirdas_yil">("sirdas_yil");
   const [bekle, setBekle] = useState(false);
   const ay = ayarlar?.urunler.sirdas_ay, yil = ayarlar?.urunler.sirdas_yil;
@@ -25,11 +25,9 @@ export default function Premium() {
 
   const al = async () => {
     setBekle(true);
-    try {
-      const { adres, siparis_no } = await fonksiyon<{ adres: string; siparis_no: string }>("odeme-baslat", { urun: secili });
-      await WebBrowser.openBrowserAsync(adres);
-      router.replace(`/odeme-sonuc?siparis=${siparis_no}`);
-    } catch (e) { Alert.alert("Ödeme", (e as Error).message); } finally { setBekle(false); }
+    const tamam = await magazaAl(secili, yenile);
+    setBekle(false);
+    if (tamam) Alert.alert("Sırdaş oldun ✦", "Cadı Falı artık en yakın sırdaşın.", [{ text: "Tamam", onPress: () => router.back() }]);
   };
 
   const Plan = ({ k, baslik, alt }: { k: "sirdas_ay" | "sirdas_yil"; baslik: string; alt: string }) => {
@@ -43,7 +41,7 @@ export default function Premium() {
             </View>
           )}
           <T tur="soluk" style={{ fontSize: 11 }}>{baslik}</T>
-          <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 22 }}>{u?.fiyat.toLocaleString("tr-TR")} ₺</Text>
+          <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 22 }}>{u?.fiyat.toLocaleString("tr-TR")} Altın</Text>
           <T tur="soluk" style={{ fontSize: 10.5 }}>{alt}</T>
         </Kart>
       </Pressable>
@@ -71,10 +69,10 @@ export default function Premium() {
       </Kart>
       <View style={{ flexDirection: "row", gap: 10, marginTop: 18 }}>
         <Plan k="sirdas_ay" baslik="Aylık" alt="30 gün" />
-        <Plan k="sirdas_yil" baslik="Yıllık" alt={yil ? `ayda ${Math.round(yil.fiyat / 12)} ₺` : ""} />
+        <Plan k="sirdas_yil" baslik="Yıllık" alt={yil ? `ayda ${Math.round(yil.fiyat / 12)} Altın` : ""} />
       </View>
       <Dugme yazi={sirdasMi(profil) ? "Üyeliğimi Uzat" : "Sırdaş Ol"} ikon="tac" style={{ marginTop: 14 }} onPress={al} yukleniyor={bekle} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Tek seferlik ödemedir, otomatik yenilenmez. Süre bitince istersen tekrar uzatırsın. Dijital hizmet anında başladığı için cayma hakkı bulunmaz.</T>
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Altınla alınır, tek seferliktir, otomatik yenilenmez. Süre bitince istersen tekrar uzatırsın. Altının yetmezse Mağazadan yükleyebilirsin.</T>
     </Ekran>
   );
 }

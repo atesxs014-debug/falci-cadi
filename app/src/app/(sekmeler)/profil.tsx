@@ -71,10 +71,10 @@ export default function Profil() {
         </Pressable>
       </Kart>
       <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
-        {[[String(profil.fal_hakki), "Fal hakkı", renk.altin], [`${profil.seri_gun} gün`, "Giriş serisi", "#fb923c"],
+        {[[(profil.altin ?? 0).toLocaleString("tr-TR"), "Altın", renk.altin], [String(profil.fal_hakki), "Fal hakkı", "#fde68a"], [`${profil.seri_gun} gün`, "Giriş serisi", "#fb923c"],
           [sirdas ? new Date(profil.sirdas_bitis!).toLocaleDateString("tr-TR") : "—", "Sırdaş bitişi", renk.lila]].map(([d, e, r]) => (
-          <Kart key={e} style={{ flex: 1, alignItems: "center", padding: 10 }}>
-            <Text style={{ color: r, fontFamily: yazi.siyah, fontSize: 16 }}>{d}</Text>
+          <Kart key={e} style={{ flex: 1, alignItems: "center", padding: 8 }}>
+            <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: r, fontFamily: yazi.siyah, fontSize: 15 }}>{d}</Text>
             <T tur="soluk" style={{ fontSize: 10.5 }}>{e}</T>
           </Kart>
         ))}
@@ -117,7 +117,7 @@ export default function Profil() {
           yenile();
         }} />} />
         <Satir ikon="kisi" yazi="Doğum bilgilerim" onPress={() => router.push("/profil-duzenle")} sag={<T tur="soluk">›</T>} />
-        <Satir ikon="kart" yazi="Fal hakkı satın al" onPress={() => router.push("/odeme")} sag={<T tur="soluk">›</T>} />
+        <Satir ikon="kart" yazi="Mağaza · Altın yükle" onPress={() => router.push("/magaza")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kalp" yazi="Destek" onPress={() => router.push("/destek")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kalkan" yazi="Gizlilik ve KVKK" onPress={() => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/kvkk`)} sag={<T tur="soluk">›</T>} />
         <Satir ikon="geri" yazi="Çıkış yap" onPress={() => supabase.auth.signOut()} />

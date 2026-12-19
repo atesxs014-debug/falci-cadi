@@ -28,6 +28,7 @@ export type Profil = {
   ay_burcu: string | null;
   fal_hakki: number;
   mesaj_hakki: number;
+  altin: number;
   sirdas_bitis: string | null;
   sirdas_son_bedava: string | null;
   davet_kodu: string;
@@ -55,7 +56,7 @@ export type Fal = {
   olusturuldu: string;
 };
 
-export type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number };
+export type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number; altin?: number };
 
 export const sirdasMi = (p?: Profil | null) => !!p?.sirdas_bitis && new Date(p.sirdas_bitis) > new Date();
 

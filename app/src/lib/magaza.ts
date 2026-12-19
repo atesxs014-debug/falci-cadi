@@ -1,0 +1,24 @@
+import { router } from "expo-router";
+import { Alert } from "react-native";
+import { supabase } from "./supabase";
+
+export type MagazaSonuc = { basarili: boolean; yetersiz?: boolean; mesaj: string; altin?: number; bedel?: number };
+
+/** Altınla mağazadan ürün alır (fal, mesaj, Sırdaş). Altın yetmezse yükleme ekranını önerir. */
+export async function magazaAl(urun: string, yenile: () => Promise<void>): Promise<boolean> {
+  const { data, error } = await supabase.rpc("magaza_al", { p_urun: urun });
+  const r = data as MagazaSonuc | null;
+  if (error || !r) { Alert.alert("Mağaza", "Şu an satın alınamadı, tekrar dener misin?"); return false; }
+  await yenile();
+  if (r.basarili) return true;
+  if (r.yetersiz) {
+    Alert.alert("Altının yetmiyor", `Bunun için ${r.bedel} Altın gerekiyor, sende ${r.altin ?? 0} var.`, [
+      { text: "Vazgeç", style: "cancel" },
+      { text: "Altın Yükle", onPress: () => router.push("/magaza?bolum=yukle") },
+    ]);
+  } else Alert.alert("Mağaza", r.mesaj);
+  return false;
+}
+
+/** Altın sayısını Türkçe biçimde yazar. */
+export const altinYaz = (n?: number | null) => `${(n ?? 0).toLocaleString("tr-TR")} Altın`;
