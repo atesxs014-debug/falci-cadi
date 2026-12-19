@@ -43,7 +43,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [30, 34, 35]
+        api: [31, 34, 35]  # API 30 emulatorunun ARM cevirmeni (ndk_translation 0.2.2) Hermes komutlarinda SIGILL veriyor; gercek cihaz sorunu degil
     steps:
       - name: KVM
         run: |
