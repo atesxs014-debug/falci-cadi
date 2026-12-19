@@ -199,4 +199,7 @@ Link telefonda açılınca önce uygulamayı açmayı dener (`falcicadi://f/{kod
 1,5 sn sonra telefona göre Google Play / App Store'a gider (linkler `web/ayar.js`'te). Mağaza linki yoksa ya da bilgisayardaysa fal sayfası görünür.
 Mağazalara çıkınca daha pürüzsüz geçiş için Universal Links (iOS, Apple Team ID gerekir) ve Android App Links (imza SHA-256 gerekir) eklenebilir.
 
+Yönetim paneli aynı sitede: https://falci-cadi.299ates.workers.dev/panel/ (yönetici e-posta + şifreyle girer).
+Panelde değişiklik yapınca: `cd panel && npm ci && npm run build` (çıktı `web/panel/`), sonra depo kökünde `npx wrangler deploy`.
+
 Veritabanı tarafı: `fallar.paylasim_kodu`, `fal_paylasim_ac` (sahibi kod alır) ve `paylasilan_fal` (herkes, yalnız özet + kısa alıntı + puanlar) — migration `20261219000000_fal_paylasim.sql`.
