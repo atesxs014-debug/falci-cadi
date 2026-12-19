@@ -28,9 +28,22 @@ const BOLUMLER: Bolum[] = [
   { anahtar: "seri", baslik: "Giriş serisi", aciklama: "Üst üste giriş yapana hediye fal.", alanlar: [
     { k: "odul_gunu", etiket: "Kaç gün üst üste girince hediye", birim: "gün", min: 1, max: 60 },
   ] },
-  { anahtar: "davet", baslik: "Arkadaş daveti", aciklama: "Davet edilen kişi ilk falına bakınca ikisine de verilir.", alanlar: [
-    { k: "odul_fal", etiket: "Ödül", birim: "fal", min: 0, max: 10 },
+  { anahtar: "davet", baslik: "Arkadaş daveti", aciklama: "Davet edilen kişi ilk falına bakınca ikisine de Altın verilir.", alanlar: [
+    { k: "davetci_altin", etiket: "Davet edene", birim: "Altın", min: 0, max: 10000 },
+    { k: "davetli_altin", etiket: "Davet edilene", birim: "Altın", min: 0, max: 10000 },
     { k: "max_odul", etiket: "Bir kişinin en fazla ödül sayısı", birim: "davet", min: 0, max: 1000 },
+  ] },
+  { anahtar: "kazan", baslik: "Altın kazanma", aciklama: "Reklam, anket, görev ve değerlendirme ödülleri. 0 yazılan görev uygulamada gizlenir.", alanlar: [
+    { k: "reklam_altin", etiket: "1 reklam", birim: "Altın", min: 0, max: 1000 },
+    { k: "reklam_gunluk", etiket: "Günde en fazla Altın reklamı", birim: "reklam", min: 0, max: 100 },
+    { k: "degerlendirme_altin", etiket: "1 fal değerlendirmesi", birim: "Altın", min: 0, max: 1000 },
+    { k: "degerlendirme_gunluk", etiket: "Günde en fazla ödüllü değerlendirme", birim: "adet", min: 0, max: 50 },
+    { k: "degerlendirme_min_harf", etiket: "Değerlendirme en az", birim: "harf", min: 10, max: 500 },
+    { k: "gorev_profil", etiket: "Görev: doğum bilgilerini tamamla", birim: "Altın", min: 0, max: 1000 },
+    { k: "gorev_bildirim", etiket: "Görev: bildirimi aç", birim: "Altın", min: 0, max: 1000 },
+    { k: "gorev_ilk_fal", etiket: "Görev: ilk fal", birim: "Altın", min: 0, max: 1000 },
+    { k: "gorev_uc_tur", etiket: "Görev: 3 farklı fal türü", birim: "Altın", min: 0, max: 1000 },
+    { k: "gorev_seri_7", etiket: "Görev: 7 gün seri", birim: "Altın", min: 0, max: 1000 },
   ] },
 ];
 

@@ -6,6 +6,7 @@ import { Bildirim } from "./sayfalar/Bildirim";
 import { Destek } from "./sayfalar/Destek";
 import { Fallar } from "./sayfalar/Fallar";
 import { GenelBakis } from "./sayfalar/GenelBakis";
+import { Kazanc } from "./sayfalar/Kazanc";
 import { Kodlar } from "./sayfalar/Kodlar";
 import { KullaniciDetay, Kullanicilar } from "./sayfalar/Kullanicilar";
 import { ReklamDavet } from "./sayfalar/ReklamDavet";
@@ -23,6 +24,7 @@ const MENU: Menu[] = [
   { yol: "bildirim", ad: "Bildirimler", ikon: "🔔" },
   { yol: "kodlar", ad: "Kampanya Kodları", ikon: "🎟" },
   { yol: "reklam", ad: "Reklam ve Davet", ikon: "▶" },
+  { yol: "kazanc", ad: "Altın Kazanma", ikon: "✦" },
   { yol: "ayarlar", ad: "Fiyatlar ve Ayarlar", ikon: "⚙" },
   { yol: "yoneticiler", ad: "Yöneticiler", ikon: "♛" },
 ];
@@ -96,6 +98,7 @@ export function App() {
     case "bildirim": sayfa = <Bildirim />; break;
     case "kodlar": sayfa = <Kodlar />; break;
     case "reklam": sayfa = <ReklamDavet />; break;
+    case "kazanc": sayfa = <Kazanc />; break;
     case "ayarlar": sayfa = <Ayarlar />; break;
     case "yoneticiler": sayfa = <Yoneticiler />; break;
     default: sayfa = <GenelBakis />;

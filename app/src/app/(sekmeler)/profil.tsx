@@ -5,6 +5,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { bildirimIzniAl } from "@/lib/bildirim";
+import { davetMetni } from "@/lib/kazan";
 import { useOturum } from "@/lib/oturum";
 import { BELGE_ADRESI, uygulamaLinki } from "@/lib/sabit";
 import { fonksiyon, sirdasMi, supabase } from "@/lib/supabase";
@@ -21,19 +22,18 @@ function Satir({ ikon, yazi: metin, sag, onPress }: { ikon: IkonAdi; yazi: strin
 }
 
 export default function Profil() {
-  const { profil, yenile } = useOturum();
+  const { profil, ayarlar, yenile } = useOturum();
   const [kod, setKod] = useState("");
   const [hediye, setHediye] = useState("");
   if (!profil) return null;
   const sirdas = sirdasMi(profil);
 
-  const davetPaylas = () => Share.share({
-    message: `Falcı Cadı'da falıma baktırdım, çok tuttu! ✨ Sen de indir, davet kodumu gir, ilk falında ikimize de 1 fal hediye: ${profil.davet_kodu}\n${uygulamaLinki(profil.davet_kodu)}`,
-  });
+  const davetci = ayarlar?.davet?.davetci_altin ?? 100, davetli = ayarlar?.davet?.davetli_altin ?? 100;
+  const davetPaylas = () => Share.share({ message: davetMetni(profil.davet_kodu, davetli, uygulamaLinki(profil.davet_kodu)) });
 
   const kodGir = async () => {
     const { data } = await supabase.rpc("davet_kodu_kullan", { kod });
-    Alert.alert("Davet kodu", data ? "Kod kaydedildi! İlk falını baktırınca ikinize de 1 fal hakkı gelecek." : "Kod geçersiz ya da daha önce bir kod girmişsin.");
+    Alert.alert("Davet kodu", data ? `Kod kaydedildi! İlk falını baktırınca sana ${davetli} Altın hediye.` : "Kod geçersiz ya da daha önce bir kod girmişsin.");
     if (data) { setKod(""); yenile(); }
   };
 
@@ -85,7 +85,7 @@ export default function Profil() {
           <Ikon ad="insanlar" boyut={26} renk={renk.yesil} />
           <View style={{ flex: 1 }}>
             <T tur="kalin">Arkadaşını davet et</T>
-            <T tur="soluk" style={{ fontSize: 11 }}>Arkadaşın ilk falına baktırınca ikinize de 1 fal hakkı</T>
+            <T tur="soluk" style={{ fontSize: 11 }}>Arkadaşın ilk falına baktırınca sen {davetci}, o {davetli} Altın kazanır</T>
           </View>
         </View>
         <View style={{ flexDirection: "row", gap: 8, marginTop: 12 }}>
@@ -117,6 +117,7 @@ export default function Profil() {
           yenile();
         }} />} />
         <Satir ikon="kisi" yazi="Doğum bilgilerim" onPress={() => router.push("/profil-duzenle")} sag={<T tur="soluk">›</T>} />
+        <Satir ikon="hediye" yazi="Altın kazan" onPress={() => router.push("/kazan")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kart" yazi="Mağaza · Altın yükle" onPress={() => router.push("/magaza")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kalp" yazi="Destek" onPress={() => router.push("/destek")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kalkan" yazi="Gizlilik ve KVKK" onPress={() => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/kvkk`)} sag={<T tur="soluk">›</T>} />

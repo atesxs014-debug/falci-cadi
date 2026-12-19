@@ -69,6 +69,12 @@ export default function Magaza() {
         {bolum !== "yukle" && <Dugme yazi="Yükle" ikon="kart" onPress={() => setBolum("yukle")} />}
       </Kart>
 
+      <Kart onPress={() => router.push("/kazan")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10, padding: 12 }}>
+        <Ikon ad="hediye" boyut={22} renk={renk.altin} />
+        <T style={{ flex: 1, fontSize: 12.5 }}>Kart kullanmadan da Altın kazan: reklam, anket, görev, davet</T>
+        <T tur="altin" style={{ fontSize: 12 }}>KAZAN ›</T>
+      </Kart>
+
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
         {([["yukle", "Altın Yükle"], ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"]] as [Bolum, string][]).map(([k, a]) => (
           <Hap key={k} yazi={a} secili={bolum === k} onPress={() => setBolum(k)} />

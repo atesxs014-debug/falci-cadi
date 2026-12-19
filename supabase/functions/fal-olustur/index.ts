@@ -97,18 +97,10 @@ Deno.serve(async (req) => {
     return hata("Fal kaydedilemedi", 500);
   }
 
-  // ---- Davet ödülü: davet edilen kişinin ilk falı ----
+  // ---- Davet ödülü: davet edilen kişinin ilk falı → ikisine de Altın (davet_odulu_ver bir kez verir) ----
   if (p.davet_eden && !p.davet_odulu_verildi) {
-    const { data: guncel } = await db.from("profiller").update({ davet_odulu_verildi: true })
-      .eq("id", k.id).eq("davet_odulu_verildi", false).select("id");
-    if (guncel?.length) {
-      const davet = await ayar<{ odul_fal: number; max_odul?: number }>(db, "davet");
-      await db.rpc("hak_ekle", { uid: k.id, adet: davet.odul_fal });
-      // Davet eden en fazla max_odul kez ödül alır (sahte hesap açtırmayı sınırlar).
-      const { count } = await db.from("profiller").select("id", { count: "exact", head: true })
-        .eq("davet_eden", p.davet_eden).eq("davet_odulu_verildi", true);
-      if ((count ?? 0) <= (davet.max_odul ?? 20)) await db.rpc("hak_ekle", { uid: p.davet_eden, adet: davet.odul_fal });
-    }
+    const { error: eDavet } = await db.rpc("davet_odulu_ver", { uid: k.id });
+    if (eDavet) console.error("davet ödülü", eDavet);
   }
 
   // ---- Yorumu arka planda üret ----

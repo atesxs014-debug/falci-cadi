@@ -7,6 +7,8 @@ type Ayarlar = {
   reklam: { gereken_reklam: number; bekleme_saat: number };
   sohbet: { gunluk_ucretsiz_mesaj?: number; reklam_mesaj?: number; gunluk_reklam_siniri?: number };
   seri: { odul_gunu: number };
+  davet?: { davetci_altin?: number; davetli_altin?: number; max_odul?: number };
+  kazan?: { reklam_altin?: number; anket_altin?: number; degerlendirme_altin?: number; degerlendirme_min_harf?: number };
 };
 
 type Durum = {
