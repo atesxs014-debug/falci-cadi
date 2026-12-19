@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Falcı Cadı · Kahve, tarot ve aşk falı</title>
+<meta name="description" content="Fincanını Cadı Falı'na göster, kartlarını seç, kalbinin sorusunu sor. Kahve, tarot, el, aşk falı ve rüya yorumu.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Falcı Cadı">
+<meta property="og:title" content="Falcı Cadı'da falına baktır 🔮">
+<meta property="og:description" content="Kahve, tarot, el, aşk falı ve rüya yorumu. Davet koduyla ilk falında hediye fal!">
+<meta property="og:image" content="/paylasim.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1a0b2e">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="/stil.css">
+</head>
+<body>
+<main>
+  <div class="ust"><img src="/ikon.png" alt=""><div><div class="marka">Falcı Cadı</div><div class="alt-yazi">Fincanın, kartların, avucun… Cadı Falı hepsini okur.</div></div></div>
+  <div class="kart altin">
+    <div class="etiket">✦ Hoş geldin güzel ruh</div>
+    <h1>Kahvenin telvesinde, kartların arasında seni neler bekliyor?</h1>
+    <ul class="ozellikler">
+      <li>☕ Kahve falı: fincanının fotoğrafını çek, Cadı Falı baksın</li>
+      <li>🃏 Tarot: kartlarını kendin seç</li>
+      <li>💞 Aşk uyumu, ✋ el falı, 🌙 rüya yorumu, ⭐ yıldızname</li>
+      <li>💬 Cadı Falı ile sohbet et, falını sor</li>
+    </ul>
+    <div id="davet"></div>
+    <div id="magaza"></div>
+  </div>
+  <p class="not">Fallar eğlence amaçlıdır. 18 yaş ve üzeri içindir.</p>
+</main>
+<script src="/ayar.js"></script>
+<script src="/ortak.js"></script>
+<script>
+  const kod = (new URLSearchParams(location.search).get("davet") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16);
+  FALCI.uygulamayaYonlendir("");
+  FALCI.davetKutusu(document.getElementById("davet"), kod);
+  FALCI.magazaDugmeleri(document.getElementById("magaza"));
+</script>
+</body>
+</html>

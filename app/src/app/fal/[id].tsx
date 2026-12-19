@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Svg, { Circle } from "react-native-svg";
 import { Cadi, Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
@@ -93,7 +93,7 @@ export default function FalSonucu() {
   return (
     <Ekran>
       <Baslik ust={hazir ? "FALIN HAZIR ✦" : "FALIN HAZIRLANIYOR"} baslik={`${b.ad}${hazir ? " Yorumu" : ""}`}
-        sag={hazir ? <View style={s.ikonKutu}><Ikon ad="paylas" boyut={18} renk="#fff" /></View> : undefined} />
+        sag={hazir ? <Pressable onPress={() => router.push(`/paylas/${fal.id}`)} style={s.ikonKutu} hitSlop={8}><Ikon ad="paylas" boyut={18} renk="#fff" /></Pressable> : undefined} />
       {fal.tur === "tarot" && kartlar.length > 0 && (
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 10, marginBottom: 10 }}>
           {kartlar.map((k) => (
@@ -138,7 +138,7 @@ export default function FalSonucu() {
           {fal.yorum && <Yorum metin={fal.yorum} />}
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
             <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push("/sohbet")} />
-            <Dugme style={{ flex: 1 }} yazi="Hikâyende Paylaş" onPress={() => router.push(`/paylas/${fal.id}`)} />
+            <Dugme style={{ flex: 1 }} yazi="Falını Paylaş" ikon="paylas" onPress={() => router.push(`/paylas/${fal.id}`)} />
           </View>
           <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 12 }}>Fallar eğlence amaçlıdır.</T>
         </>

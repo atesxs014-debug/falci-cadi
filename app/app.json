@@ -75,7 +75,8 @@
       },
       "girisYontemleri": [
         "eposta"
-      ]
+      ],
+      "paylasimAdresi": "https://falcicadi.app"
     }
   }
 }

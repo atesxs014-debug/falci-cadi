@@ -6,7 +6,7 @@ import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { bildirimIzniAl } from "@/lib/bildirim";
 import { useOturum } from "@/lib/oturum";
-import { BELGE_ADRESI } from "@/lib/sabit";
+import { BELGE_ADRESI, uygulamaLinki } from "@/lib/sabit";
 import { fonksiyon, sirdasMi, supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -27,7 +27,7 @@ export default function Profil() {
   const sirdas = sirdasMi(profil);
 
   const davetPaylas = () => Share.share({
-    message: `Falcı Cadı'da falıma baktırdım, çok tuttu! ✨ Sen de indir, davet kodumu gir, ikimize de bedava fal: ${profil.davet_kodu}\nhttps://falcicadi.app/davet/${profil.davet_kodu}`,
+    message: `Falcı Cadı'da falıma baktırdım, çok tuttu! ✨ Sen de indir, davet kodumu gir, ilk falında ikimize de 1 fal hediye: ${profil.davet_kodu}\n${uygulamaLinki(profil.davet_kodu)}`,
   });
 
   const kodGir = async () => {
