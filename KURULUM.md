@@ -183,3 +183,23 @@ Yönetici hesabında Supabase **iki adımlı doğrulamayı (MFA)** aç ve güçl
 ## Yorum motoru hakkında
 
 Fal yorumları **Claude Sonnet 5.5**, sohbet ve günün fısıltısı **Claude Haiku 5.5** ile hazırlanır (Supabase secret `FAL_MODELI` / `SOHBET_MODELI` ile değiştirilebilir) (`supabase/functions/_shared/cadi.ts`). Güvenlik sınıflandırıcısı bir isteği reddederse, istek otomatik olarak uygun bir yedek modele yönlendirilir (`fallbacks: "default"`); böylece kullanıcı boş yorum görmez. Hata olursa kullanıcının hakkı iade edilir.
+
+## Fal paylaşım sitesi (web/)
+
+Paylaşılan fal linkleri (`{site}/f/{kod}`) ve uygulama indirme sayfası (`{site}/?davet=CADI-XXXX`) `web/` klasöründeki statik sitedir.
+Supabase'in kendi alan adı HTML sayfası sunmadığı için ayrı bir yerde yayınlanmalı:
+
+1. Şu an Cloudflare Workers'ta yayında: https://falci-cadi.299ates.workers.dev (Workers → falci-cadi → Domains → workers.dev açık olmalı).
+   Güncellemek için depo kökünde `npx wrangler deploy` (ayar `wrangler.jsonc`). Alternatif: Cloudflare Pages, output directory `web`.
+   (`web/_redirects` dosyası `/f/*` linklerini `fal.html`'e yönlendirir; Vercel kullanılırsa `web/vercel.json` aynı işi yapar.)
+2. Çıkan adresi (ör. `https://falci-cadi.pages.dev` veya kendi alan adın) `app/app.json` → `extra.paylasimAdresi` alanına yaz ve uygulamayı yeniden derle.
+3. Uygulama mağazalara çıkınca `web/ayar.js` içindeki `googlePlay` / `appStore` linklerini doldur.
+
+Link telefonda açılınca önce uygulamayı açmayı dener (`falcicadi://f/{kod}` → uygulamadaki `f/[kod]` ekranı); uygulama yüklü değilse
+1,5 sn sonra telefona göre Google Play / App Store'a gider (linkler `web/ayar.js`'te). Mağaza linki yoksa ya da bilgisayardaysa fal sayfası görünür.
+Mağazalara çıkınca daha pürüzsüz geçiş için Universal Links (iOS, Apple Team ID gerekir) ve Android App Links (imza SHA-256 gerekir) eklenebilir.
+
+Yönetim paneli aynı sitede: https://falci-cadi.299ates.workers.dev/panel/ (yönetici e-posta + şifreyle girer).
+Panelde değişiklik yapınca: `cd panel && npm ci && npm run build` (çıktı `web/panel/`), sonra depo kökünde `npx wrangler deploy`.
+
+Veritabanı tarafı: `fallar.paylasim_kodu`, `fal_paylasim_ac` (sahibi kod alır) ve `paylasilan_fal` (herkes, yalnız özet + kısa alıntı + puanlar) — migration `20261219000000_fal_paylasim.sql`.

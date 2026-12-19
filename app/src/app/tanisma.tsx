@@ -1,10 +1,12 @@
-import { useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Text, TextInput, View } from "react-native";
 import { Cadi } from "@/components/Cadi";
 import { Secim } from "@/components/Secim";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { ayBurcu, BURC_SEMBOL, gunesBurcu, SEHIRLER, tarihCoz, yukselen } from "@/lib/burc";
 import { useOturum } from "@/lib/oturum";
+import { BEKLEYEN_DAVET } from "@/lib/paylasim";
 import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -16,7 +18,10 @@ export default function Tanisma() {
   const [sehir, setSehir] = useState<string | null>("İstanbul");
   const [cinsiyet, setCinsiyet] = useState<string | null>(null);
   const [iliski, setIliski] = useState<string | null>(null);
+  const [davetKodu, setDavetKodu] = useState("");
   const [bekle, setBekle] = useState(false);
+  // Paylaşılan bir fal linkinden geldiyse arkadaşının kodu hazır gelir.
+  useEffect(() => { AsyncStorage.getItem(BEKLEYEN_DAVET).then((k) => k && setDavetKodu((d) => d || k)); }, []);
 
   const t = tarihCoz(tarih);
   const saatGecerli = /^\d{1,2}:\d{2}$/.test(saat) ? saat : null;
@@ -31,9 +36,15 @@ export default function Tanisma() {
       ad: ad.trim(), dogum_tarihi: t.toLocaleDateString("en-CA"), dogum_saati: saatGecerli, dogum_yeri: sehir, cinsiyet, iliski,
       gunes_burcu: burclar.gunes, ay_burcu: burclar.ay, yukselen: burclar.yukselen,
     }).eq("id", profil.id);
+    if (error) { setBekle(false); Alert.alert("Cadı Falı", "Bilgilerin kaydedilemedi, tekrar dener misin?"); return; }
+    // Arkadaşının davet kodu: ilk falına baktırınca ikinize de 1 fal hakkı.
+    if (davetKodu.trim()) {
+      const { data } = await supabase.rpc("davet_kodu_kullan", { kod: davetKodu.trim() });
+      if (data) await AsyncStorage.removeItem(BEKLEYEN_DAVET);
+      else Alert.alert("Davet kodu", "Bu kod geçersiz görünüyor. Profil sayfasından sonra tekrar girebilirsin.");
+    }
     setBekle(false);
-    if (error) Alert.alert("Cadı Falı", "Bilgilerin kaydedilemedi, tekrar dener misin?");
-    else yenile();
+    yenile();
   };
 
   const Bilgi = ({ b, d, r }: { b: string; d: string | null; r: string }) => (
@@ -68,6 +79,9 @@ export default function Tanisma() {
           <Bilgi b="Ay burcun" d={burclar.ay} r="#a5b4fc" />
         </Kart>
       )}
+      <Text style={[s.etiket, { marginTop: 10 }]}>Arkadaşının davet kodu (varsa)</Text>
+      <TextInput style={s.girdi} value={davetKodu} onChangeText={setDavetKodu} autoCapitalize="characters" placeholder="CADI-XXXX" placeholderTextColor={renk.cokSoluk} />
+      <T tur="soluk" style={{ fontSize: 11, marginTop: 4 }}>İlk falına baktırınca ikinize de 1 fal hediye 🎁</T>
       <Dugme yazi="Devam Et" style={{ marginTop: 14 }} onPress={kaydet} yukleniyor={bekle} devreDisi={!t || !ad.trim()} />
     </Ekran>
   );

@@ -1,0 +1,33 @@
+import { falLinki, uygulamaLinki } from "./sabit";
+import type { Fal } from "./supabase";
+import { TUR_BILGI } from "./turler";
+
+/** Paylaşılan fal linkinden gelen arkadaş davet kodu; kayıt ekranında kendiliğinden doldurulur. */
+export const BEKLEYEN_DAVET = "bekleyen_davet_kodu";
+
+/** Yorumun ilk bir iki cümlesi: merak uyandıracak kadar, hepsini vermeden. */
+export function kisaYorum(yorum: string | null | undefined, sinir = 170) {
+  // Başlıkları at; ilk paragraf genelde selam + niyetin tekrarı olduğundan, birden çok paragraf varsa atla
+  // (web sayfasındaki paylasilan_fal ile aynı mantık).
+  const paragraflar = (yorum ?? "").split(/\n\s*\n/).map((p) => p.trim()).filter((p) => p && !p.startsWith("#"));
+  const secilen = paragraflar.length > 2 ? paragraflar.slice(1) : paragraflar;
+  const duz = secilen.join(" ").replace(/[#*_>]+/g, "").replace(/\s+/g, " ").trim();
+  if (duz.length <= sinir) return duz;
+  const kes = duz.slice(0, sinir);
+  const nokta = Math.max(kes.lastIndexOf(". "), kes.lastIndexOf("! "), kes.lastIndexOf("? "));
+  return nokta > 60 ? kes.slice(0, nokta + 1) : kes.replace(/\s\S*$/, "") + "…";
+}
+
+/** Dışarıya gidecek mesaj: kısa yorum + falın linki + uygulama linki + davet kodu. */
+export function paylasimMetni(fal: Fal, kod: string | null, davetKodu?: string) {
+  const tur = TUR_BILGI[fal.tur].ad;
+  const satirlar = [
+    `🔮 Falcı Cadı ${tur.toLocaleLowerCase("tr")} falıma baktı…`,
+    fal.ozet ? `✨ “${fal.ozet}”` : null,
+    kisaYorum(fal.yorum) ? `\n${kisaYorum(fal.yorum)}` : null,
+    kod ? `\n👉 Falımın devamı: ${falLinki(kod)}` : null,
+    `🌙 Sen de baktır: ${uygulamaLinki(davetKodu)}`,
+    davetKodu ? `🎁 Davet kodum ${davetKodu}, ilk falında ikimize de 1 fal hediye!` : null,
+  ];
+  return satirlar.filter(Boolean).join("\n");
+}

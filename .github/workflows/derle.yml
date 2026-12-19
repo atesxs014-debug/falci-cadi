@@ -25,7 +25,7 @@ jobs:
       - run: npx expo prebuild -p android --no-install
       - name: APK derle
         working-directory: app/android
-        run: ./gradlew assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a
+        run: ./gradlew assembleRelease --no-daemon --console=plain
       - run: cp android/app/build/outputs/apk/release/app-release.apk ../falci-cadi.apk
       - uses: actions/upload-artifact@v4
         with: { name: falci-cadi-apk, path: falci-cadi.apk }
@@ -34,6 +34,42 @@ jobs:
           tag_name: surum-${{ github.run_number }}
           name: Falcı Cadı derleme ${{ github.run_number }}
           files: falci-cadi.apk
+
+  android-test:
+    name: Android acilis testi (emulator)
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34, 35]  # API 30 emulatorunun ARM cevirmeni (ndk_translation 0.2.2) Hermes komutlarinda SIGILL veriyor; gercek cihaz sorunu degil
+    steps:
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/download-artifact@v4
+        with: { name: falci-cadi-apk }
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: |
+            adb install -r falci-cadi.apk
+            adb logcat -c
+            adb shell monkey -p app.falcicadi -c android.intent.category.LAUNCHER 1
+            sleep 45
+            adb logcat -d > logcat.txt || true
+            grep -nE "FATAL|AndroidRuntime: |ReactNativeJS" logcat.txt | head -150 || true
+            adb shell pidof app.falcicadi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logcat-${{ matrix.api }}
+          path: logcat.txt
 
   ios:
     name: iPhone IPA (imzasiz)
