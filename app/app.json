@@ -39,7 +39,7 @@
         "react-native-google-mobile-ads",
         {
           "androidAppId": "ca-app-pub-5665010379260230~2189895977",
-          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+          "iosAppId": "ca-app-pub-5665010379260230~2545119197"
         }
       ],
       [
@@ -84,7 +84,7 @@
       "supabaseUrl": "https://htktygkmkhtzkjbrkvqt.supabase.co",
       "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imh0a3R5Z2tta2h0emtqYnJrdnF0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDM3MzUsImV4cCI6MjExMjcxOTczNX0.Zt2YKFt3um1b0_bNwdu7IHOREqyRPcpm1Av-UTqOtlw",
       "admobRewardedAndroid": "ca-app-pub-5665010379260230/3301640978",
-      "admobRewardedIos": "",
+      "admobRewardedIos": "ca-app-pub-5665010379260230/1733408434",
       "eas": {
         "projectId": ""
       },
