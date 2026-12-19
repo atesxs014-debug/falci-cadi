@@ -147,18 +147,27 @@ export async function falYorumla(
   return FalSemasi.parse(JSON.parse(metin));
 }
 
+/** Sohbette konuşulan falın özeti (kullanıcı fal sonucundan "Sohbete Sor"a bastıysa). */
+export type SohbetFali = { tur: string; girdi: Record<string, unknown>; yorum: string | null; olusturuldu: string };
+
+const TUR_ADI: Record<string, string> = { kahve: "kahve falı", tarot: "tarot açılımı", ruya: "rüya yorumu", el: "el falı", ask: "aşk uyumu", yildizname: "yıldızname" };
+
 export async function sohbetYanit(
   gecmis: { rol: "user" | "assistant"; icerik: string }[],
   profil: Profil,
+  fal?: SohbetFali | null,
 ): Promise<string> {
-  const sistem = `${KARAKTER}\n\nBu bir sohbet. Kısa ve sıcak cevaplar ver (en fazla 4-5 cümle). Uygun olduğunda kullanıcıya kahve falı göndermesini, tarot kartı seçmesini ya da rüyasını anlatmasını öner.\n\nKullanıcı bilgileri:\n${profilMetni(profil) || "(bilinmiyor)"}`;
+  const falMetni = fal
+    ? `\n\nKullanıcı şu an sana daha önce baktığın ${TUR_ADI[fal.tur] ?? "fal"} hakkında soru soruyor (${new Date(fal.olusturuldu).toLocaleDateString("tr-TR")}). Cevaplarını bu fala dayandır, falda yazanlarla çelişme; falda olmayan bir şey sorulursa bu falın genel enerjisinden yola çıkarak yorumla.\nFal bilgileri: ${JSON.stringify(fal.girdi).slice(0, 1500)}\nSenin yorumun:\n${(fal.yorum ?? "").slice(0, 6000)}`
+    : "";
+  const sistem = `${KARAKTER}\n\nBu bir sohbet. Kısa ve sıcak cevaplar ver (en fazla 4-5 cümle). Uygun olduğunda kullanıcıya kahve falı göndermesini, tarot kartı seçmesini ya da rüyasını anlatmasını öner.\n\nKullanıcı bilgileri:\n${profilMetni(profil) || "(bilinmiyor)"}${falMetni}`;
   if (NVIDIA_MI()) return await nvidia(sistem, gecmis.map((m) => ({ role: m.rol, content: m.icerik })), 800);
   const yanit = await claude().beta.messages.create({
     model: SOHBET_MODELI(),
     max_tokens: 2000,
     ...yedek(SOHBET_MODELI()),
     output_config: { effort: "low" },
-    system: `${KARAKTER}\n\nBu bir sohbet. Kısa ve sıcak cevaplar ver (en fazla 4-5 cümle). Uygun olduğunda kullanıcıya kahve falı göndermesini, tarot kartı seçmesini ya da rüyasını anlatmasını öner.\n\nKullanıcı bilgileri:\n${profilMetni(profil) || "(bilinmiyor)"}`,
+    system: sistem,
     messages: gecmis.map((m) => ({ role: m.rol, content: m.icerik })),
   });
   if (yanit.stop_reason === "refusal") return "Bu konuda yıldızlar sessiz kaldı canım… Başka neyi merak ediyorsun?";

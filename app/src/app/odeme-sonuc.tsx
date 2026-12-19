@@ -47,18 +47,18 @@ export default function OdemeSonuc() {
           <Ikon ad={basarili ? "tik" : "kapat"} boyut={40} renk="#0d0618" />
         </View>
         <Text style={{ fontFamily: yazi.baslik, fontSize: 24, color: "#fff", marginTop: 14 }}>{basarili ? "Ödeme Başarılı!" : "Ödeme Tamamlanamadı"}</Text>
-        <T tur="soluk" style={{ marginTop: 4, textAlign: "center" }}>{basarili ? (u?.gun ? "Sırdaş üyeliğin başladı ✦" : "Fal hakkın hesabına eklendi") : "Kartından para çekilmedi. Tekrar deneyebilir ya da bize yazabilirsin."}</T>
+        <T tur="soluk" style={{ marginTop: 4, textAlign: "center" }}>{basarili ? (u?.gun ? "Sırdaş üyeliğin başladı ✦" : u?.mesaj ? "Mesajların hesabına eklendi, Cadı Falı seni bekliyor ✦" : "Fal hakkın hesabına eklendi") : "Kartından para çekilmedi. Tekrar deneyebilir ya da bize yazabilirsin."}</T>
       </View>
       <Kart style={{ marginTop: 20 }}>
         {[["Ürün", u?.ad ?? o.urun], ["Tutar", `${Number(o.tutar).toFixed(2)} ₺`], ["Ödeme yöntemi", "Kart · Shopier"], ["Sipariş no", o.siparis_no],
-          ["Tarih", new Date(o.odendi ?? o.olusturuldu).toLocaleString("tr-TR")], ...(basarili && u?.fal ? [["Toplam fal hakkın", String(profil?.fal_hakki ?? "")]] : [])].map(([a, b]) => (
+          ["Tarih", new Date(o.odendi ?? o.olusturuldu).toLocaleString("tr-TR")], ...(basarili && u?.fal ? [["Toplam fal hakkın", String(profil?.fal_hakki ?? "")]] : []), ...(basarili && u?.mesaj ? [["Toplam mesaj hakkın", String(profil?.mesaj_hakki ?? "")]] : [])].map(([a, b]) => (
           <View key={a} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 8 }}>
             <T tur="soluk">{a}</T><T tur="kalin" style={{ fontSize: 12.5 }}>{b}</T>
           </View>
         ))}
       </Kart>
       {basarili ? (
-        <Dugme yazi="Falımı Gönder" style={{ marginTop: 18 }} onPress={() => router.replace("/fal/kahve")} />
+        <Dugme yazi={u?.mesaj ? "Sohbete Dön" : "Falımı Gönder"} style={{ marginTop: 18 }} onPress={() => router.replace(u?.mesaj ? "/sohbet" : "/fal/kahve")} />
       ) : (
         <Dugme yazi="Tekrar Dene" style={{ marginTop: 18 }} onPress={() => router.replace(`/odeme?urun=${o.urun}`)} />
       )}

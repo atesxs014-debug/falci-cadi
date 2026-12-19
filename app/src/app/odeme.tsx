@@ -9,14 +9,17 @@ import { useOturum } from "@/lib/oturum";
 import { fonksiyon } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
-const ETIKET: Record<string, string> = { fal_3: "%17", fal_5: "EN AVANTAJLI" };
+const ETIKET: Record<string, string> = { fal_3: "%17", fal_5: "EN AVANTAJLI", mesaj_100: "EN AVANTAJLI" };
 
 export default function Odeme() {
   const { urun: ilk } = useLocalSearchParams<{ urun?: string }>();
   const { ayarlar } = useOturum();
-  const [secili, setSecili] = useState(ilk && ilk.startsWith("fal_") ? ilk : "fal_1");
+  // Mesaj paketleri ve fal paketleri ayrı listelenir; hangisinin açılacağını gelen ürün belirler.
+  const mesajMi = !!ilk?.startsWith("mesaj_");
+  const onek = mesajMi ? "mesaj_" : "fal_";
+  const [secili, setSecili] = useState(ilk && ilk.startsWith(onek) ? ilk : `${onek}${mesajMi ? 10 : 1}`);
   const [bekle, setBekle] = useState(false);
-  const urunler = Object.entries(ayarlar?.urunler ?? {}).filter(([k]) => k.startsWith("fal_"));
+  const urunler = Object.entries(ayarlar?.urunler ?? {}).filter(([k]) => k.startsWith(onek));
   const u = ayarlar?.urunler[secili];
 
   const ode = async () => {
@@ -35,16 +38,16 @@ export default function Odeme() {
 
   return (
     <Ekran>
-      <Baslik ust="ÖDEME" baslik="Fal Satın Al" sag={
+      <Baslik ust="ÖDEME" baslik={mesajMi ? "Mesaj Satın Al" : "Fal Satın Al"} sag={
         <View style={{ flexDirection: "row", gap: 5, alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 }}>
           <Ikon ad="kalkan" boyut={12} renk={renk.yesil} /><T style={{ fontSize: 11 }}>Güvenli</T>
         </View>} />
       <Kart altin style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><Fincan genislik={48} /></View>
+        <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}>{mesajMi ? <Ikon ad="kalp" boyut={30} renk={renk.pembe} /> : <Fincan genislik={48} />}</View>
         <View style={{ flex: 1 }}>
           <T tur="soluk" style={{ fontSize: 11 }}>Seçilen paket</T>
           <T tur="kalin" style={{ fontSize: 15 }}>{u?.ad ?? "—"}</T>
-          <T tur="soluk" style={{ fontSize: 11 }}>Kahve, tarot, rüya, el falı… hepsinde geçerli</T>
+          <T tur="soluk" style={{ fontSize: 11 }}>{mesajMi ? "Cadı Falı ile sohbette kullanılır" : "Kahve, tarot, rüya, el falı… hepsinde geçerli"}</T>
         </View>
         <Text style={{ color: renk.altin, fontFamily: yazi.siyah, fontSize: 22 }}>{u?.fiyat} ₺</Text>
       </Kart>
@@ -59,7 +62,7 @@ export default function Odeme() {
               </View>
               <View style={{ flex: 1 }}>
                 <T tur="kalin">{v.ad}</T>
-                <T tur="soluk" style={{ fontSize: 11 }}>{v.fal && v.fal > 1 ? `Fal başı ${Math.round(v.fiyat / v.fal)} ₺` : "Tek seferlik detaylı yorum"}</T>
+                <T tur="soluk" style={{ fontSize: 11 }}>{v.mesaj ? `Mesaj başı ${(v.fiyat / v.mesaj).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺` : v.fal && v.fal > 1 ? `Fal başı ${Math.round(v.fiyat / v.fal)} ₺` : "Tek seferlik detaylı yorum"}</T>
               </View>
               {ETIKET[k] && <View style={{ borderWidth: 1, borderColor: renk.pembe, backgroundColor: "rgba(244,114,182,0.2)", borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3, marginRight: 4 }}><Text style={{ color: "#f9a8d4", fontSize: 10.5, fontFamily: yazi.cokKalin }}>{ETIKET[k]}</Text></View>}
               <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 16 }}>{v.fiyat} ₺</Text>
@@ -76,7 +79,7 @@ export default function Odeme() {
         <Ikon ad="kilit" boyut={18} renk={renk.yesil} />
       </Kart>
       <Dugme yazi={`Shopier ile Öde · ${u?.fiyat ?? ""} ₺`} ikon="kilit" style={{ marginTop: 14 }} onPress={ode} yukleniyor={bekle} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Ödeme onaylanınca fal hakkın hemen hesabına tanımlanır.{"\n"}Kart bilgilerin uygulamada saklanmaz. Dijital hizmet anında ifa edildiği için cayma hakkı bulunmaz (kullanılmamış haklar 14 gün içinde iade edilir).</T>
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Ödeme onaylanınca {mesajMi ? "mesajların" : "fal hakkın"} hemen hesabına tanımlanır.{"\n"}Kart bilgilerin uygulamada saklanmaz. Dijital hizmet anında ifa edildiği için cayma hakkı bulunmaz (kullanılmamış haklar 14 gün içinde iade edilir).</T>
     </Ekran>
   );
 }

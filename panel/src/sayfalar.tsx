@@ -214,9 +214,9 @@ export function Bildirim() {
 }
 
 const AYAR_ACIKLAMA: Record<string, string> = {
-  urunler: "Satılan paketler. fiyat TL, hak = verilecek fal hakkı, gun = Sırdaş üyelik süresi.",
+  urunler: "Satılan paketler. fiyat TL, fal = verilecek fal hakkı, mesaj = verilecek sohbet mesajı, gun = Sırdaş üyelik süresi.",
   reklam: "gereken_reklam: ücretsiz fal için izlenecek reklam sayısı. bekleme_saat: iki reklamlı fal arası süre.",
-  sohbet: "gunluk_ucretsiz_mesaj: Sırdaş olmayanların 24 saatteki mesaj hakkı.",
+  sohbet: "gunluk_ucretsiz_mesaj: Sırdaş olmayanların 24 saatteki ücretsiz mesajı (0 = yok). reklam_mesaj: 1 reklamla kazanılan mesaj. gunluk_reklam_siniri: 24 saatte en fazla kaç sohbet reklamı.",
   seri: "odul_gunu: kaç gün üst üste girişte hediye fal verilsin.",
   davet: "odul_fal: davet eden ve davet edilene verilecek fal hakkı.",
   bekleme: "Fincan/el falında yorum gelmeden önceki bekleme süresi (dakika).",

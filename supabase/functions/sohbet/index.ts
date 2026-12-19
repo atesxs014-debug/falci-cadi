@@ -1,12 +1,14 @@
-// Cadı Falı ile sohbet. Günlük ücretsiz mesaj hakkı var, Sırdaş üyeler sınırsız.
+// Cadı Falı ile sohbet. Mesajlar satın alınan ya da reklamla kazanılan mesaj hakkından düşer
+// (yönetim panelinden günlük ücretsiz mesaj da açılabilir). Sırdaş üyeler sınırsız.
+// İstekte fal_id varsa cevap o fala göre verilir ("Sohbete Sor").
 import { ayar, cors, hata, json, kullanici, sirdasMi, yonetici } from "../_shared/ortak.ts";
-import { sohbetYanit } from "../_shared/cadi.ts";
+import { sohbetYanit, type SohbetFali } from "../_shared/cadi.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const k = await kullanici(req);
   if (!k) return hata("Giriş yapmalısın", 401);
-  const { mesaj } = (await req.json().catch(() => ({}))) as { mesaj?: string };
+  const { mesaj, fal_id } = (await req.json().catch(() => ({}))) as { mesaj?: string; fal_id?: string };
   const metin = String(mesaj ?? "").trim().slice(0, 1000);
   if (!metin) return hata("Mesaj boş");
 
@@ -14,16 +16,31 @@ Deno.serve(async (req) => {
   const { data: p } = await db.from("profiller").select("*").eq("id", k.id).single();
   if (!p) return hata("Profil bulunamadı", 404);
 
-  const kural = await ayar<{ gunluk_ucretsiz_mesaj: number; sirdas_gunluk_sinir?: number }>(db, "sohbet");
-  const limit = kural.gunluk_ucretsiz_mesaj;
+  let fal: SohbetFali | null = null;
+  if (fal_id && /^[0-9a-f-]{36}$/i.test(fal_id)) {
+    const { data } = await db.from("fallar").select("tur, girdi, yorum, olusturuldu, durum")
+      .eq("id", fal_id).eq("user_id", k.id).maybeSingle();
+    if (data?.durum === "hazir") fal = data as SohbetFali;
+  }
+
+  const kural = await ayar<{ gunluk_ucretsiz_mesaj?: number; sirdas_gunluk_sinir?: number }>(db, "sohbet");
+  const limit = kural.gunluk_ucretsiz_mesaj ?? 0;
   const { count } = await db.from("sohbet_mesajlari").select("id", { count: "exact", head: true })
     .eq("user_id", k.id).eq("rol", "user").gte("olusturuldu", new Date(Date.now() - 24 * 3600_000).toISOString());
   const kullanilan = count ?? 0;
-  if (!sirdasMi(p) && kullanilan >= limit) {
-    return json({ hata: "Bugünkü ücretsiz mesajların bitti", sinir: true }, 402);
-  }
-  if (sirdasMi(p) && kullanilan >= (kural.sirdas_gunluk_sinir ?? 200)) {
-    return hata("Cadı Falı bugün çok yoruldu, yarın yine konuşalım ✨", 429);
+  const sirdas = sirdasMi(p);
+  let ucretsizKalan = Math.max(0, limit - kullanilan);
+  let mesajHakki: number = p.mesaj_hakki ?? 0;
+
+  if (sirdas) {
+    if (kullanilan >= (kural.sirdas_gunluk_sinir ?? 200)) return hata("Cadı Falı bugün çok yoruldu, yarın yine konuşalım ✨", 429);
+  } else if (ucretsizKalan > 0) {
+    ucretsizKalan--;
+  } else {
+    const { data: kalan, error } = await db.rpc("mesaj_harca", { uid: k.id });
+    if (error) { console.error(error); return hata("Bir şeyler ters gitti", 500); }
+    if (kalan === null || kalan === undefined) return json({ hata: "Mesaj hakkın bitti", sinir: true }, 402);
+    mesajHakki = kalan as number;
   }
 
   await db.from("sohbet_mesajlari").insert({ user_id: k.id, rol: "user", icerik: metin });
@@ -32,7 +49,15 @@ Deno.serve(async (req) => {
   const sirali = (gecmis ?? []).reverse();
   while (sirali.length && sirali[0].rol !== "user") sirali.shift();
 
-  const cevap = await sohbetYanit(sirali as { rol: "user" | "assistant"; icerik: string }[], p);
+  let cevap: string;
+  try {
+    cevap = await sohbetYanit(sirali as { rol: "user" | "assistant"; icerik: string }[], p, fal);
+  } catch (e) {
+    console.error("sohbet yanıtı alınamadı", e);
+    // Cevap gelmediyse harcanan mesaj hakkını geri ver.
+    if (!sirdas && mesajHakki !== (p.mesaj_hakki ?? 0)) await db.rpc("mesaj_iade", { uid: k.id });
+    return hata("Kristal küre biraz bulandı, tekrar sorar mısın?", 502);
+  }
   await db.from("sohbet_mesajlari").insert({ user_id: k.id, rol: "assistant", icerik: cevap });
-  return json({ cevap, kalan: sirdasMi(p) ? null : Math.max(0, limit - kullanilan - 1) });
+  return json({ cevap, kalan: sirdas ? null : ucretsizKalan + mesajHakki, mesaj_hakki: mesajHakki });
 });

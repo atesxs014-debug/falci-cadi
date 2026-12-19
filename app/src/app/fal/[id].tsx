@@ -137,7 +137,7 @@ export default function FalSonucu() {
           <SesCalar falNo={fal.id} />
           {fal.yorum && <Yorum metin={fal.yorum} />}
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push("/sohbet")} />
+            <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push({ pathname: "/sohbet", params: { fal: fal.id } })} />
             <Dugme style={{ flex: 1 }} yazi="Falını Paylaş" ikon="paylas" onPress={() => router.push(`/paylas/${fal.id}`)} />
           </View>
           <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 12 }}>Fallar eğlence amaçlıdır.</T>
