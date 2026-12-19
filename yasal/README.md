@@ -7,8 +7,8 @@ Uygulama bu metinleri şu adreslerden açar (bkz. `app/src/lib/sabit.ts`, `BELGE
 
 | Dosya | Yayın adresi |
 |---|---|
-| kvkk-aydinlatma.md | https://falcicadi.app/kvkk |
-| acik-riza.md | https://falcicadi.app/acik-riza |
-| kullanim-kosullari.md | https://falcicadi.app/kosullar |
-| mesafeli-satis.md | https://falcicadi.app/mesafeli-satis |
-| gizlilik.md | https://falcicadi.app/gizlilik (Google Play ve App Store gizlilik politikası adresi olarak da girilir) |
+| kvkk-aydinlatma.md | {site}/kvkk |
+| acik-riza.md | {site}/acik-riza |
+| kullanim-kosullari.md | {site}/kosullar |
+| mesafeli-satis.md | {site}/mesafeli-satis |
+| gizlilik.md | {site}/gizlilik (Google Play ve App Store gizlilik politikası adresi olarak da girilir) |
