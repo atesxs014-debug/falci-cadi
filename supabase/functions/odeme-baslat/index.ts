@@ -1,24 +1,50 @@
 // Ödeme başlatır: sipariş kaydı açar, Shopier'de bu siparişe özel tek kullanımlık dijital ürün oluşturur
 // ve ürünün ödeme sayfası adresini döner. Ödeme onayı shopier-webhook fonksiyonuna gelir.
+// Fiziksel mistik ürünlerde ({ mistik: id, altin: n }) Shopier'de kargolu ürün açılır; kullanıcı Altınını
+// fiyatın en fazla ayarlar.mistik.altin_max_yuzde'si kadar indirim olarak kullanabilir (1 Altın = 1 ₺).
 import { ayar, cors, gerekli, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
 import { ic, shopier } from "../_shared/shopier.ts";
 
 type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number; altin?: number };
+type Mistik = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; aktif: boolean };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const k = await kullanici(req);
   if (!k) return hata("Giriş yapmalısın", 401);
-  const { urun, kod: hamKod } = (await req.json().catch(() => ({}))) as { urun?: string; kod?: string };
+  const govde = (await req.json().catch(() => ({}))) as { urun?: string; kod?: string; mistik?: number; altin?: number };
+  const { kod: hamKod } = govde;
   const db = yonetici();
-  const urunler = await ayar<Record<string, Urun>>(db, "urunler");
-  const u = urun ? urunler[urun] : undefined;
-  if (!u) return hata("Ürün bulunamadı");
+
+  // Fiziksel ürün mü, dijital paket mi?
+  let urun = govde.urun;
+  let u: Urun | undefined;
+  let m: Mistik | null = null;
+  let altinIndirim = 0;
+  if (govde.mistik !== undefined) {
+    const ayarM = await ayar<{ altin_max_yuzde?: number; acik?: boolean }>(db, "mistik").catch(() => ({} as { altin_max_yuzde?: number; acik?: boolean }));
+    if (ayarM.acik === false) return hata("Ürün satışı şu an kapalı");
+    const { data } = await db.from("mistik_urunler").select("*").eq("id", Number(govde.mistik)).eq("aktif", true).maybeSingle();
+    m = data as Mistik | null;
+    if (!m) return hata("Ürün bulunamadı");
+    if (m.stok !== null && m.stok <= 0) return hata("Bu ürün şu an tükendi");
+    const fiyat = Number(m.fiyat);
+    const enCok = Math.floor((fiyat * Math.min(90, Math.max(0, Number(ayarM.altin_max_yuzde ?? 20)))) / 100);
+    // Bakiye yeterliliğini sipariş kaydını açan veritabanı tetikleyicisi kontrol eder (yarım kalan eski
+    // siparişin Altını aşağıda iade edildikten sonra).
+    altinIndirim = Math.max(0, Math.min(Math.floor(Number(govde.altin) || 0), enCok, Math.floor(fiyat) - 1));
+    urun = `mistik_${m.id}`;
+    u = { ad: m.ad, fiyat };
+  } else {
+    const urunler = await ayar<Record<string, Urun>>(db, "urunler");
+    u = urun ? urunler[urun] : undefined;
+  }
+  if (!u || !urun) return hata("Ürün bulunamadı");
 
   // İndirim kodu (yönetim panelinden üretilir). Kullanım, ödeme onaylanınca odeme_tamamla'da sayılır.
-  let tutar = Math.round(Number(u.fiyat) * 100) / 100;
+  let tutar = Math.round((Number(u.fiyat) - altinIndirim) * 100) / 100;
   let kod: string | null = null;
-  if (hamKod?.trim()) {
+  if (hamKod?.trim() && !m) {
     kod = hamKod.trim().toUpperCase();
     const { data: kk } = await db.from("kodlar").select("*").eq("kod", kod).maybeSingle();
     const { count: kullandi } = await db.from("kod_kullanimlari").select("id", { count: "exact", head: true }).eq("kod", kod).eq("user_id", k.id);
@@ -43,19 +69,27 @@ Deno.serve(async (req) => {
 
   const siparis = `CF-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
   const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar, fal: u.fal ?? 0, gun: u.gun ?? 0, mesaj: u.mesaj ?? 0, altin: u.altin ?? 0,
-    ...(kod ? { kod, liste_fiyati: u.fiyat } : {}) });
-  if (error) return hata("Sipariş açılamadı", 500);
+    ...(kod ? { kod, liste_fiyati: u.fiyat } : {}),
+    ...(m ? { mistik_urun_id: m.id, altin_indirim: altinIndirim, liste_fiyati: u.fiyat } : {}) });
+  if (error) {
+    if (String(error.message).includes("altin yetersiz")) return hata("Altının yetmiyor, sayfayı yenileyip tekrar dene");
+    return hata("Sipariş açılamadı", 500);
+  }
 
   try {
     const baslik = `${u.ad} · ${siparis}`;
     // Shopier ürün için görsel istiyor ("media is required"); kendi gorsel fonksiyonumuzu veriyoruz.
-    const gorsel = Deno.env.get("SHOPIER_URUN_GORSELI") ?? `${gerekli("SUPABASE_URL")}/functions/v1/gorsel/falci-cadi.png`;
+    const varsayilanGorsel = Deno.env.get("SHOPIER_URUN_GORSELI") ?? `${gerekli("SUPABASE_URL")}/functions/v1/gorsel/falci-cadi.png`;
+    const gorsel = m?.gorsel?.startsWith("https://") ? m.gorsel : varsayilanGorsel;
     const ham = ic<Record<string, unknown>>(await shopier("/products", {
       method: "POST",
       body: {
         title: baslik,
-        description: `Falcı Cadı dijital hizmet. Sipariş no: ${siparis}`,
-        type: "digital",
+        description: m
+          ? `${m.aciklama ?? m.ad}\n\nFalcı Cadı mistik ürün. Kargo dahil. ${altinIndirim > 0 ? `${altinIndirim} Altın indirimi uygulandı. ` : ""}Sipariş no: ${siparis}`
+          : `Falcı Cadı dijital hizmet. Sipariş no: ${siparis}`,
+        // Fiziksel üründe Shopier ödeme sayfası teslimat adresini kendisi ister. Kargo fiyata dahil.
+        type: m ? "physical" : "digital",
         priceData: { currency: "TRY", price: tutar },
         stockStatus: "inStock",
         stockQuantity: 1,

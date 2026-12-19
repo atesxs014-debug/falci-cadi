@@ -58,6 +58,12 @@ export type Fal = {
 
 export type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number; altin?: number };
 
+/** Kargoyla gönderilen mistik ürün (tütsü, tarot destesi, taş…). Fiyat ₺, kargo dahil. */
+export type MistikUrun = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; sira: number };
+
+/** Ürün fiyatından Altınla düşülebilecek en fazla tutar (1 Altın = 1 ₺). */
+export const enCokAltin = (fiyat: number, yuzde = 20) => Math.max(0, Math.min(Math.floor((Number(fiyat) * yuzde) / 100), Math.floor(Number(fiyat)) - 1));
+
 export const sirdasMi = (p?: Profil | null) => !!p?.sirdas_bitis && new Date(p.sirdas_bitis) > new Date();
 
 /** Edge function çağrısı; hata durumunda Türkçe mesajla Error fırlatır. */
