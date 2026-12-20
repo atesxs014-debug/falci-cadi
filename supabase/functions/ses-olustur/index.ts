@@ -18,6 +18,10 @@ Deno.serve(async (req) => {
     if (!p || !sirdasMi(p)) return hata("Sesli yorum Sırdaş üyelerine özel", 402);
   }
   if (!yol) {
+    // ElevenLabs anahtarları girilmediyse anlaşılır bir mesaj ver (yoksa genel "sunucu hatası" görünürdü).
+    if (!Deno.env.get("ELEVENLABS_API_KEY") || !Deno.env.get("ELEVENLABS_SES_ID")) {
+      return hata("Cadı Falı'nın sesi çok yakında burada olacak ✨", 503);
+    }
     const metin = String(f.yorum).replace(/^##\s*/gm, "").slice(0, 4500);
     const yanit = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${gerekli("ELEVENLABS_SES_ID")}?output_format=mp3_44100_128`, {
       method: "POST",
