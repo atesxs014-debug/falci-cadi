@@ -36,7 +36,7 @@
   const TUR = { kahve: "Kahve Falı", tarot: "Tarot", ruya: "Rüya Yorumu", el: "El Falı", ask: "Aşk Uyumu", yildizname: "Yıldızname" };
   const kutu = document.getElementById("fal");
   const parca = location.pathname.split("/").filter(Boolean);
-  const kod = (new URLSearchParams(location.search).get("k") || (parca[0] === "f" ? parca[1] : "") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16);
+  const kod = (new URLSearchParams(location.search).get("k") || (parca[0] === "f" ? parca[1] : parca.length === 1 ? parca[0] : "") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16);
 
   if (kod) FALCI.uygulamayaYonlendir("f/" + kod);
 
