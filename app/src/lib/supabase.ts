@@ -43,6 +43,8 @@ export type Profil = {
   bildirim_kampanya: boolean;
   kampanya_onay_at?: string | null;
   bildirim_token?: string | null;
+  /** Kişiselleştirilmiş reklam için ayrı, isteğe bağlı izin (yoksa kişiselleştirilmemiş reklam) */
+  kisisel_reklam_izni?: boolean;
   yas_onay: boolean;
   kvkk_onay_at: string | null;
 };

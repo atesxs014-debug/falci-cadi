@@ -30,6 +30,7 @@ export default function Onay() {
   const [kosul, setKosul] = useState(false);
   const [bildirim, setBildirim] = useState(false);
   const [kampanya, setKampanya] = useState(false);
+  const [reklam, setReklam] = useState(false);
   const [bekle, setBekle] = useState(false);
   const link = (yol: string) => () => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/${yol}`);
   const metin = { color: renk.metin, fontFamily: yazi.normal, fontSize: 12.5, lineHeight: 18 };
@@ -56,6 +57,9 @@ export default function Onay() {
         <Kutu secili={kampanya} onPress={() => setKampanya(!kampanya)}>
           <Text style={metin}>Kampanya, indirim ve duyurular hakkında bildirim yoluyla ticari elektronik ileti almayı kabul ediyorum. <Text style={{ color: renk.cokSoluk }}>(isteğe bağlı, Profil &gt; Bildirimler’den her an geri alınabilir)</Text></Text>
         </Kutu>
+        <Kutu secili={reklam} onPress={() => setReklam(!reklam)}>
+          <Text style={metin}>Reklam kimliğimin, ilgi alanıma göre reklam gösterilmesi için Google AdMob ile işlenmesine <Text style={altin} onPress={link("acik-riza")}>açık rıza</Text> veriyorum. <Text style={{ color: renk.cokSoluk }}>(isteğe bağlı; vermezsen genel reklamlar gösterilir, Profil’den geri alınabilir)</Text></Text>
+        </Kutu>
       </Kart>
       <Kart style={{ marginTop: 10, flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 10 }}>
         <Ikon ad="isilti" boyut={18} renk={renk.altin} />
@@ -64,7 +68,8 @@ export default function Onay() {
       <Dugme yazi="Devam Et" style={{ marginTop: 16 }} devreDisi={!(yas && kvkk && kosul)} yukleniyor={bekle} onPress={async () => {
         if (!profil) return;
         setBekle(true);
-        await supabase.from("profiller").update({ yas_onay: true, kvkk_onay_at: new Date().toISOString() }).eq("id", profil.id);
+        const simdi = new Date().toISOString();
+        await supabase.from("profiller").update({ yas_onay: true, kvkk_onay_at: simdi, ...(reklam ? { kisisel_reklam_izni: true, kisisel_reklam_at: simdi } : {}) }).eq("id", profil.id);
         // "Falım hazır" bildirimi varsayılan açıktır; izin ilk fal gönderilirken istenir.
         const secilen: BildirimTuru[] = [...(bildirim ? ["bildirim_izni" as const] : []), ...(kampanya ? ["bildirim_kampanya" as const] : [])];
         await bildirimleriAc(profil.id, secilen);

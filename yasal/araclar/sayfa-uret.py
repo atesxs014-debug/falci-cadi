@@ -5,8 +5,25 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 SAYFALAR = {"gizlilik": "gizlilik.md", "kosullar": "kullanim-kosullari.md", "kvkk": "kvkk-aydinlatma.md",
-            "acik-riza": "acik-riza.md", "mesafeli-satis": "mesafeli-satis.md"}
+            "acik-riza": "acik-riza.md", "mesafeli-satis": "mesafeli-satis.md", "on-bilgilendirme": "on-bilgilendirme.md"}
 bilgi = json.loads((KOK / "yasal/bilgiler.json").read_text(encoding="utf-8"))
+s = bilgi.get("satici", {})
+VARSAYILAN_ILETISIM = "uygulama içindeki Destek bölümü"
+
+def kunye() -> str:
+    """Satıcı künyesi: dolu alanlar sırayla, boşlar atlanır (6563 m.3, Mesafeli Sözleşmeler Yön. m.5)."""
+    vergi = " ".join(x for x in [s.get("vergi_dairesi", "") and f"{s['vergi_dairesi']} V.D.", s.get("vergi_no", "")] if x)
+    parcalar = [s.get("ad") or "Falcı Cadı",
+                s.get("adres") and f"Adres: {s['adres']}",
+                vergi and f"Vergi no: {vergi}",
+                s.get("mersis") and f"MERSİS: {s['mersis']}",
+                s.get("telefon") and f"Tel: {s['telefon']}",
+                f"E-posta: {s['eposta']}" if s.get("eposta") else f"İletişim: {VARSAYILAN_ILETISIM}"]
+    return " · ".join(p for p in parcalar if p)
+
+YER = {"[SATICI_KUNYE]": kunye(), "[SATICI_AD]": s.get("ad") or "Falcı Cadı",
+       "[SATICI_EPOSTA]": s.get("eposta") or VARSAYILAN_ILETISIM, "[SATICI_ADRES]": s.get("adres") or VARSAYILAN_ILETISIM,
+       "[KARGO_GUN]": bilgi.get("kargo_gun", "3"), "[IADE_KARGO]": bilgi.get("iade_kargo", "Satıcı")}
 
 def satir_ici(t: str) -> str:
     t = html.escape(t, quote=False)
@@ -59,7 +76,8 @@ SABLON = """<!doctype html>
   <article class="kart">
 {icerik}
   </article>
-  <nav class="yasal-menu"><a href="/gizlilik">Gizlilik</a> · <a href="/kosullar">Kullanım Koşulları</a> · <a href="/kvkk">KVKK</a> · <a href="/acik-riza">Açık Rıza</a> · <a href="/mesafeli-satis">Mesafeli Satış</a></nav>
+  <nav class="yasal-menu"><a href="/gizlilik">Gizlilik</a> · <a href="/kosullar">Kullanım Koşulları</a> · <a href="/kvkk">KVKK</a> · <a href="/acik-riza">Açık Rıza</a> · <a href="/mesafeli-satis">Mesafeli Satış</a> · <a href="/on-bilgilendirme">Ön Bilgilendirme</a></nav>
+  <p class="not">{kunye}</p>
 </main>
 </body>
 </html>
@@ -71,9 +89,19 @@ for ad, dosya in SAYFALAR.items():
     for eski, yeni in bilgi["yerine"].items():
         md = md.replace(eski, yeni)
     md = md.replace("[TARİH]", bilgi["tarih"])
+    for eski, yeni in YER.items():
+        md = md.replace(eski, yeni)
     eksik += [f"{dosya}: {x}" for x in re.findall(r"\[[^\]\d][^\]]*\](?!\()", md)]
     baslik = re.search(r"^#\s+(.*)", md, re.M).group(1).replace("Falcı Cadı — ", "")
-    (KOK / "web" / f"{ad}.html").write_text(SABLON.format(baslik=html.escape(baslik), icerik=cevir(md)), encoding="utf-8")
+    (KOK / "web" / f"{ad}.html").write_text(SABLON.format(baslik=html.escape(baslik), icerik=cevir(md), kunye=html.escape(kunye())), encoding="utf-8")
 if eksik:
     print("Doldurulmamış yerler:", *eksik, sep="\n  ", file=sys.stderr)
 print("Yazıldı:", ", ".join(f"web/{a}.html" for a in SAYFALAR))
+
+# Ana sayfanın altındaki satıcı künyesi (<p class="not" id="kunye">) de güncellenir.
+ana = KOK / "web/index.html"
+icerik = ana.read_text(encoding="utf-8")
+icerik = re.sub(r'(<p class="not" id="kunye">).*?(</p>)', lambda m: m.group(1) + html.escape(kunye()) + m.group(2), icerik)
+ana.write_text(icerik, encoding="utf-8")
+if not s.get("ad") or not s.get("adres") or not (s.get("vergi_no") or s.get("mersis")) or not s.get("eposta"):
+    print("UYARI: yasal/bilgiler.json 'satici' alanları eksik (ad, adres, vergi no/MERSİS, e-posta zorunlu).", file=sys.stderr)

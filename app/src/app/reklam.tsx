@@ -24,7 +24,7 @@ export default function Reklam() {
   const izle = async () => {
     if (!profil) return;
     setIzleniyor(true);
-    const sonuc = await odulluReklamGoster(profil.id, "fal", !!ayarlar?.reklam.test_reklam);
+    const sonuc = await odulluReklamGoster(profil.id, "fal", !!ayarlar?.reklam.test_reklam, !!profil.kisisel_reklam_izni);
     if (sonuc === "yok") Alert.alert("Reklam", reklamYokMetni());
     if (sonuc === "yarida") Alert.alert("Reklam", "Ödül için reklamı sonuna kadar izlemelisin.");
     // Ödül sunucuya AdMob üzerinden birkaç saniyede ulaşır.

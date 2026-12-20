@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Ikon } from "@/components/Ikon";
+import { SatisOnayi, satisOnayiGovde, satisOnayiTamam } from "@/components/SatisOnayi";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
 import { fonksiyon, supabase } from "@/lib/supabase";
@@ -23,6 +24,7 @@ export default function Odeme() {
   const onek = "altin_";
   const [secili, setSecili] = useState(ilk && ilk.startsWith(onek) ? ilk : "altin_100");
   const [bekle, setBekle] = useState(false);
+  const [onay, setOnay] = useState({ onBilgi: false, anlikIfa: false });
   const urunler = Object.entries(ayarlar?.urunler ?? {}).filter(([k]) => k.startsWith(onek));
   const u = ayarlar?.urunler[secili];
   const fiyat = u ? (indirim ? Math.max(1, Math.round(u.fiyat * (100 - indirim.yuzde)) / 100) : u.fiyat) : undefined;
@@ -41,7 +43,7 @@ export default function Odeme() {
   const ode = async () => {
     setBekle(true);
     try {
-      const { adres, siparis_no } = await fonksiyon<{ adres: string; siparis_no: string }>("odeme-baslat", { urun: secili, kod: indirim?.kod });
+      const { adres, siparis_no } = await fonksiyon<{ adres: string; siparis_no: string }>("odeme-baslat", { urun: secili, kod: indirim?.kod, onay: satisOnayiGovde(onay, true) });
       // Shopier ödeme sayfası açılır; onay sunucuya bildirimle gelir, sonuç ekranı siparişi takip eder.
       await WebBrowser.openBrowserAsync(adres);
       router.replace(`/odeme-sonuc?siparis=${siparis_no}`);
@@ -109,8 +111,9 @@ export default function Odeme() {
         </View>
         <Ikon ad="kilit" boyut={18} renk={renk.yesil} />
       </Kart>
-      <Dugme yazi={`Shopier ile Öde · ${fiyat ?? ""} ₺`} ikon="kilit" style={{ marginTop: 14 }} onPress={ode} yukleniyor={bekle} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Ödeme onaylanınca Altının hemen hesabına yüklenir.{"\n"}Kart bilgilerin uygulamada saklanmaz. Dijital hizmet anında ifa edildiği için cayma hakkı bulunmaz (kullanılmamış Altın 14 gün içinde iade edilir).</T>
+      <SatisOnayi dijital deger={onay} degis={setOnay} />
+      <Dugme yazi={`Siparişi onayla ve öde · ${fiyat ?? ""} ₺`} ikon="kilit" style={{ marginTop: 12 }} onPress={ode} yukleniyor={bekle} devreDisi={!satisOnayiTamam(onay, true)} />
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Fiyatlara KDV dâhildir; ek ücret yoktur. Siparişi onayladığında ödeme yükümlülüğü altına girersin.{"\n"}Ödeme onaylanınca Altının hemen hesabına yüklenir. Kart bilgilerin uygulamada saklanmaz.</T>
     </Ekran>
   );
 }

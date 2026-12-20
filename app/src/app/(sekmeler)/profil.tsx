@@ -27,6 +27,30 @@ const BILDIRIMLER: { tur: BildirimTuru; ad: string; aciklama: string }[] = [
   { tur: "bildirim_kampanya", ad: "Kampanya ve duyurular", aciklama: "İndirim, hediye ve yenilikler (ticari ileti)" },
 ];
 
+/** Profil > Reklam tercihi: kişiselleştirilmiş reklam için açık rıza (KVKK m.5/1), her an geri alınabilir. */
+function ReklamAyari() {
+  const { profil, yenile } = useOturum();
+  const [bekle, setBekle] = useState(false);
+  if (!profil) return null;
+  const degistir = async (acik: boolean) => {
+    setBekle(true);
+    await supabase.from("profiller").update({ kisisel_reklam_izni: acik, kisisel_reklam_at: new Date().toISOString() }).eq("id", profil.id);
+    await yenile();
+    setBekle(false);
+  };
+  return (
+    <Kart style={{ marginTop: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+        <View style={{ flex: 1 }}>
+          <T tur="kalin">Kişiselleştirilmiş reklam</T>
+          <T tur="soluk" style={{ fontSize: 11 }}>Kapalıyken ilgi alanına göre değil, genel reklamlar gösterilir. Ödüller değişmez.</T>
+        </View>
+        <Switch value={!!profil.kisisel_reklam_izni} disabled={bekle} trackColor={{ true: renk.altinKoyu }} onValueChange={degistir} />
+      </View>
+    </Kart>
+  );
+}
+
 /** Profil > Bildirimler: her tür ayrı açılıp kapanır; telefon izni kapalıysa uyarı ve ayar düğmesi çıkar. */
 function BildirimAyarlari() {
   const { profil, yenile } = useOturum();
@@ -168,6 +192,7 @@ export default function Profil() {
         </View>
       </Kart>
       <BildirimAyarlari />
+      <ReklamAyari />
       <Kart style={{ marginTop: 12, paddingVertical: 2 }}>
         <Satir ikon="kisi" yazi="Doğum bilgilerim" onPress={() => router.push("/profil-duzenle")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="hediye" yazi="Altın kazan" onPress={() => router.push("/kazan")} sag={<T tur="soluk">›</T>} />

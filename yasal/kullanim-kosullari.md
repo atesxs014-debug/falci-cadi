@@ -1,6 +1,6 @@
 # Falcı Cadı — Kullanım Koşulları
 
-**Hizmet sağlayıcı:** [AD SOYAD / ŞİRKET UNVANI], [ADRES], [destek@falcicadi.app]
+**Hizmet sağlayıcı:** [SATICI_KUNYE]
 
 ## 1. Hizmetin niteliği
 Falcı Cadı; kahve falı, tarot, rüya yorumu, el falı, aşk uyumu, yıldızname ve "Cadı Falı" karakteriyle sohbet içeriklerini sunan bir **eğlence** uygulamasıdır. Cadı Falı, uygulamanın kurgusal fal karakteridir; yorumlar yapay zekâ destekli sistemlerle hazırlanır.
@@ -12,12 +12,12 @@ Uygulamayı yalnızca **18 yaşını doldurmuş** kişiler kullanabilir. Üye ol
 
 ## 3. Fal hakları, reklamlar ve Sırdaş üyeliği
 - Her yeni üyeye 1 hediye fal hakkı verilir.
-- [3] ödüllü reklamı sonuna kadar izleyen kullanıcı 1 ücretsiz fal hakkı kazanır; bu hak [8] saatte bir kullanılabilir. Reklamların atlanması, otomatik araçlarla izletilmesi veya sistemin kötüye kullanılması hâlinde haklar iptal edilebilir.
-- Ücretli fal paketleri ve "Cadının Sırdaşı" üyeliği Shopier üzerinden tek seferlik ödemeyle satın alınır; **otomatik yenilenmez.**
-- Sırdaş üyeliği; reklamsız kullanım, sınırsız sohbet, haftada 1 ücretsiz fal ve sesli yorum içerir. İçerik ve fiyatlar önceden duyurularak değiştirilebilir; değişiklik satın alınmış süreleri etkilemez.
+- Uygulamada belirtilen sayıda ödüllü reklamı sonuna kadar izleyen kullanıcı ücretsiz fal hakkı veya Altın kazanır; sayı ve bekleme süresi reklam ekranında gösterilir. Reklamların atlanması, otomatik araçlarla izletilmesi veya sistemin kötüye kullanılması hâlinde haklar iptal edilebilir.
+- Kartla (Shopier üzerinden, tek seferlik ödemeyle) yalnızca Altın paketi satın alınır; fal paketleri, sohbet mesajları ve "Cadının Sırdaşı" üyeliği uygulama içinde Altınla alınır. Hiçbir satın alma **otomatik yenilenmez.** Satın almalara [Ön Bilgilendirme Formu](/on-bilgilendirme) ve [Mesafeli Satış Sözleşmesi](/mesafeli-satis) uygulanır.
+- Sırdaş üyeliğinin içeriği, satın alma anında uygulamadaki Sırdaş sayfasında listelenir. İçerik ve fiyatlar önceden duyurularak değiştirilebilir; değişiklik satın alınmış süreleri ve içeriği etkilemez.
 - Satın alınan fal hakları süresizdir ancak hesap silindiğinde kullanılmamış haklar da silinir.
 - Davet ödülleri (Altın), davet edilen kişinin ilk falını baktırmasıyla tanımlanır. Sahte hesaplarla elde edilen ödüller iptal edilir.
-- Kullanıcılar ödüllü reklam izleyerek, anket doldurarak, uygulama içi görevleri tamamlayarak ve arkadaş davet ederek Altın kazanabilir. Kazanılan Altın yalnızca uygulama içinde fal, mesaj ve Sırdaş üyeliği için harcanır veya Cadı Mağazası bölümündeki fiziksel ürünlerde, ürün fiyatının sınırlı bir kısmı kadar indirim olarak kullanılır; nakde, hediye çekine veya başka bir değere çevrilmez, başka hesaba aktarılmaz ve iade edilmez. Günlük kazanım sınırları ve ödül miktarları önceden duyurulmaksızın değiştirilebilir.
+- Kullanıcılar ödüllü reklam izleyerek, anket doldurarak, uygulama içi görevleri tamamlayarak ve arkadaş davet ederek Altın kazanabilir. Kazanılan Altın yalnızca uygulama içinde fal, mesaj ve Sırdaş üyeliği için harcanır veya Cadı Mağazası bölümündeki fiziksel ürünlerde, ürün fiyatının sınırlı bir kısmı kadar indirim olarak kullanılır; nakde, hediye çekine veya başka bir değere çevrilmez ve başka hesaba aktarılmaz. Ücretsiz kazanılan Altın iade edilmez; satın alınan Altının iadesi Mesafeli Satış Sözleşmesi'ne tabidir. Günlük kazanım sınırları ve ödül miktarları ileriye dönük olarak değiştirilebilir; kazanılmış Altın etkilenmez.
 - Fal değerlendirmesi görevi yalnızca kullanıcının kendi baktırdığı fal için yapılabilir. Ödül verilen puandan bağımsızdır; olumlu ya da olumsuz her dürüst değerlendirme aynı ödülü kazanır. Uygulama mağazalarında (Google Play, App Store) yapılan yorum ve puanlar için ödül verilmez. Anlamsız, kopya veya uygunsuz değerlendirmeler gizlenebilir ve verilen ödül geri alınabilir.
 
 ## 4. Kullanıcı içerikleri
