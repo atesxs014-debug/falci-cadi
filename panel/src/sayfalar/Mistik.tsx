@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Bos, HataKutu, Kopyala, Modal, Sekmeler, usePanel, useVeri, Yukleniyor } from "../ortak";
 import { git, rpc, supabase, tarih, tl } from "../supabase";
 
-type Urun = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; aktif: boolean; sira: number; olusturuldu: string };
+type Urun = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; aktif: boolean; sira: number; olusturuldu: string;
+  /** 20261223000000_cadi_magazasi ile gelir */ kategori?: string | null; eski_fiyat?: number | null; gorseller?: string[] | null };
 type Siparis = { id: string; siparis_no: string; user_id: string | null; tutar: number; liste_fiyati: number | null; altin_indirim: number; durum: string;
   odendi: string | null; olusturuldu: string; kargo_durum: string | null; kargo_firma: string | null; kargo_takip: string | null;
   teslimat: Record<string, unknown> | null; mistik_urunler: { ad: string } | null; profiller: { ad: string | null } | null };
@@ -23,7 +24,7 @@ export function Mistik({ sekmeIlk }: { sekmeIlk?: string }) {
   const [sekme, setSekme] = useState<"siparis" | "urun">(sekmeIlk === "urun" ? "urun" : "siparis");
   return (
     <>
-      <div className="baslik-satir"><h1>Mistik Ürünler</h1>
+      <div className="baslik-satir"><h1>Cadı Mağazası</h1>
         <Sekmeler deger={sekme} degis={(s) => { setSekme(s); history.replaceState(null, "", `#mistik/${s}`); }} secenekler={[["siparis", "Siparişler"], ["urun", "Ürünler ve Ayar"]]} />
       </div>
       {sekme === "siparis" ? <Siparisler /> : <Urunler />}
@@ -127,8 +128,12 @@ function Urunler() {
     if (error) alert(error.message); else yenile();
   };
   const kaydet = async (u: Partial<Urun>) => {
-    const satir = { ad: u.ad?.trim(), aciklama: u.aciklama?.trim() || null, fiyat: Number(u.fiyat), gorsel: u.gorsel?.trim() || null,
+    const satir: Record<string, unknown> = { ad: u.ad?.trim(), aciklama: u.aciklama?.trim() || null, fiyat: Number(u.fiyat), gorsel: u.gorsel?.trim() || null,
       stok: u.stok === null || u.stok === undefined || (u.stok as unknown) === "" ? null : Number(u.stok), aktif: u.aktif ?? true, sira: Number(u.sira) || 0 };
+    // Mağaza alanları: yalnızca doldurulduysa ya da üründe zaten varsa gönderilir (migration kurulmadan da kayıt çalışsın).
+    if (u.kategori !== undefined) satir.kategori = u.kategori?.trim() || null;
+    if (u.eski_fiyat !== undefined) satir.eski_fiyat = u.eski_fiyat ? Number(u.eski_fiyat) : null;
+    if (u.gorseller !== undefined) satir.gorseller = (u.gorseller ?? []).map((g) => g.trim()).filter(Boolean);
     const { error } = u.id ? await supabase.from("mistik_urunler").update(satir).eq("id", u.id) : await supabase.from("mistik_urunler").insert(satir);
     if (error) throw new Error(error.message);
     yenile();
@@ -154,15 +159,15 @@ function Urunler() {
           )}
         </div>
       </div>
-      {veri.urunler.length === 0 ? <Bos>Henüz ürün yok. “Yeni ürün” ile tütsü, tarot destesi, taş gibi ürünleri ekle.</Bos> : (
+      {veri.urunler.length === 0 ? <Bos>Cadı Mağazası'nda henüz ürün yok. “Yeni ürün” ile tütsü, tarot destesi, taş gibi ürünleri ekle.</Bos> : (
         <div className="tablo-kap">
           <table className="tablo">
             <thead><tr><th /><th>Ürün</th><th className="sag">Fiyat</th><th className="sag">En çok Altın</th><th className="sag">Stok</th><th>Durum</th><th /></tr></thead>
             <tbody>{veri.urunler.map((u) => (
               <tr key={u.id}>
                 <td>{u.gorsel ? <img src={u.gorsel} alt="" style={{ width: 44, height: 44, objectFit: "cover", borderRadius: 8 }} /> : <span className="soluk">✦</span>}</td>
-                <td data-e="Ürün"><b>{u.ad}</b>{u.aciklama && <div className="soluk kucuk tek-satir" style={{ maxWidth: 320 }}>{u.aciklama}</div>}</td>
-                <td data-e="Fiyat" className="sag">{tl(u.fiyat)}</td>
+                <td data-e="Ürün"><b>{u.ad}</b>{u.kategori && <span className="chip soluk" style={{ marginLeft: 6 }}>{u.kategori}</span>}{u.aciklama && <div className="soluk kucuk tek-satir" style={{ maxWidth: 320 }}>{u.aciklama}</div>}</td>
+                <td data-e="Fiyat" className="sag">{tl(u.fiyat)}{u.eski_fiyat && Number(u.eski_fiyat) > Number(u.fiyat) && <div className="soluk kucuk" style={{ textDecoration: "line-through" }}>{tl(u.eski_fiyat)}</div>}</td>
                 <td data-e="En çok Altın" className="sag altin">{Math.min(Math.floor((u.fiyat * veri.ayar.altin_max_yuzde) / 100), Math.floor(u.fiyat) - 1)}</td>
                 <td data-e="Stok" className="sag">{u.stok === null ? <span className="soluk">takipsiz</span> : u.stok === 0 ? <span className="kirmizi">tükendi</span> : u.stok}</td>
                 <td data-e="Durum">{u.aktif ? <span className="chip yesil">Satışta</span> : <span className="chip soluk">Gizli</span>}</td>
@@ -175,17 +180,21 @@ function Urunler() {
           </table>
         </div>
       )}
-      {duzenle && <UrunFormu ilk={duzenle} kapat={() => setDuzenle(null)} kaydet={kaydet} />}
+      {duzenle && <UrunFormu ilk={duzenle} kapat={() => setDuzenle(null)} kaydet={kaydet}
+        kategoriler={[...new Set(veri.urunler.map((x) => x.kategori?.trim()).filter((k): k is string => !!k))]} />}
     </>
   );
 }
 
-function UrunFormu({ ilk, kapat, kaydet }: { ilk: Partial<Urun>; kapat: () => void; kaydet: (u: Partial<Urun>) => Promise<void> }) {
+function UrunFormu({ ilk, kapat, kaydet, kategoriler }: { ilk: Partial<Urun>; kapat: () => void; kaydet: (u: Partial<Urun>) => Promise<void>; kategoriler: string[] }) {
   const [u, setU] = useState(ilk); const [hata, setHata] = useState(""); const [bekle, setBekle] = useState(false);
   const d = (alan: keyof Urun, v: unknown) => setU({ ...u, [alan]: v });
   const gorselGecerli = !u.gorsel || /^https:\/\//.test(u.gorsel);
+  const ekGorseller = (u.gorseller ?? []).join("\n");
+  const ekGecerli = (u.gorseller ?? []).every((g) => !g.trim() || /^https:\/\//.test(g.trim()));
+  const eskiGecerli = !u.eski_fiyat || Number(u.eski_fiyat) > Number(u.fiyat);
   return (
-    <Modal baslik={ilk.id ? "Ürünü düzenle" : "Yeni mistik ürün"} kapat={kapat}>
+    <Modal baslik={ilk.id ? "Ürünü düzenle" : "Cadı Mağazası'na yeni ürün"} kapat={kapat}>
       <form className="dikey" onSubmit={async (e) => {
         e.preventDefault(); setBekle(true); setHata("");
         try { await kaydet(u); kapat(); } catch (h) { setHata((h as Error).message); } finally { setBekle(false); }
@@ -193,16 +202,22 @@ function UrunFormu({ ilk, kapat, kaydet }: { ilk: Partial<Urun>; kapat: () => vo
         <label>Ürün adı<input value={u.ad ?? ""} onChange={(e) => d("ad", e.target.value)} placeholder="ör. Adaçayı tütsüsü" /></label>
         <label>Açıklama<textarea rows={4} value={u.aciklama ?? ""} onChange={(e) => d("aciklama", e.target.value)} placeholder="İçerik, boyut, ne işe yarar…" /></label>
         <label>Fiyat (₺, kargo dahil)<input type="number" min={1} step="0.01" value={u.fiyat ?? ""} onChange={(e) => d("fiyat", e.target.value)} /></label>
-        <label>Görsel adresi (https://…)<input value={u.gorsel ?? ""} onChange={(e) => d("gorsel", e.target.value)} placeholder="https://…/urun.jpg" /></label>
+        <label>Kategori (uygulamada filtre olarak görünür)<input list="kategoriler" value={u.kategori ?? ""} onChange={(e) => d("kategori", e.target.value)} placeholder="ör. Tütsü, Tarot, Taş, Mum" maxLength={40} /></label>
+        <datalist id="kategoriler">{kategoriler.map((k) => <option key={k} value={k} />)}</datalist>
+        <label>Eski fiyat (₺, isteğe bağlı: üstü çizili görünür, indirim rozeti çıkar)<input type="number" min={1} step="0.01" value={u.eski_fiyat ?? ""} onChange={(e) => d("eski_fiyat", e.target.value === "" ? null : e.target.value)} /></label>
+        {!eskiGecerli && <span className="kirmizi kucuk">Eski fiyat, satış fiyatından büyük olmalı.</span>}
+        <label>Ana görsel adresi (https://…)<input value={u.gorsel ?? ""} onChange={(e) => d("gorsel", e.target.value)} placeholder="https://…/urun.jpg" /></label>
         {!gorselGecerli && <span className="kirmizi kucuk">Görsel adresi https:// ile başlamalı.</span>}
         {u.gorsel && gorselGecerli && <img src={u.gorsel} alt="" style={{ width: 120, height: 120, objectFit: "cover", borderRadius: 12 }} />}
+        <label>Ek görseller (her satıra bir https:// adresi, uygulamada kaydırılarak görünür)<textarea rows={3} value={ekGorseller} onChange={(e) => d("gorseller", e.target.value.split("\n"))} placeholder={"https://…/urun-2.jpg\nhttps://…/urun-3.jpg"} /></label>
+        {!ekGecerli && <span className="kirmizi kucuk">Her ek görsel https:// ile başlamalı.</span>}
         <label>Stok (boş = takip etme)<input type="number" min={0} value={u.stok ?? ""} onChange={(e) => d("stok", e.target.value === "" ? null : Number(e.target.value))} /></label>
         <label>Sıra (küçük olan önce görünür)<input type="number" value={u.sira ?? 0} onChange={(e) => d("sira", Number(e.target.value))} /></label>
         <label className="satir-ic"><input type="checkbox" checked={u.aktif ?? true} onChange={(e) => d("aktif", e.target.checked)} /> Uygulamada satışta</label>
         {hata && <span className="kirmizi">{hata}</span>}
         <div className="satir sag">
           <button type="button" className="dugme ince" onClick={kapat}>Vazgeç</button>
-          <button className="dugme" disabled={bekle || !u.ad || (u.ad?.trim().length ?? 0) < 2 || !(Number(u.fiyat) >= 1) || !gorselGecerli}>Kaydet</button>
+          <button className="dugme" disabled={bekle || !u.ad || (u.ad?.trim().length ?? 0) < 2 || !(Number(u.fiyat) >= 1) || !gorselGecerli || !ekGecerli || !eskiGecerli}>Kaydet</button>
         </div>
       </form>
     </Modal>

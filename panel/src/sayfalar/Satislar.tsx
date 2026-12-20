@@ -82,7 +82,7 @@ export function Satislar({ durumIlk = "odendi" }: { durumIlk?: string }) {
                 <tbody>{veri.liste.map((o) => (
                   <tr key={o.id}>
                     <td data-e="Sipariş"><code>{o.siparis_no}</code>{o.kod && <div className="kucuk altin">Kod: {o.kod}</div>}</td>
-                    <td data-e="Ürün">{veri.urunAd[o.urun]?.ad ?? (o.urun.startsWith("mistik_") ? <a onClick={() => git("mistik")}>Mistik ürün</a> : o.urun)}</td>
+                    <td data-e="Ürün">{veri.urunAd[o.urun]?.ad ?? (o.urun.startsWith("mistik_") ? <a onClick={() => git("mistik")}>Cadı Mağazası ürünü</a> : o.urun)}</td>
                     <td data-e="Tutar" className="sag"><b>{tl(o.tutar)}</b></td>
                     <td data-e="Durum"><Durum d={o.durum} />{o.shopier_odeme_no === "elle" && <span className="chip mor">Elle</span>}</td>
                     <td data-e="Kullanıcı">{o.user_id ? <a onClick={() => git(`kullanici/${o.user_id}`)}>{o.profiller?.ad ?? "İsimsiz"}</a> : <span className="soluk">silinmiş hesap</span>}</td>

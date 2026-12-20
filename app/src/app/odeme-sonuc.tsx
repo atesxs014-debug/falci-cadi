@@ -47,7 +47,7 @@ export default function OdemeSonuc() {
           <Ikon ad={basarili ? "tik" : "kapat"} boyut={40} renk="#0d0618" />
         </View>
         <Text style={{ fontFamily: yazi.baslik, fontSize: 24, color: "#fff", marginTop: 14 }}>{basarili ? "Ödeme Başarılı!" : "Ödeme Tamamlanamadı"}</Text>
-        <T tur="soluk" style={{ marginTop: 4, textAlign: "center" }}>{o.urun.startsWith("mistik_") ? (basarili ? "Siparişin alındı, cadı paketini hazırlıyor ✦ Kargo durumunu Mağaza › Mistik Ürünler'den izleyebilirsin." : "Kartından para çekilmedi, indirim için ayırdığın Altın hesabına geri döndü.") : basarili ? (u?.altin ? `${u.altin} Altın hesabına yüklendi ✦` : u?.gun ? "Sırdaş üyeliğin başladı ✦" : u?.mesaj ? "Mesajların hesabına eklendi, Cadı Falı seni bekliyor ✦" : "Fal hakkın hesabına eklendi") : "Kartından para çekilmedi. Tekrar deneyebilir ya da bize yazabilirsin."}</T>
+        <T tur="soluk" style={{ marginTop: 4, textAlign: "center" }}>{o.urun.startsWith("mistik_") ? (basarili ? "Siparişin alındı, cadı paketini hazırlıyor ✦ Kargo durumunu Cadı Mağazası › Siparişlerim'den izleyebilirsin." : "Kartından para çekilmedi, indirim için ayırdığın Altın hesabına geri döndü.") : basarili ? (u?.altin ? `${u.altin} Altın hesabına yüklendi ✦` : u?.gun ? "Sırdaş üyeliğin başladı ✦" : u?.mesaj ? "Mesajların hesabına eklendi, Cadı Falı seni bekliyor ✦" : "Fal hakkın hesabına eklendi") : "Kartından para çekilmedi. Tekrar deneyebilir ya da bize yazabilirsin."}</T>
       </View>
       <Kart style={{ marginTop: 20 }}>
         {[["Ürün", u?.ad ?? o.urun], ["Tutar", `${Number(o.tutar).toFixed(2)} ₺`], ["Ödeme yöntemi", "Kart · Shopier"], ["Sipariş no", o.siparis_no],

@@ -1,31 +1,38 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
-import { Alert, Image, Pressable, Text, View } from "react-native";
+import { useEffect, useMemo, useState } from "react";
+import { Alert, Image, Pressable, Text, TextInput, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
-import { Baslik, Dugme, Ekran, Hap, Kart, T } from "@/components/Ui";
+import { Baslik, Dugme, Ekran, Hap, Kart, s as ui, T } from "@/components/Ui";
 import { altinYaz, magazaAl } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
-import { enCokAltin, sirdasMi, supabase, type MistikUrun, type Urun } from "@/lib/supabase";
+import { enCokAltin, indirimYuzde, sirdasMi, supabase, type MistikUrun, type Urun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 type Hareket = { id: number; miktar: number; bakiye: number; tur: string; aciklama: string | null; olusturuldu: string };
 type Bolum = "yukle" | "fal" | "mesaj" | "sirdas" | "urun";
 type Siparis = { siparis_no: string; urun: string; tutar: number; altin_indirim: number; kargo_durum: string | null; kargo_firma: string | null; kargo_takip: string | null; odendi: string | null; mistik_urunler: { ad: string } | null };
 const KARGO_AD: Record<string, string> = { hazirlaniyor: "Hazırlanıyor", kargoda: "Kargoda", teslim: "Teslim edildi", iade: "İade" };
+type Siralama = "onerilen" | "yeni" | "ucuz" | "pahali";
+const SIRALAMA: [Siralama, string][] = [["onerilen", "Önerilen"], ["yeni", "En yeni"], ["ucuz", "En ucuz"], ["pahali", "En pahalı"]];
+const tl = (n: number) => `${Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺`;
 
 const sirala = (liste: [string, Urun][], alan: keyof Urun) => liste.sort((a, b) => Number(a[1][alan] ?? 0) - Number(b[1][alan] ?? 0));
 
 export default function Magaza() {
   const { bolum: ilk } = useLocalSearchParams<{ bolum?: Bolum }>();
   const { profil, ayarlar, yenile } = useOturum();
-  const [bolum, setBolum] = useState<Bolum>(ilk ?? "yukle");
+  const mistikAcik = ayarlar?.mistik?.acik !== false;
+  // Mağaza açılınca önce Cadı Mağazası ürünleri gelir; satış kapalıysa Altın yükleme.
+  const [bolum, setBolum] = useState<Bolum>(ilk ?? (mistikAcik ? "urun" : "yukle"));
   const [alinan, setAlinan] = useState<string | null>(null);
   const [hareketler, setHareketler] = useState<Hareket[]>([]);
   const [mistik, setMistik] = useState<MistikUrun[] | null>(null);
   const [siparisler, setSiparisler] = useState<Siparis[]>([]);
-  const mistikAcik = ayarlar?.mistik?.acik !== false;
+  const [ara, setAra] = useState("");
+  const [kategori, setKategori] = useState<string | null>(null);
+  const [siralama, setSiralama] = useState<Siralama>("onerilen");
   const yuzde = ayarlar?.mistik?.altin_max_yuzde ?? 20;
   const urunler = Object.entries(ayarlar?.urunler ?? {});
   const yuklemeler = sirala(urunler.filter(([k]) => k.startsWith("altin_")), "fiyat");
@@ -45,7 +52,8 @@ export default function Magaza() {
 
   useEffect(() => {
     if (bolum !== "urun" || !profil) return;
-    supabase.from("mistik_urunler").select("id, ad, aciklama, fiyat, gorsel, stok, sira").eq("aktif", true)
+    // "*": kategori / eski fiyat / ek görsel alanları kurulu değilse de sorgu çalışsın.
+    supabase.from("mistik_urunler").select("*").eq("aktif", true)
       .order("sira").order("id").then(({ data }) => setMistik((data ?? []) as MistikUrun[]));
     supabase.from("odemeler").select("siparis_no, urun, tutar, altin_indirim, kargo_durum, kargo_firma, kargo_takip, odendi, mistik_urunler(ad)")
       .eq("user_id", profil.id).eq("durum", "odendi").not("mistik_urun_id", "is", null)
@@ -68,33 +76,50 @@ export default function Magaza() {
     if (u.gun) return k.endsWith("yil") ? `Ayda ${Math.round(u.fiyat / 12)} Altın · reklamsız, sınırsız sohbet` : "Reklamsız, sınırsız sohbet, haftada 1 bedava fal";
     return "";
   };
+  const kategoriler = useMemo(() => [...new Set((mistik ?? []).map((m) => m.kategori?.trim()).filter((k): k is string => !!k))].sort((a, b) => a.localeCompare(b, "tr")), [mistik]);
+  const gorunen = useMemo(() => {
+    const q = ara.trim().toLocaleLowerCase("tr");
+    const l = (mistik ?? []).filter((m) => (!kategori || m.kategori?.trim() === kategori)
+      && (!q || `${m.ad} ${m.aciklama ?? ""} ${m.kategori ?? ""}`.toLocaleLowerCase("tr").includes(q)));
+    const stokta = (m: MistikUrun) => (m.stok !== null && m.stok <= 0 ? 1 : 0); // tükenenler en sonda
+    return l.sort((a, b) => stokta(a) - stokta(b) || (
+      siralama === "ucuz" ? Number(a.fiyat) - Number(b.fiyat)
+      : siralama === "pahali" ? Number(b.fiyat) - Number(a.fiyat)
+      : siralama === "yeni" ? (b.olusturuldu ?? "").localeCompare(a.olusturuldu ?? "") || b.id - a.id
+      : a.sira - b.sira || a.id - b.id));
+  }, [mistik, ara, kategori, siralama]);
+
   const ikon: Record<Exclude<Bolum, "yukle" | "urun">, IkonAdi> = { fal: "yildiz", mesaj: "kalp", sirdas: "tac" };
 
   return (
     <Ekran>
-      <Baslik ust="MAĞAZA" baslik="Cadının Dükkânı" />
+      <Baslik ust="MAĞAZA" baslik="Cadı Mağazası" />
 
-      <Kart altin style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
-        <AltinPara boyut={46} />
-        <View style={{ flex: 1 }}>
-          <T tur="soluk" style={{ fontSize: 11 }}>Bakiyen</T>
-          <Text style={{ color: renk.altin, fontFamily: yazi.siyah, fontSize: 24 }}>{altinYaz(altin)}</Text>
-          <T tur="soluk" style={{ fontSize: 11 }}>{profil?.fal_hakki ?? 0} fal hakkı · {profil?.mesaj_hakki ?? 0} mesaj{sirdasMi(profil) ? " · Sırdaş ✦" : ""}</T>
-        </View>
-        {bolum !== "yukle" && <Dugme yazi="Yükle" ikon="kart" onPress={() => setBolum("yukle")} />}
-      </Kart>
-
-      <Kart onPress={() => router.push("/kazan")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10, padding: 12 }}>
-        <Ikon ad="hediye" boyut={22} renk={renk.altin} />
-        <T style={{ flex: 1, fontSize: 12.5 }}>Kart kullanmadan da Altın kazan: reklam, anket, görev, davet</T>
-        <T tur="altin" style={{ fontSize: 12 }}>KAZAN ›</T>
-      </Kart>
-
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-        {([["yukle", "Altın Yükle"], ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"], ...(mistikAcik ? [["urun", "Mistik Ürünler"]] : [])] as [Bolum, string][]).map(([k, a]) => (
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
+        {([...(mistikAcik ? [["urun", "Ürünler"]] : []), ["yukle", "Altın Yükle"], ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"]] as [Bolum, string][]).map(([k, a]) => (
           <Hap key={k} yazi={a} secili={bolum === k} onPress={() => setBolum(k)} />
         ))}
       </View>
+
+      {bolum !== "urun" && (
+        <>
+          <Kart altin style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <AltinPara boyut={46} />
+            <View style={{ flex: 1 }}>
+              <T tur="soluk" style={{ fontSize: 11 }}>Bakiyen</T>
+              <Text style={{ color: renk.altin, fontFamily: yazi.siyah, fontSize: 24 }}>{altinYaz(altin)}</Text>
+              <T tur="soluk" style={{ fontSize: 11 }}>{profil?.fal_hakki ?? 0} fal hakkı · {profil?.mesaj_hakki ?? 0} mesaj{sirdasMi(profil) ? " · Sırdaş ✦" : ""}</T>
+            </View>
+            {bolum !== "yukle" && <Dugme yazi="Yükle" ikon="kart" onPress={() => setBolum("yukle")} />}
+          </Kart>
+
+          <Kart onPress={() => router.push("/kazan")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10, padding: 12 }}>
+            <Ikon ad="hediye" boyut={22} renk={renk.altin} />
+            <T style={{ flex: 1, fontSize: 12.5 }}>Kart kullanmadan da Altın kazan: reklam, anket, görev, davet</T>
+            <T tur="altin" style={{ fontSize: 12 }}>KAZAN ›</T>
+          </Kart>
+        </>
+      )}
 
       {bolum === "yukle" ? (
         <>
@@ -122,23 +147,67 @@ export default function Magaza() {
           <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 4 }}>Ödeme Shopier güvenli ödeme sayfasında kartla alınır.{"\n"}Kullanılmamış Altın 14 gün içinde iade edilir.</T>
         </>
       ) : bolum === "urun" ? (
-        <View style={{ marginTop: 12 }}>
-          <T tur="soluk" style={{ fontSize: 11.5, marginBottom: 8 }}>Kapına kadar gelen mistik ürünler. Altınınla fiyatın %{yuzde}'sine kadar indirim alırsın, kalanı kartla ödenir. Kargo dahil.</T>
+        <View>
+          <Kart altin style={{ backgroundColor: "#3a2410", flexDirection: "row", alignItems: "center", gap: 12 }}>
+            <Ikon ad="isilti" boyut={30} renk={renk.altin} />
+            <View style={{ flex: 1 }}>
+              <T tur="altin">Cadının seçtikleri kapında</T>
+              <T tur="soluk" style={{ fontSize: 11 }}>Kargo bedava · Altınınla %{yuzde}'ye kadar indirim · Shopier güvenli ödeme</T>
+            </View>
+            <View style={{ alignItems: "flex-end" }}>
+              <AltinPara boyut={22} />
+              <T tur="altin" style={{ fontSize: 11, marginTop: 2 }}>{altinYaz(altin)}</T>
+            </View>
+          </Kart>
+
+          <View style={{ flexDirection: "row", alignItems: "center", marginTop: 12 }}>
+            <TextInput value={ara} onChangeText={setAra} placeholder="Ürün ara: tütsü, tarot, taş…" placeholderTextColor={renk.cokSoluk}
+              returnKeyType="search" style={[ui.girdi, { flex: 1, paddingVertical: 10, paddingRight: ara ? 40 : 14 }]} />
+            {!!ara && <Pressable onPress={() => setAra("")} hitSlop={10} style={{ position: "absolute", right: 12 }}><Ikon ad="kapat" boyut={16} renk={renk.soluk} /></Pressable>}
+          </View>
+
+          {kategoriler.length > 0 && (
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
+              {[null, ...kategoriler].map((k) => <Hap key={k ?? "_"} yazi={k ?? "Tümü"} secili={kategori === k} onPress={() => setKategori(k)} renk={renk.lila} />)}
+            </View>
+          )}
+          <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 10, marginBottom: 10 }}>
+            <T tur="soluk" style={{ fontSize: 11 }}>Sırala:</T>
+            {SIRALAMA.map(([k, a]) => (
+              <Pressable key={k} onPress={() => setSiralama(k)} hitSlop={6}>
+                <T tur={siralama === k ? "altin" : "soluk"} style={{ fontSize: 11.5 }}>{a}</T>
+              </Pressable>
+            ))}
+          </View>
+
           {mistik === null && <T tur="soluk">Yükleniyor…</T>}
-          {mistik?.length === 0 && <Kart><T tur="soluk" style={{ textAlign: "center" }}>Cadının rafları yakında doluyor ✦</T></Kart>}
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
-            {mistik?.map((m) => {
+          {mistik?.length === 0 && <Kart><T tur="soluk" style={{ textAlign: "center" }}>Cadı Mağazası'nın rafları yakında doluyor ✦</T></Kart>}
+          {!!mistik?.length && gorunen.length === 0 && <Kart><T tur="soluk" style={{ textAlign: "center" }}>Aradığın ürünü bulamadık.</T></Kart>}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 10 }}>
+            {gorunen.map((m) => {
               const tukendi = m.stok !== null && m.stok <= 0;
               const indirim = Math.min(enCokAltin(m.fiyat, yuzde), altin);
+              const yuzdeIndirim = indirimYuzde(m);
               return (
-                <Pressable key={m.id} disabled={tukendi} onPress={() => router.push(`/urun/${m.id}`)} style={{ width: "48%", opacity: tukendi ? 0.5 : 1 }}>
-                  <Kart style={{ padding: 0, overflow: "hidden" }}>
-                    {m.gorsel ? <Image source={{ uri: m.gorsel }} style={{ width: "100%", aspectRatio: 1 }} resizeMode="cover" />
-                      : <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><Ikon ad="isilti" boyut={40} renk={renk.altin} /></View>}
+                <Pressable key={m.id} onPress={() => router.push(`/urun/${m.id}`)} style={{ width: "48.5%", opacity: tukendi ? 0.55 : 1 }}>
+                  <Kart style={{ padding: 0, overflow: "hidden", flex: 1 }}>
+                    <View>
+                      {m.gorsel ? <Image source={{ uri: m.gorsel }} style={{ width: "100%", aspectRatio: 1 }} resizeMode="cover" />
+                        : <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><Ikon ad="isilti" boyut={40} renk={renk.altin} /></View>}
+                      {(yuzdeIndirim > 0 || tukendi) && (
+                        <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: tukendi ? "rgba(20,10,35,0.85)" : renk.pembe, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 }}>
+                          <Text style={{ color: "#fff", fontFamily: yazi.cokKalin, fontSize: 10 }}>{tukendi ? "TÜKENDİ" : `%${yuzdeIndirim} İNDİRİM`}</Text>
+                        </View>
+                      )}
+                    </View>
                     <View style={{ padding: 10 }}>
-                      <T tur="kalin" style={{ fontSize: 13 }}>{m.ad}</T>
-                      <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 15, marginTop: 2 }}>{Number(m.fiyat).toLocaleString("tr-TR")} ₺</Text>
-                      <T tur="altin" style={{ fontSize: 10.5 }}>{tukendi ? "Tükendi" : indirim > 0 ? `Altınla ${indirim} ₺ indirim` : `%${yuzde}'e kadar Altın indirimi`}</T>
+                      {!!m.kategori && <T tur="soluk" style={{ fontSize: 10, letterSpacing: 0.5 }}>{m.kategori.toLocaleUpperCase("tr")}</T>}
+                      <T tur="kalin" style={{ fontSize: 13 }} >{m.ad}</T>
+                      <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6, marginTop: 2 }}>
+                        <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 15 }}>{tl(m.fiyat)}</Text>
+                        {yuzdeIndirim > 0 && <Text style={{ color: renk.soluk, fontFamily: yazi.normal, fontSize: 11, textDecorationLine: "line-through" }}>{tl(m.eski_fiyat!)}</Text>}
+                      </View>
+                      <T tur="altin" style={{ fontSize: 10.5 }}>{tukendi ? "Yakında yeniden" : indirim > 0 ? `Altınla ${indirim} ₺ daha az öde` : `%${yuzde}'ye kadar Altın indirimi`}</T>
                     </View>
                   </Kart>
                 </Pressable>
@@ -155,13 +224,14 @@ export default function Magaza() {
                       <T style={{ fontSize: 12.5, flex: 1 }}>{o.mistik_urunler?.ad ?? "Ürün"}</T>
                       <T tur="altin" style={{ fontSize: 12 }}>{KARGO_AD[o.kargo_durum ?? "hazirlaniyor"]}</T>
                     </View>
-                    <T tur="soluk" style={{ fontSize: 10.5 }}>{o.siparis_no} · {Number(o.tutar).toLocaleString("tr-TR")} ₺{o.altin_indirim ? ` + ${o.altin_indirim} Altın` : ""}</T>
+                    <T tur="soluk" style={{ fontSize: 10.5 }}>{o.siparis_no} · {tl(o.tutar)}{o.altin_indirim ? ` + ${o.altin_indirim} Altın` : ""}</T>
                     {o.kargo_takip && <T style={{ fontSize: 11 }}>{o.kargo_firma ? `${o.kargo_firma} · ` : ""}Takip no: {o.kargo_takip}</T>}
                   </View>
                 ))}
               </Kart>
             </>
           )}
+          <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 14 }}>Ödeme Shopier güvenli ödeme sayfasında kartla alınır, teslimat adresin orada istenir.{"\n"}Ambalajı açılmamış ürünlerde 14 gün cayma hakkın vardır.</T>
         </View>
       ) : (
         <View style={{ marginTop: 12 }}>
@@ -188,7 +258,7 @@ export default function Magaza() {
         </View>
       )}
 
-      {hareketler.length > 0 && (
+      {bolum !== "urun" && hareketler.length > 0 && (
         <>
           <T tur="kalin" style={{ marginTop: 20, marginBottom: 8 }}>Son hareketler</T>
           <Kart style={{ paddingVertical: 4 }}>

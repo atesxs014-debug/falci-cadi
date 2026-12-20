@@ -21,7 +21,7 @@ const MENU: Menu[] = [
   { yol: "kullanicilar", ad: "Kullanıcılar", ikon: "☺" },
   { yol: "fallar", ad: "Fallar", ikon: "☕", rozet: "hatali_fal" },
   { yol: "satislar", ad: "Satışlar", ikon: "₺", rozet: "satis" },
-  { yol: "mistik", ad: "Mistik Ürünler", ikon: "🕯" },
+  { yol: "mistik", ad: "Cadı Mağazası", ikon: "🕯" },
   { yol: "destek", ad: "Destek", ikon: "✉", rozet: "destek" },
   { yol: "bildirim", ad: "Bildirimler", ikon: "🔔" },
   { yol: "kodlar", ad: "Kampanya Kodları", ikon: "🎟" },

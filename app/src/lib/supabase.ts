@@ -58,8 +58,14 @@ export type Fal = {
 
 export type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number; altin?: number };
 
-/** Kargoyla gönderilen mistik ürün (tütsü, tarot destesi, taş…). Fiyat ₺, kargo dahil. */
-export type MistikUrun = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; sira: number };
+/** Cadı Mağazası'nda kargoyla gönderilen ürün (tütsü, tarot destesi, taş…). Fiyat ₺, kargo dahil.
+ *  kategori / eski_fiyat / gorseller 20261223000000_cadi_magazasi migration'ı ile gelir; yoksa boş kalır. */
+export type MistikUrun = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; sira: number;
+  kategori?: string | null; eski_fiyat?: number | null; gorseller?: string[] | null; olusturuldu?: string };
+
+/** Üstü çizili eski fiyata göre indirim yüzdesi (yoksa 0). */
+export const indirimYuzde = (m: Pick<MistikUrun, "fiyat" | "eski_fiyat">) =>
+  m.eski_fiyat && Number(m.eski_fiyat) > Number(m.fiyat) ? Math.round((1 - Number(m.fiyat) / Number(m.eski_fiyat)) * 100) : 0;
 
 /** Ürün fiyatından Altınla düşülebilecek en fazla tutar (1 Altın = 1 ₺). */
 export const enCokAltin = (fiyat: number, yuzde = 20) => Math.max(0, Math.min(Math.floor((Number(fiyat) * yuzde) / 100), Math.floor(Number(fiyat)) - 1));
