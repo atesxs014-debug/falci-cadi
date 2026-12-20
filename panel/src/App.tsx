@@ -31,6 +31,10 @@ const MENU: Menu[] = [
   { yol: "yoneticiler", ad: "Yöneticiler", ikon: "♛" },
 ];
 
+// Telefonda alttaki sekme çubuğu; kalanlar "Menü"den açılır.
+const ALT_SEKME = ["genel", "kullanicilar", "satislar", "destek"];
+const ALT_AD: Record<string, string> = { genel: "Özet", kullanicilar: "Kullanıcılar", satislar: "Satışlar", destek: "Destek" };
+
 const SON_SATIS = "panel.sonSatisGoruldu";
 
 function useHash() {
@@ -107,19 +111,23 @@ export function App() {
     default: sayfa = <GenelBakis />;
   }
   const aktif = yol === "kullanici" ? "kullanicilar" : yol;
-  const toplamRozet = rozet.destek + rozet.satis;
+  const menudekiRozet = MENU.some((m) => !ALT_SEKME.includes(m.yol) && m.rozet && rozet[m.rozet] > 0);
+  const sayfaAd = MENU.find((m) => m.yol === aktif)?.ad ?? "Falcı Cadı";
 
   return (
     <PanelBaglam.Provider value={{ rol, tam: rol === "tam", uid: oturum.user.id, yenileRozet }}>
       <div className="yerlesim">
         <header className="ust-cubuk">
-          <button className="menu-dugme" onClick={() => setMenuAcik(true)} aria-label="Menü">☰{toplamRozet > 0 && <i className="rozet-nokta" />}</button>
-          <span className="logo">✦ Falcı Cadı</span>
-          <span />
+          {yol === "kullanici"
+            ? <button className="menu-dugme" onClick={() => history.length > 1 ? history.back() : (location.hash = "kullanicilar")} aria-label="Geri">‹</button>
+            : <span className="ust-logo">✦</span>}
+          <span className="ust-baslik">{yol === "kullanici" ? "Kullanıcı" : sayfaAd}</span>
+          <span className="ust-bos" />
         </header>
         {menuAcik && <div className="menu-arka" onClick={() => setMenuAcik(false)} />}
         <nav className={menuAcik ? "acik" : ""}>
           <div className="logo">✦ Falcı Cadı <small>Yönetim</small></div>
+          <div className="sayfa-tutamak" onClick={() => setMenuAcik(false)} />
           {MENU.map((m) => (
             <a key={m.yol} href={`#${m.yol}`} className={aktif === m.yol ? "secili" : ""} onClick={() => setMenuAcik(false)}>
               <span className="ikon">{m.ikon}</span>{m.ad}
@@ -133,8 +141,38 @@ export function App() {
           </div>
         </nav>
         <main key={hash}>{sayfa}</main>
+        <EkleIpucu />
+        <footer className="alt-cubuk">
+          {ALT_SEKME.map((y) => {
+            const m = MENU.find((x) => x.yol === y)!;
+            return (
+              <a key={y} href={`#${y}`} className={aktif === y && !menuAcik ? "secili" : ""}>
+                <span className="ikon">{m.ikon}{m.rozet && rozet[m.rozet] > 0 && <i className="sayac">{rozet[m.rozet]}</i>}</span>
+                {ALT_AD[y]}
+              </a>
+            );
+          })}
+          <a className={menuAcik || !ALT_SEKME.includes(aktif) ? "secili" : ""} onClick={() => setMenuAcik((a) => !a)}>
+            <span className="ikon">☰{menudekiRozet && <i className="rozet-nokta" />}</span>Menü
+          </a>
+        </footer>
       </div>
     </PanelBaglam.Provider>
+  );
+}
+
+/** iPhone Safari'de panel ana ekrana eklenmemişse bir kez nasıl ekleneceğini söyler. */
+function EkleIpucu() {
+  const ANAHTAR = "panel.ekleIpucuKapandi";
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  const uygulamada = matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true;
+  const [goster, setGoster] = useState(() => ios && !uygulamada && !localStorage.getItem(ANAHTAR));
+  if (!goster) return null;
+  return (
+    <div className="ekle-ipucu">
+      <span>📲 Uygulama gibi kullanmak için Safari'de <b>Paylaş</b> düğmesine, sonra <b>Ana Ekrana Ekle</b>'ye dokun.</span>
+      <button className="kapat" aria-label="Kapat" onClick={() => { localStorage.setItem(ANAHTAR, "1"); setGoster(false); }}>✕</button>
+    </div>
   );
 }
 

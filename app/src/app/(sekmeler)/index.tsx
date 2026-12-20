@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Cadi, Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
@@ -114,28 +114,32 @@ export default function AnaSayfa() {
         </View>
       </Kart>
 
-      <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
-        <Kart style={{ flex: 1, borderColor: "rgba(183,124,255,0.4)", padding: 12 }}>
-          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-            <Ikon ad="oynat" boyut={18} renk={renk.lila} />
-            <Text style={{ color: "#e9d5ff", fontFamily: yazi.cokKalin, fontSize: 12 }}>REKLAMLA ÜCRETSİZ</Text>
+      {/* İki kart aynı iskeleti paylaşır (başlık, açıklama, 30px orta satır, altta düğme) ki yan yana hizalı dursun. */}
+      <View style={{ flexDirection: "row", gap: 10, marginTop: 10, alignItems: "stretch" }}>
+        <Kart style={[st.ikiliKart, { borderColor: "rgba(183,124,255,0.4)" }]}>
+          <View style={st.ikiliBaslik}>
+            <Ikon ad="oynat" boyut={16} renk={renk.lila} />
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[st.ikiliBaslikYazi, { color: "#e9d5ff" }]}>REKLAMLA ÜCRETSİZ</Text>
           </View>
-          <T tur="soluk" style={{ fontSize: 11, marginTop: 6, marginBottom: 4 }}>{reklam.gereken} reklam izle, 1 fal bedava</T>
-          <View style={{ flexDirection: "row", gap: 4, marginBottom: 8 }}>
+          <T tur="soluk" style={st.ikiliAciklama}>{reklam.gereken} reklam izle, 1 fal bedava</T>
+          <View style={[st.ikiliOrta, { flexDirection: "row", gap: 4 }]}>
             {Array.from({ length: reklam.gereken }, (_, k) => (
-              <View key={k} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: k < reklam.izlenen ? renk.mor : "rgba(255,255,255,0.13)" }} />
+              <View key={k} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < reklam.izlenen ? renk.mor : "rgba(255,255,255,0.13)" }} />
             ))}
           </View>
-          <Dugme yazi={reklam.beklemede ? "YAKINDA" : `İZLE (${reklam.izlenen}/${reklam.gereken})`} tur="mor" onPress={() => router.push("/reklam")} />
+          <Dugme style={st.ikiliDugme} yazi={reklam.beklemede ? "YAKINDA" : `İZLE (${reklam.izlenen}/${reklam.gereken})`} tur="mor" onPress={() => router.push("/reklam")} />
         </Kart>
-        <Kart altin style={{ flex: 1, padding: 12 }}>
-          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-            <Ikon ad="yildiz" boyut={18} renk={renk.altin} />
-            <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin, fontSize: 12 }}>HEMEN BAK</Text>
+        <Kart altin style={st.ikiliKart}>
+          <View style={st.ikiliBaslik}>
+            <Ikon ad="yildiz" boyut={16} renk={renk.altin} />
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[st.ikiliBaslikYazi, { color: renk.altin }]}>HEMEN BAK</Text>
           </View>
-          <T tur="soluk" style={{ fontSize: 11, marginTop: 6 }}>Beklemeden, detaylı yorum</T>
-          <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 20, marginBottom: 5 }}>{ayarlar?.urunler.fal_1?.fiyat ?? 100} Altın</Text>
-          <Dugme yazi="MAĞAZA" onPress={() => router.push("/magaza?bolum=fal")} />
+          <T tur="soluk" style={st.ikiliAciklama}>Beklemeden, detaylı yorum</T>
+          <View style={[st.ikiliOrta, { flexDirection: "row", gap: 6 }]}>
+            <AltinPara boyut={20} />
+            <Text numberOfLines={1} style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 18, lineHeight: 24, includeFontPadding: false }}>{ayarlar?.urunler.fal_1?.fiyat ?? 100} Altın</Text>
+          </View>
+          <Dugme style={st.ikiliDugme} yazi="MAĞAZA" onPress={() => router.push("/magaza?bolum=fal")} />
         </Kart>
       </View>
 
@@ -175,3 +179,12 @@ export default function AnaSayfa() {
     </Ekran>
   );
 }
+
+const st = StyleSheet.create({
+  ikiliKart: { flex: 1, padding: 12 },
+  ikiliBaslik: { flexDirection: "row", gap: 6, alignItems: "center", height: 20 },
+  ikiliBaslikYazi: { flexShrink: 1, fontFamily: yazi.cokKalin, fontSize: 12, letterSpacing: 0.3 },
+  ikiliAciklama: { fontSize: 11, lineHeight: 15, height: 30, marginTop: 6 },
+  ikiliOrta: { height: 30, alignItems: "center", marginTop: 4, marginBottom: 8 },
+  ikiliDugme: { marginTop: "auto" },
+});

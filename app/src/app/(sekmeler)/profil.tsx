@@ -1,10 +1,10 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { Alert, Pressable, Share, Switch, Text, TextInput, View } from "react-native";
+import { Alert, Linking, Pressable, Share, Switch, Text, TextInput, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
-import { bildirimIzniAl } from "@/lib/bildirim";
+import { bildirimIzniAl, bildirimKapat } from "@/lib/bildirim";
 import { davetMetni } from "@/lib/kazan";
 import { useOturum } from "@/lib/oturum";
 import { BELGE_ADRESI, uygulamaLinki } from "@/lib/sabit";
@@ -112,8 +112,12 @@ export default function Profil() {
       </Kart>
       <Kart style={{ marginTop: 12, paddingVertical: 2 }}>
         <Satir ikon="zil" yazi="Günlük fal bildirimi" sag={<Switch value={profil.bildirim_izni} trackColor={{ true: renk.altinKoyu }} onValueChange={async (v) => {
-          if (v) await bildirimIzniAl(profil.id);
-          else await supabase.from("profiller").update({ bildirim_izni: false }).eq("id", profil.id);
+          if (v) {
+            const izin = await bildirimIzniAl(profil.id);
+            if (!izin) Alert.alert("Bildirim izni kapalı", "Bildirim alabilmek için telefonunun ayarlarından Falcı Cadı'ya bildirim izni ver.", [
+              { text: "Vazgeç", style: "cancel" }, { text: "Ayarları aç", onPress: () => Linking.openSettings() },
+            ]);
+          } else await bildirimKapat(profil.id);
           yenile();
         }} />} />
         <Satir ikon="kisi" yazi="Doğum bilgilerim" onPress={() => router.push("/profil-duzenle")} sag={<T tur="soluk">›</T>} />
