@@ -33,7 +33,6 @@ h1{font-family:Georgia,serif;font-size:24px;line-height:1.3;margin:8px 0 4px;col
 .ozellikler{list-style:none;display:grid;gap:8px;margin-top:6px}
 .ozellikler li{font-size:14.5px}
 .not{text-align:center;color:#8f7bb0;font-size:11.5px;margin-top:18px}
-#kunye{font-size:9.5px;opacity:.7;margin-top:6px}
 .yukleniyor{text-align:center;color:var(--soluk);padding:40px 0}
 /* Yasal sayfalar */
 main.yasal{max-width:720px}
