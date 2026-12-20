@@ -1,4 +1,4 @@
-import { falLinki, uygulamaLinki } from "./sabit";
+import { falLinki, kisaLink, uygulamaLinki } from "./sabit";
 import type { Fal } from "./supabase";
 import { TUR_BILGI } from "./turler";
 
@@ -18,15 +18,17 @@ export function kisaYorum(yorum: string | null | undefined, sinir = 170) {
   return nokta > 60 ? kes.slice(0, nokta + 1) : kes.replace(/\s\S*$/, "") + "…";
 }
 
-/** Dışarıya gidecek mesaj: kısa yorum + falın linki + uygulama linki + davet kodu. */
+/**
+ * Dışarıya gidecek mesaj: kısa ve tek linkli. Fal sayfası paylaşanın davet kodunu da gösterdiği için
+ * ayrıca "uygulamayı indir" linki eklenmez. Link "https://" olmadan yazılır (WhatsApp, Telegram, iMessage
+ * yine tıklanabilir yapar), böylece mesajda daha kısa görünür.
+ */
 export function paylasimMetni(fal: Fal, kod: string | null, davetKodu?: string) {
   const tur = TUR_BILGI[fal.tur].ad;
   const satirlar = [
     `🔮 Falcı Cadı ${tur.toLocaleLowerCase("tr")} falıma baktı…`,
     fal.ozet ? `✨ “${fal.ozet}”` : null,
-    kisaYorum(fal.yorum) ? `\n${kisaYorum(fal.yorum)}` : null,
-    kod ? `\n👉 Falımın devamı: ${falLinki(kod)}` : null,
-    `🌙 Sen de baktır: ${uygulamaLinki(davetKodu)}`,
+    `👉 ${kisaLink(kod ? falLinki(kod) : uygulamaLinki(davetKodu))}`,
     davetKodu ? `🎁 Davet kodum ${davetKodu}, ilk falında ikimize de 1 fal hediye!` : null,
   ];
   return satirlar.filter(Boolean).join("\n");

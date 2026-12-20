@@ -36,7 +36,9 @@
 <script src="/ayar.js"></script>
 <script src="/ortak.js"></script>
 <script>
-  const kod = (new URLSearchParams(location.search).get("davet") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16);
+  // Davet kodu kısa linkte yolda ({site}/CADI-AB12), eski linklerde ?davet= içinde gelir.
+  const yoldaki = (location.pathname.match(/^\/(cadi-[a-z0-9]+)\/?$/i) || [])[1];
+  const kod = (yoldaki || new URLSearchParams(location.search).get("davet") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16);
   FALCI.uygulamayaYonlendir("");
   FALCI.davetKutusu(document.getElementById("davet"), kod);
   FALCI.magazaDugmeleri(document.getElementById("magaza"));

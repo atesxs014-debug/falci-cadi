@@ -35,7 +35,13 @@ export type Profil = {
   davet_eden: string | null;
   seri_gun: number;
   son_reklam_fali: string | null;
+  /** Günün fısıltısı (her sabah 09:00) */
   bildirim_izni: boolean;
+  /** "Falın hazır" bildirimi */
+  bildirim_fal: boolean;
+  /** Kampanya ve duyurular (ticari ileti onayı) */
+  bildirim_kampanya: boolean;
+  kampanya_onay_at?: string | null;
   bildirim_token?: string | null;
   yas_onay: boolean;
   kvkk_onay_at: string | null;
