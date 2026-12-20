@@ -48,6 +48,7 @@ function Gezinti() {
         <Stack.Screen name="paylas/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="reklam" />
         <Stack.Screen name="magaza" />
+        <Stack.Screen name="urun/[id]" />
         <Stack.Screen name="kazan" />
         <Stack.Screen name="anket/[id]" />
         <Stack.Screen name="degerlendir/[id]" />

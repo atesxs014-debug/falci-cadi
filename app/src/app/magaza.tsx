@@ -1,17 +1,19 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, Text, View } from "react-native";
+import { Alert, Image, Pressable, Text, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Hap, Kart, T } from "@/components/Ui";
 import { altinYaz, magazaAl } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
-import { sirdasMi, supabase, type Urun } from "@/lib/supabase";
+import { enCokAltin, sirdasMi, supabase, type MistikUrun, type Urun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 type Hareket = { id: number; miktar: number; bakiye: number; tur: string; aciklama: string | null; olusturuldu: string };
-type Bolum = "yukle" | "fal" | "mesaj" | "sirdas";
+type Bolum = "yukle" | "fal" | "mesaj" | "sirdas" | "urun";
+type Siparis = { siparis_no: string; urun: string; tutar: number; altin_indirim: number; kargo_durum: string | null; kargo_firma: string | null; kargo_takip: string | null; odendi: string | null; mistik_urunler: { ad: string } | null };
+const KARGO_AD: Record<string, string> = { hazirlaniyor: "Hazırlanıyor", kargoda: "Kargoda", teslim: "Teslim edildi", iade: "İade" };
 
 const sirala = (liste: [string, Urun][], alan: keyof Urun) => liste.sort((a, b) => Number(a[1][alan] ?? 0) - Number(b[1][alan] ?? 0));
 
@@ -21,9 +23,13 @@ export default function Magaza() {
   const [bolum, setBolum] = useState<Bolum>(ilk ?? "yukle");
   const [alinan, setAlinan] = useState<string | null>(null);
   const [hareketler, setHareketler] = useState<Hareket[]>([]);
+  const [mistik, setMistik] = useState<MistikUrun[] | null>(null);
+  const [siparisler, setSiparisler] = useState<Siparis[]>([]);
+  const mistikAcik = ayarlar?.mistik?.acik !== false;
+  const yuzde = ayarlar?.mistik?.altin_max_yuzde ?? 20;
   const urunler = Object.entries(ayarlar?.urunler ?? {});
   const yuklemeler = sirala(urunler.filter(([k]) => k.startsWith("altin_")), "fiyat");
-  const liste: Record<Exclude<Bolum, "yukle">, [string, Urun][]> = {
+  const liste: Record<Exclude<Bolum, "yukle" | "urun">, [string, Urun][]> = {
     fal: sirala(urunler.filter(([k]) => k.startsWith("fal_")), "fal"),
     mesaj: sirala(urunler.filter(([k]) => k.startsWith("mesaj_")), "mesaj"),
     sirdas: sirala(urunler.filter(([k]) => k.startsWith("sirdas_")), "gun"),
@@ -36,6 +42,15 @@ export default function Magaza() {
       .order("olusturuldu", { ascending: false }).limit(15).then(({ data }) => setHareketler((data ?? []) as Hareket[]));
   };
   useEffect(hareketYukle, [profil?.id, profil?.altin]);
+
+  useEffect(() => {
+    if (bolum !== "urun" || !profil) return;
+    supabase.from("mistik_urunler").select("id, ad, aciklama, fiyat, gorsel, stok, sira").eq("aktif", true)
+      .order("sira").order("id").then(({ data }) => setMistik((data ?? []) as MistikUrun[]));
+    supabase.from("odemeler").select("siparis_no, urun, tutar, altin_indirim, kargo_durum, kargo_firma, kargo_takip, odendi, mistik_urunler(ad)")
+      .eq("user_id", profil.id).eq("durum", "odendi").not("mistik_urun_id", "is", null)
+      .order("odendi", { ascending: false }).limit(10).then(({ data }) => setSiparisler((data ?? []) as unknown as Siparis[]));
+  }, [bolum, profil?.id]);
 
   const al = async (k: string, u: Urun) => {
     setAlinan(k);
@@ -53,7 +68,7 @@ export default function Magaza() {
     if (u.gun) return k.endsWith("yil") ? `Ayda ${Math.round(u.fiyat / 12)} Altın · reklamsız, sınırsız sohbet` : "Reklamsız, sınırsız sohbet, haftada 1 bedava fal";
     return "";
   };
-  const ikon: Record<Exclude<Bolum, "yukle">, IkonAdi> = { fal: "yildiz", mesaj: "kalp", sirdas: "tac" };
+  const ikon: Record<Exclude<Bolum, "yukle" | "urun">, IkonAdi> = { fal: "yildiz", mesaj: "kalp", sirdas: "tac" };
 
   return (
     <Ekran>
@@ -76,7 +91,7 @@ export default function Magaza() {
       </Kart>
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
-        {([["yukle", "Altın Yükle"], ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"]] as [Bolum, string][]).map(([k, a]) => (
+        {([["yukle", "Altın Yükle"], ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"], ...(mistikAcik ? [["urun", "Mistik Ürünler"]] : [])] as [Bolum, string][]).map(([k, a]) => (
           <Hap key={k} yazi={a} secili={bolum === k} onPress={() => setBolum(k)} />
         ))}
       </View>
@@ -106,6 +121,48 @@ export default function Magaza() {
           })}
           <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 4 }}>Ödeme Shopier güvenli ödeme sayfasında kartla alınır.{"\n"}Kullanılmamış Altın 14 gün içinde iade edilir.</T>
         </>
+      ) : bolum === "urun" ? (
+        <View style={{ marginTop: 12 }}>
+          <T tur="soluk" style={{ fontSize: 11.5, marginBottom: 8 }}>Kapına kadar gelen mistik ürünler. Altınınla fiyatın %{yuzde}'sine kadar indirim alırsın, kalanı kartla ödenir. Kargo dahil.</T>
+          {mistik === null && <T tur="soluk">Yükleniyor…</T>}
+          {mistik?.length === 0 && <Kart><T tur="soluk" style={{ textAlign: "center" }}>Cadının rafları yakında doluyor ✦</T></Kart>}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
+            {mistik?.map((m) => {
+              const tukendi = m.stok !== null && m.stok <= 0;
+              const indirim = Math.min(enCokAltin(m.fiyat, yuzde), altin);
+              return (
+                <Pressable key={m.id} disabled={tukendi} onPress={() => router.push(`/urun/${m.id}`)} style={{ width: "48%", opacity: tukendi ? 0.5 : 1 }}>
+                  <Kart style={{ padding: 0, overflow: "hidden" }}>
+                    {m.gorsel ? <Image source={{ uri: m.gorsel }} style={{ width: "100%", aspectRatio: 1 }} resizeMode="cover" />
+                      : <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><Ikon ad="isilti" boyut={40} renk={renk.altin} /></View>}
+                    <View style={{ padding: 10 }}>
+                      <T tur="kalin" style={{ fontSize: 13 }}>{m.ad}</T>
+                      <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 15, marginTop: 2 }}>{Number(m.fiyat).toLocaleString("tr-TR")} ₺</Text>
+                      <T tur="altin" style={{ fontSize: 10.5 }}>{tukendi ? "Tükendi" : indirim > 0 ? `Altınla ${indirim} ₺ indirim` : `%${yuzde}'e kadar Altın indirimi`}</T>
+                    </View>
+                  </Kart>
+                </Pressable>
+              );
+            })}
+          </View>
+          {siparisler.length > 0 && (
+            <>
+              <T tur="kalin" style={{ marginTop: 18, marginBottom: 8 }}>Siparişlerim</T>
+              <Kart style={{ paddingVertical: 4 }}>
+                {siparisler.map((o, i) => (
+                  <View key={o.siparis_no} style={{ paddingVertical: 9, borderBottomWidth: i < siparisler.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
+                    <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+                      <T style={{ fontSize: 12.5, flex: 1 }}>{o.mistik_urunler?.ad ?? "Ürün"}</T>
+                      <T tur="altin" style={{ fontSize: 12 }}>{KARGO_AD[o.kargo_durum ?? "hazirlaniyor"]}</T>
+                    </View>
+                    <T tur="soluk" style={{ fontSize: 10.5 }}>{o.siparis_no} · {Number(o.tutar).toLocaleString("tr-TR")} ₺{o.altin_indirim ? ` + ${o.altin_indirim} Altın` : ""}</T>
+                    {o.kargo_takip && <T style={{ fontSize: 11 }}>{o.kargo_firma ? `${o.kargo_firma} · ` : ""}Takip no: {o.kargo_takip}</T>}
+                  </View>
+                ))}
+              </Kart>
+            </>
+          )}
+        </View>
       ) : (
         <View style={{ marginTop: 12 }}>
           {liste[bolum].map(([k, u]) => {

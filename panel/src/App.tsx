@@ -8,6 +8,7 @@ import { Fallar } from "./sayfalar/Fallar";
 import { GenelBakis } from "./sayfalar/GenelBakis";
 import { Kazanc } from "./sayfalar/Kazanc";
 import { Kodlar } from "./sayfalar/Kodlar";
+import { Mistik } from "./sayfalar/Mistik";
 import { KullaniciDetay, Kullanicilar } from "./sayfalar/Kullanicilar";
 import { ReklamDavet } from "./sayfalar/ReklamDavet";
 import { Satislar } from "./sayfalar/Satislar";
@@ -20,6 +21,7 @@ const MENU: Menu[] = [
   { yol: "kullanicilar", ad: "Kullanıcılar", ikon: "☺" },
   { yol: "fallar", ad: "Fallar", ikon: "☕", rozet: "hatali_fal" },
   { yol: "satislar", ad: "Satışlar", ikon: "₺", rozet: "satis" },
+  { yol: "mistik", ad: "Mistik Ürünler", ikon: "🕯" },
   { yol: "destek", ad: "Destek", ikon: "✉", rozet: "destek" },
   { yol: "bildirim", ad: "Bildirimler", ikon: "🔔" },
   { yol: "kodlar", ad: "Kampanya Kodları", ikon: "🎟" },
@@ -94,6 +96,7 @@ export function App() {
     case "kullanici": sayfa = <KullaniciDetay id={param} />; break;
     case "fallar": sayfa = <Fallar durumIlk={param} />; break;
     case "satislar": sayfa = <Satislar durumIlk={param === "hepsi" ? "" : param || "odendi"} />; break;
+    case "mistik": sayfa = <Mistik sekmeIlk={param} />; break;
     case "destek": sayfa = <Destek odakId={Number(param) || undefined} />; break;
     case "bildirim": sayfa = <Bildirim />; break;
     case "kodlar": sayfa = <Kodlar />; break;
