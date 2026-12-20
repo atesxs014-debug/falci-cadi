@@ -6,7 +6,7 @@ const ek = (Constants.expoConfig?.extra ?? {}) as { paylasimAdresi?: string };
 export const PAYLASIM_ADRESI = (ek.paylasimAdresi || "https://falcicadi.app").replace(/\/$/, "");
 /** Yasal metinler (yasal/*.md → web/*.html): {adres}/gizlilik, /kosullar, /kvkk, /acik-riza, /mesafeli-satis */
 export const BELGE_ADRESI = PAYLASIM_ADRESI;
-export const DESTEK_EPOSTA = "destek@falcicadi.app";
+export const DESTEK_EPOSTA = "aydinstudio46@gmail.com";
 export const falLinki = (kod: string) => `${PAYLASIM_ADRESI}/${kod}`;
 export const uygulamaLinki = (davetKodu?: string) => `${PAYLASIM_ADRESI}/${davetKodu ?? ""}`;
 /** Mesaj içinde daha kısa görünsün diye "https://" kısmını atar. */

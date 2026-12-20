@@ -21,7 +21,13 @@ def kunye() -> str:
                 f"E-posta: {s['eposta']}" if s.get("eposta") else f"İletişim: {VARSAYILAN_ILETISIM}"]
     return " · ".join(p for p in parcalar if p)
 
-YER = {"[SATICI_KUNYE]": kunye(), "[SATICI_AD]": s.get("ad") or "Falcı Cadı",
+def kisa_kunye() -> str:
+    """Adres olmadan künye: site altı, gizlilik/KVKK/koşullar. Tam künye yalnız sözleşme ve ön bilgilendirmede."""
+    return " · ".join(p for p in [s.get("ad") or "Falcı Cadı", s.get("telefon") and f"Tel: {s['telefon']}",
+                                  f"E-posta: {s['eposta']}" if s.get("eposta") else f"İletişim: {VARSAYILAN_ILETISIM}"] if p)
+
+TAM_KUNYE = {"mesafeli-satis", "on-bilgilendirme"}
+YER = {"[SATICI_KUNYE_KISA]": kisa_kunye(), "[SATICI_AD]": s.get("ad") or "Falcı Cadı",
        "[SATICI_EPOSTA]": s.get("eposta") or VARSAYILAN_ILETISIM, "[SATICI_ADRES]": s.get("adres") or VARSAYILAN_ILETISIM,
        "[KARGO_GUN]": bilgi.get("kargo_gun", "3"), "[IADE_KARGO]": bilgi.get("iade_kargo", "Satıcı")}
 
@@ -89,11 +95,12 @@ for ad, dosya in SAYFALAR.items():
     for eski, yeni in bilgi["yerine"].items():
         md = md.replace(eski, yeni)
     md = md.replace("[TARİH]", bilgi["tarih"])
+    md = md.replace("[SATICI_KUNYE]", kunye() if ad in TAM_KUNYE else kisa_kunye())
     for eski, yeni in YER.items():
         md = md.replace(eski, yeni)
     eksik += [f"{dosya}: {x}" for x in re.findall(r"\[[^\]\d][^\]]*\](?!\()", md)]
     baslik = re.search(r"^#\s+(.*)", md, re.M).group(1).replace("Falcı Cadı — ", "")
-    (KOK / "web" / f"{ad}.html").write_text(SABLON.format(baslik=html.escape(baslik), icerik=cevir(md), kunye=html.escape(kunye())), encoding="utf-8")
+    (KOK / "web" / f"{ad}.html").write_text(SABLON.format(baslik=html.escape(baslik), icerik=cevir(md), kunye=html.escape(kisa_kunye())), encoding="utf-8")
 if eksik:
     print("Doldurulmamış yerler:", *eksik, sep="\n  ", file=sys.stderr)
 print("Yazıldı:", ", ".join(f"web/{a}.html" for a in SAYFALAR))
@@ -101,7 +108,7 @@ print("Yazıldı:", ", ".join(f"web/{a}.html" for a in SAYFALAR))
 # Ana sayfanın altındaki satıcı künyesi (<p class="not" id="kunye">) de güncellenir.
 ana = KOK / "web/index.html"
 icerik = ana.read_text(encoding="utf-8")
-icerik = re.sub(r'(<p class="not" id="kunye">).*?(</p>)', lambda m: m.group(1) + html.escape(kunye()) + m.group(2), icerik)
+icerik = re.sub(r'(<p class="not" id="kunye">).*?(</p>)', lambda m: m.group(1) + html.escape(kisa_kunye()) + m.group(2), icerik)
 ana.write_text(icerik, encoding="utf-8")
-if not s.get("ad") or not s.get("adres") or not (s.get("vergi_no") or s.get("mersis")) or not s.get("eposta"):
-    print("UYARI: yasal/bilgiler.json 'satici' alanları eksik (ad, adres, vergi no/MERSİS, e-posta zorunlu).", file=sys.stderr)
+if not s.get("ad") or not s.get("adres") or not s.get("eposta"):
+    print("UYARI: yasal/bilgiler.json 'satici' alanları eksik (ad, adres, e-posta zorunlu).", file=sys.stderr)
