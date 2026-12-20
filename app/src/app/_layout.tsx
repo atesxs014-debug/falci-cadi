@@ -4,25 +4,42 @@ import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import mobileAds from "react-native-google-mobile-ads";
 import { Yukleniyor } from "@/components/Ui";
+import { bildirimleriTazele } from "@/lib/bildirim";
 import { OturumSaglayici, useOturum } from "@/lib/oturum";
 import { renk } from "@/lib/tema";
 
 function Gezinti() {
   const { oturum, profil, hazir } = useOturum();
-  useEffect(() => {
-    const abone = Notifications.addNotificationResponseReceivedListener((y) => {
-      const url = y.notification.request.content.data?.url;
-      if (typeof url === "string") router.push(url as never);
-    });
-    return () => abone.remove();
-  }, []);
-  if (!hazir || (oturum && !profil)) return <Yukleniyor />;
   const girisli = !!oturum;
   const onayli = !!profil?.yas_onay;
   const tanisti = !!profil?.dogum_tarihi;
+  const icerde = hazir && girisli && onayli && tanisti;
+
+  // Bildirime dokunulunca ilgili ekranı aç. useLastNotificationResponse, uygulama kapalıyken
+  // dokunulan bildirimi de verir; ekranlar (giriş/onay kontrolü) hazır olana kadar beklenir.
+  const sonYanit = Notifications.useLastNotificationResponse();
+  const acilan = useRef<string | null>(null);
+  useEffect(() => {
+    if (!icerde || !sonYanit || sonYanit.actionIdentifier !== Notifications.DEFAULT_ACTION_IDENTIFIER) return;
+    const kimlik = `${sonYanit.notification.request.identifier}@${sonYanit.notification.date}`;
+    if (acilan.current === kimlik) return;
+    acilan.current = kimlik;
+    const url = sonYanit.notification.request.content.data?.url;
+    if (typeof url === "string" && url !== "/") setTimeout(() => router.push(url as never), 0);
+    Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+  }, [icerde, sonYanit]);
+
+  // Açılışta bildirim kanalını, günlük hatırlatmayı ve push anahtarını tazele.
+  const profilNo = profil?.id;
+  useEffect(() => {
+    if (profilNo) bildirimleriTazele(profilNo, !!profil?.bildirim_izni, profil?.bildirim_token ?? null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profilNo]);
+
+  if (!hazir || (oturum && !profil)) return <Yukleniyor />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: renk.arka }, animation: "fade" }}>
       {/* Paylaşılan fal linki: girişli ya da girişsiz herkes görebilir. */}
