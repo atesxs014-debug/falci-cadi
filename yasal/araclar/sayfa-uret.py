@@ -83,7 +83,6 @@ SABLON = """<!doctype html>
 {icerik}
   </article>
   <nav class="yasal-menu"><a href="/gizlilik">Gizlilik</a> · <a href="/kosullar">Kullanım Koşulları</a> · <a href="/kvkk">KVKK</a> · <a href="/acik-riza">Açık Rıza</a> · <a href="/mesafeli-satis">Mesafeli Satış</a> · <a href="/on-bilgilendirme">Ön Bilgilendirme</a></nav>
-  <p class="not">{kunye}</p>
 </main>
 </body>
 </html>
@@ -100,15 +99,10 @@ for ad, dosya in SAYFALAR.items():
         md = md.replace(eski, yeni)
     eksik += [f"{dosya}: {x}" for x in re.findall(r"\[[^\]\d][^\]]*\](?!\()", md)]
     baslik = re.search(r"^#\s+(.*)", md, re.M).group(1).replace("Falcı Cadı — ", "")
-    (KOK / "web" / f"{ad}.html").write_text(SABLON.format(baslik=html.escape(baslik), icerik=cevir(md), kunye=html.escape(kisa_kunye())), encoding="utf-8")
+    (KOK / "web" / f"{ad}.html").write_text(SABLON.format(baslik=html.escape(baslik), icerik=cevir(md)), encoding="utf-8")
 if eksik:
     print("Doldurulmamış yerler:", *eksik, sep="\n  ", file=sys.stderr)
 print("Yazıldı:", ", ".join(f"web/{a}.html" for a in SAYFALAR))
 
-# Ana sayfanın altındaki satıcı künyesi (<p class="not" id="kunye">) de güncellenir.
-ana = KOK / "web/index.html"
-icerik = ana.read_text(encoding="utf-8")
-icerik = re.sub(r'(<p class="not" id="kunye">).*?(</p>)', lambda m: m.group(1) + html.escape(kisa_kunye()) + m.group(2), icerik)
-ana.write_text(icerik, encoding="utf-8")
 if not s.get("ad") or not s.get("adres") or not s.get("eposta"):
     print("UYARI: yasal/bilgiler.json 'satici' alanları eksik (ad, adres, e-posta zorunlu).", file=sys.stderr)
