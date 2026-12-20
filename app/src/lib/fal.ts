@@ -14,7 +14,8 @@ export function useFalGonder() {
     setGonderiliyor(true);
     try {
       const f = await fonksiyon<{ id: string; hazir_olma_zamani: string }>("fal-olustur", { tur, girdi, fotograflar, odeme });
-      await falHazirBildirimi(f.id, f.hazir_olma_zamani, tur);
+      // Fal sunucuda oluştu; bildirim kurulamasa bile fal ekranına geçilmeli.
+      await falHazirBildirimi(f.id, f.hazir_olma_zamani, tur).catch(() => {});
       await yenile();
       router.replace(`/fal/${f.id}`);
       return f;
