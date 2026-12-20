@@ -5,7 +5,7 @@ import { Ikon } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Kart, T } from "@/components/Ui";
 import { useReklamDurumu } from "@/lib/fal";
 import { useOturum } from "@/lib/oturum";
-import { odulluReklamGoster } from "@/lib/reklam";
+import { odulluReklamGoster, reklamYokMetni } from "@/lib/reklam";
 import { renk, yazi } from "@/lib/tema";
 
 const sure = (ms: number) => {
@@ -19,12 +19,13 @@ export default function Reklam() {
   const [simdi, setSimdi] = useState(Date.now());
   const [izleniyor, setIzleniyor] = useState(false);
   useEffect(() => { const t = setInterval(() => setSimdi(Date.now()), 1000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (r.sifirlanma && simdi >= r.sifirlanma) r.yenile(); }, [r.sifirlanma && simdi >= r.sifirlanma]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const izle = async () => {
     if (!profil) return;
     setIzleniyor(true);
-    const sonuc = await odulluReklamGoster(profil.id);
-    if (sonuc === "yok") Alert.alert("Reklam", "Şu an gösterilecek reklam yok, biraz sonra tekrar dene.");
+    const sonuc = await odulluReklamGoster(profil.id, "fal", !!ayarlar?.reklam.test_reklam);
+    if (sonuc === "yok") Alert.alert("Reklam", reklamYokMetni());
     if (sonuc === "yarida") Alert.alert("Reklam", "Ödül için reklamı sonuna kadar izlemelisin.");
     // Ödül sunucuya AdMob üzerinden birkaç saniyede ulaşır.
     for (let i = 0; i < 6 && sonuc === "izlendi"; i++) { await new Promise((c) => setTimeout(c, 1500)); await r.yenile(); }
@@ -63,6 +64,11 @@ export default function Reklam() {
           <View style={{ width: `${(100 * r.izlenen) / r.gereken}%`, height: "100%", backgroundColor: renk.mor }} />
         </View>
         <T tur="soluk" style={{ textAlign: "center", marginTop: 6, fontSize: 11.5 }}>{r.izlenen} / {r.gereken} tamamlandı</T>
+        {r.sifirlanma > simdi && (
+          <T tur="soluk" style={{ textAlign: "center", marginTop: 2, fontSize: 10.5 }}>
+            {r.hazir ? "Ücretsiz falını kullanmazsan" : "İzlediğin reklamlar"} {sure(r.sifirlanma - simdi)} sonra sıfırlanır
+          </T>
+        )}
       </Kart>
       {r.hazir ? (
         r.beklemede ? (

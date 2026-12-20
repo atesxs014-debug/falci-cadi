@@ -6,7 +6,7 @@ import { Cadi } from "@/components/Cadi";
 import { Ikon } from "@/components/Ikon";
 import { Dugme, Ekran, Hap, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
-import { odulluReklamGoster } from "@/lib/reklam";
+import { odulluReklamGoster, reklamYokMetni } from "@/lib/reklam";
 import { fonksiyon, sirdasMi, supabase, type FalTuru } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 import { TUR_BILGI } from "@/lib/turler";
@@ -100,8 +100,8 @@ export default function Sohbet() {
     if (!profil || reklamda) return;
     setReklamda(true);
     const onceki = profil.mesaj_hakki ?? 0;
-    const sonuc = await odulluReklamGoster(profil.id, "sohbet");
-    if (sonuc === "yok") Alert.alert("Reklam", "Şu an gösterilecek reklam yok, biraz sonra tekrar dene.");
+    const sonuc = await odulluReklamGoster(profil.id, "sohbet", !!ayarlar?.reklam.test_reklam);
+    if (sonuc === "yok") Alert.alert("Reklam", reklamYokMetni());
     if (sonuc === "yarida") Alert.alert("Reklam", "Mesaj kazanmak için reklamı sonuna kadar izlemelisin.");
     if (sonuc === "izlendi") {
       // Ödül sunucuya birkaç saniyede ulaşır.

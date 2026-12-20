@@ -7,7 +7,7 @@ import { Baslik, Dugme, Ekran, Kart, T, Yukleniyor } from "@/components/Ui";
 import { davetMetni, kazanDurumu, type Gorev, type KazanDurumu, type KazancSonuc } from "@/lib/kazan";
 import { altinYaz } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
-import { odulluReklamGoster } from "@/lib/reklam";
+import { odulluReklamGoster, reklamYokMetni } from "@/lib/reklam";
 import { uygulamaLinki } from "@/lib/sabit";
 import { supabase, type FalTuru } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
@@ -35,7 +35,7 @@ function Odul({ n }: { n: number }) {
 }
 
 export default function Kazan() {
-  const { profil, yenile } = useOturum();
+  const { profil, ayarlar, yenile } = useOturum();
   const [d, setD] = useState<KazanDurumu | null>(null);
   const [izleniyor, setIzleniyor] = useState(false);
   const [alinan, setAlinan] = useState<string | null>(null);
@@ -50,8 +50,8 @@ export default function Kazan() {
   const reklamIzle = async () => {
     setIzleniyor(true);
     const once = d.reklam.bugun;
-    const sonuc = await odulluReklamGoster(profil.id, "altin");
-    if (sonuc === "yok") Alert.alert("Reklam", "Şu an gösterilecek reklam yok, biraz sonra tekrar dene.");
+    const sonuc = await odulluReklamGoster(profil.id, "altin", !!ayarlar?.reklam.test_reklam);
+    if (sonuc === "yok") Alert.alert("Reklam", reklamYokMetni());
     if (sonuc === "yarida") Alert.alert("Reklam", "Altın için reklamı sonuna kadar izlemelisin.");
     // Ödül sunucuya birkaç saniyede ulaşır.
     for (let i = 0; i < 6 && sonuc === "izlendi"; i++) {

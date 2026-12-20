@@ -39,8 +39,10 @@ Deno.serve(async (req) => {
   } else if (govde.odeme === "reklam") {
     const kural = await ayar<{ gereken_reklam: number; bekleme_saat: number }>(db, "reklam");
     const sinir = new Date(Date.now() - kural.bekleme_saat * 3600_000).toISOString();
-    const { data: reklamlar } = await db.from("reklam_izlemeleri").select("id")
-      .eq("user_id", k.id).eq("kullanildi", false).order("olusturuldu").limit(kural.gereken_reklam);
+    // Kullanılmayan reklamlar bekleme süresi kadar geçerli; sonra sayaç sıfırlanır.
+    let rq = db.from("reklam_izlemeleri").select("id").eq("user_id", k.id).eq("kullanildi", false).eq("amac", "fal");
+    if (kural.bekleme_saat > 0) rq = rq.gte("olusturuldu", sinir);
+    const { data: reklamlar } = await rq.order("olusturuldu").limit(kural.gereken_reklam);
     if (!reklamlar || reklamlar.length < kural.gereken_reklam) return hata("Önce reklamları izlemelisin", 402);
     // Bekleme süresini koşullu güncelleyerek "kilitle": aynı anda gelen iki istekten yalnızca biri geçer.
     const { data: kilit } = await db.from("profiller").update({ son_reklam_fali: new Date().toISOString() })
