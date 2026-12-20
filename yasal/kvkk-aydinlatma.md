@@ -55,6 +55,6 @@ Veriler Uygulama üzerinden elektronik ortamda, sizin girdiğiniz bilgiler ve y�
 Hesabınız açık olduğu sürece saklanır. Hesabınızı Uygulama içinden (Profil → Hesabımı sil) sildiğinizde fal, sohbet, fotoğraf ve ses kayıtlarınız silinir. Ödeme ve sipariş kayıtları (sözleşme onay kayıtları dâhil) vergi ve tüketici mevzuatı gereği 10 yıl, kişiyle ilişkisi kaldırılarak saklanır.
 
 ## 7. Haklarınız (KVKK m. 11)
-Verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, amacını öğrenme, aktarıldığı kişileri bilme, düzeltilmesini, silinmesini isteme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı uygulama içindeki Destek bölümünden, [SATICI_EPOSTA] adresine veya [SATICI_ADRES] adresine yazılı olarak iletebilirsiniz. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.
+Verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, amacını öğrenme, aktarıldığı kişileri bilme, düzeltilmesini, silinmesini isteme, itiraz etme ve zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı uygulama içindeki Destek bölümünden veya [SATICI_EPOSTA] adresine iletebilirsiniz; posta adresi Mesafeli Satış Sözleşmesi'nde yer alır. Başvurular en geç 30 gün içinde ücretsiz yanıtlanır.
 
 *Son güncelleme: [TARİH]*
