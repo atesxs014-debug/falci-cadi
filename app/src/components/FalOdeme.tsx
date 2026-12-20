@@ -18,7 +18,15 @@ export function FalOdeme({ etiket, onGonder, gonderiliyor, hazir }: {
   const sirdasBedava = sirdasMi(profil) && (!profil?.sirdas_son_bedava || Date.now() - new Date(profil.sirdas_son_bedava).getTime() > 7 * 864e5);
 
   if ((profil?.fal_hakki ?? 0) > 0) {
-    return <Dugme yazi={`${etiket} · 1 Fal Hakkı`} onPress={() => onGonder("hak")} yukleniyor={gonderiliyor} devreDisi={!hazir} style={{ marginTop: 14 }} />;
+    // Reklamla kazanılan ücretsiz fal hazırsa önce o sunulur; yoksa izlenen reklamlar boşa gider ve sayaç 3/3'te kalır.
+    return (
+      <View style={{ marginTop: 14, gap: 9 }}>
+        {reklam.hazir && !reklam.beklemede && (
+          <Dugme yazi={`${etiket} · Reklamla Ücretsiz`} tur="mor" ikon="oynat" onPress={() => onGonder("reklam")} yukleniyor={gonderiliyor} devreDisi={!hazir} />
+        )}
+        <Dugme yazi={`${etiket} · 1 Fal Hakkı`} tur={reklam.hazir && !reklam.beklemede ? "cizgi" : undefined} onPress={() => onGonder("hak")} yukleniyor={gonderiliyor} devreDisi={!hazir} />
+      </View>
+    );
   }
   return (
     <View style={{ marginTop: 14, gap: 9 }}>

@@ -12,7 +12,8 @@ const BOLUMLER: Bolum[] = [
   ] },
   { anahtar: "reklam", baslik: "Reklamla ücretsiz fal", aciklama: "Ödüllü reklam izleyerek kazanılan fal.", alanlar: [
     { k: "gereken_reklam", etiket: "1 fal için izlenecek reklam", birim: "reklam", min: 1, max: 10 },
-    { k: "bekleme_saat", etiket: "İki reklamlı fal arası bekleme", birim: "saat", min: 0, max: 72 },
+    { k: "bekleme_saat", etiket: "İki reklamlı fal arası bekleme", birim: "saat", min: 0, max: 72, ipucu: "Kullanılmayan reklamlar da bu süre sonunda sıfırlanır." },
+    { k: "test_reklam", etiket: "Gerçek reklam yoksa test reklamı göster", birim: "1 açık / 0 kapalı", min: 0, max: 1, ipucu: "AdMob hesabı onay beklerken denemek için. Mağazaya çıkmadan önce 0 yap." },
   ] },
   { anahtar: "sohbet", baslik: "Cadıyla sohbet", aciklama: "Mesaj hakları ve sınırlar (24 saatte).", alanlar: [
     { k: "gunluk_ucretsiz_mesaj", etiket: "Herkese günlük ücretsiz mesaj", birim: "mesaj", min: 0, max: 100, ipucu: "0 = ücretsiz mesaj yok" },

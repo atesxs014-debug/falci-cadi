@@ -12,7 +12,7 @@ Deno.serve(async (req) => {
   if (!/^[a-z0-9-]{12,64}$/i.test(nonce)) return hata("Geçersiz istek");
 
   const db = yonetici();
-  const kural = await ayar<{ gereken_reklam: number; istemci_onay?: boolean }>(db, "reklam");
+  const kural = await ayar<{ gereken_reklam: number; bekleme_saat?: number; istemci_onay?: boolean }>(db, "reklam");
   if (kural.istemci_onay === false) return json({ durum: "sunucu_dogrulamasi_bekleniyor" });
 
   // "a-" ile başlayan nonce: Altın kazanmak için izlenen reklam.
@@ -47,8 +47,10 @@ Deno.serve(async (req) => {
     return json({ durum: "tamam", mesaj_hakki: p?.mesaj_hakki ?? 0 });
   }
 
-  const { data: bekleyen } = await db.from("reklam_izlemeleri").select("olusturuldu")
-    .eq("user_id", k.id).eq("kullanildi", false).order("olusturuldu", { ascending: false });
+  // Yalnızca süresi dolmamış (bekleme_saat içinde izlenmiş) kullanılmamış fal reklamları sayılır.
+  let bq = db.from("reklam_izlemeleri").select("olusturuldu").eq("user_id", k.id).eq("kullanildi", false).eq("amac", "fal");
+  if ((kural.bekleme_saat ?? 8) > 0) bq = bq.gte("olusturuldu", new Date(Date.now() - (kural.bekleme_saat ?? 8) * 3600_000).toISOString());
+  const { data: bekleyen } = await bq.order("olusturuldu", { ascending: false });
   if ((bekleyen?.length ?? 0) >= kural.gereken_reklam) return json({ durum: "tamam", izlenen: bekleyen!.length });
   // Bir ödüllü reklam en az ~15 sn sürer; daha sık gelen istekler sayılmaz.
   const son = bekleyen?.[0]?.olusturuldu ? new Date(bekleyen[0].olusturuldu).getTime() : 0;

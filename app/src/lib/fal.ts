@@ -28,19 +28,30 @@ export function useFalGonder() {
   return { gonder, gonderiliyor };
 }
 
-/** Reklamla ücretsiz fal durumu: kaç doğrulanmış reklam var, bekleme süresi doldu mu. */
+/**
+ * Reklamla ücretsiz fal durumu: kaç geçerli reklam var, bekleme süresi doldu mu.
+ * Kullanılmayan reklamlar bekleme süresi (varsayılan 8 saat) sonunda geçersiz olur, sayaç sıfırlanır.
+ */
 export function useReklamDurumu() {
   const { profil, ayarlar } = useOturum();
   const [izlenen, setIzlenen] = useState(0);
+  const [ilkReklam, setIlkReklam] = useState(0);
   const gereken = ayarlar?.reklam.gereken_reklam ?? 3;
   const beklemeSaat = ayarlar?.reklam.bekleme_saat ?? 8;
   const yenile = useCallback(async () => {
     if (!profil) return;
-    const { count } = await supabase.from("reklam_izlemeleri").select("id", { count: "exact", head: true })
-      .eq("user_id", profil.id).eq("kullanildi", false);
-    setIzlenen(Math.min(count ?? 0, gereken));
-  }, [profil, gereken]);
+    let q = supabase.from("reklam_izlemeleri").select("olusturuldu")
+      .eq("user_id", profil.id).eq("kullanildi", false).eq("amac", "fal");
+    if (beklemeSaat > 0) q = q.gte("olusturuldu", new Date(Date.now() - beklemeSaat * 3600_000).toISOString());
+    const { data } = await q.order("olusturuldu").limit(gereken);
+    setIzlenen(Math.min(data?.length ?? 0, gereken));
+    setIlkReklam(data?.[0]?.olusturuldu ? new Date(data[0].olusturuldu).getTime() : 0);
+  }, [profil, gereken, beklemeSaat]);
   useEffect(() => { yenile(); }, [yenile]);
+  // Ekran açık kalırsa süresi dolan reklamlar düşsün diye dakikada bir tazele.
+  useEffect(() => { const t = setInterval(yenile, 60_000); return () => clearInterval(t); }, [yenile]);
   const acilis = profil?.son_reklam_fali ? new Date(profil.son_reklam_fali).getTime() + beklemeSaat * 3600_000 : 0;
-  return { izlenen, gereken, hazir: izlenen >= gereken, acilis, beklemede: acilis > Date.now(), yenile };
+  /** İzlenen reklamların geçersiz olacağı an (0: reklam yok ya da süre sınırı yok). */
+  const sifirlanma = ilkReklam && beklemeSaat > 0 ? ilkReklam + beklemeSaat * 3600_000 : 0;
+  return { izlenen, gereken, hazir: izlenen >= gereken, acilis, beklemede: acilis > Date.now(), sifirlanma, yenile };
 }

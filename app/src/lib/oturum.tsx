@@ -4,7 +4,7 @@ import { supabase, type Profil, type Urun } from "./supabase";
 
 type Ayarlar = {
   urunler: Record<string, Urun>;
-  reklam: { gereken_reklam: number; bekleme_saat: number };
+  reklam: { gereken_reklam: number; bekleme_saat: number; /** 1: gerçek reklam yoksa test reklamı göster */ test_reklam?: number };
   sohbet: { gunluk_ucretsiz_mesaj?: number; reklam_mesaj?: number; gunluk_reklam_siniri?: number };
   seri: { odul_gunu: number };
   davet?: { davetci_altin?: number; davetli_altin?: number; max_odul?: number };

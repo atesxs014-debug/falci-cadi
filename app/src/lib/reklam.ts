@@ -4,31 +4,58 @@ import { fonksiyon } from "@/lib/supabase";
 import { AdEventType, RewardedAd, RewardedAdEventType, TestIds } from "react-native-google-mobile-ads";
 
 const ek = (Constants.expoConfig?.extra ?? {}) as { admobRewardedAndroid?: string; admobRewardedIos?: string };
-const birim = __DEV__ ? TestIds.REWARDED : (Platform.OS === "ios" ? ek.admobRewardedIos : ek.admobRewardedAndroid) || TestIds.REWARDED;
+const gercekBirim = __DEV__ ? TestIds.REWARDED : (Platform.OS === "ios" ? ek.admobRewardedIos : ek.admobRewardedAndroid) || TestIds.REWARDED;
 
-/**
- * Ödüllü reklam gösterir. Ödül, AdMob'un sunucumuza gönderdiği doğrulamayla (reklam-dogrula) kaydedilir;
- * burada dönen "izlendi" yalnızca arayüzü güncellemek içindir.
- */
-export function odulluReklamGoster(kullaniciNo: string, amac: "fal" | "sohbet" | "altin" = "fal"): Promise<"izlendi" | "yarida" | "yok"> {
+export type ReklamSonucu = "izlendi" | "yarida" | "yok";
+
+/** Son başarısız yüklemenin AdMob hata kodu (ör. "googleMobileAds/no-fill"); uyarıda gösterilir. */
+export let sonReklamHatasi = "";
+
+/** Tek bir reklam birimiyle ödüllü reklamı yükleyip gösterir. */
+function birimleGoster(birim: string, kullaniciNo: string, nonce: string): Promise<ReklamSonucu> {
   return new Promise((coz) => {
-    // "s-" öneki sunucuya bu reklamın sohbet mesajı, "a-" öneki Altın için izlendiğini söyler.
-    const nonce = `${amac === "sohbet" ? "s-" : amac === "altin" ? "a-" : ""}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
     const reklam = RewardedAd.createForAdRequest(birim, {
       requestNonPersonalizedAdsOnly: false,
       serverSideVerificationOptions: { userId: kullaniciNo, customData: nonce },
     });
-    let odul = false;
+    let odul = false, bitti = false;
     const kapat: (() => void)[] = [];
-    const bitir = (s: "izlendi" | "yarida" | "yok") => { kapat.forEach((f) => f()); coz(s); };
-    kapat.push(reklam.addAdEventListener(RewardedAdEventType.LOADED, () => reklam.show()));
+    const bitir = (s: ReklamSonucu) => { if (bitti) return; bitti = true; clearTimeout(zaman); kapat.forEach((f) => f()); coz(s); };
+    // Yükleme hiç dönmezse düğme sonsuza dek dönmesin.
+    const zaman = setTimeout(() => { sonReklamHatasi = "zaman aşımı"; bitir("yok"); }, 30_000);
+    kapat.push(reklam.addAdEventListener(RewardedAdEventType.LOADED, () => { clearTimeout(zaman); reklam.show().catch(() => bitir("yok")); }));
     kapat.push(reklam.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => { odul = true; }));
     kapat.push(reklam.addAdEventListener(AdEventType.CLOSED, async () => {
       // Sunucu doğrulaması gecikirse diye ödülü uygulamadan da bildir (aynı nonce ile tekilleşir).
       if (odul) await fonksiyon("reklam-izle", { nonce }).catch(() => {});
       bitir(odul ? "izlendi" : "yarida");
     }));
-    kapat.push(reklam.addAdEventListener(AdEventType.ERROR, () => bitir("yok")));
+    kapat.push(reklam.addAdEventListener(AdEventType.ERROR, (e) => {
+      const h = e as { code?: string; message?: string } | undefined;
+      sonReklamHatasi = h?.code ?? h?.message ?? "bilinmeyen";
+      console.warn("Ödüllü reklam yüklenemedi", birim, sonReklamHatasi);
+      bitir("yok");
+    }));
     reklam.load();
   });
 }
+
+/**
+ * Ödüllü reklam gösterir. Ödül, AdMob'un sunucumuza gönderdiği doğrulamayla (reklam-dogrula) kaydedilir;
+ * burada dönen "izlendi" yalnızca arayüzü güncellemek içindir.
+ * testYedek: gerçek birim reklam bulamazsa (yeni AdMob hesabı onay beklerken) Google'ın test reklamı gösterilir.
+ * Paneldeki "test reklamı" ayarıyla açılır; mağazaya çıkmadan önce kapatılmalı.
+ */
+export async function odulluReklamGoster(kullaniciNo: string, amac: "fal" | "sohbet" | "altin" = "fal", testYedek = false): Promise<ReklamSonucu> {
+  // "s-" öneki sunucuya bu reklamın sohbet mesajı, "a-" öneki Altın için izlendiğini söyler.
+  const nonce = () => `${amac === "sohbet" ? "s-" : amac === "altin" ? "a-" : ""}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+  sonReklamHatasi = "";
+  let sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce());
+  // Doluluk anlık olabilir: bir kez daha dene.
+  if (sonuc === "yok") sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce());
+  if (sonuc === "yok" && testYedek && gercekBirim !== TestIds.REWARDED) sonuc = await birimleGoster(TestIds.REWARDED, kullaniciNo, nonce());
+  return sonuc;
+}
+
+/** "Reklam yok" uyarısının metni (hata kodu küçük harflerle altta). */
+export const reklamYokMetni = () => `Şu an gösterilecek reklam yok, biraz sonra tekrar dene.${sonReklamHatasi ? `\n\n(${sonReklamHatasi})` : ""}`;
