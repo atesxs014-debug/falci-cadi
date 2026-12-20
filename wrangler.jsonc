@@ -1,7 +1,9 @@
 // Paylaşım sitesi (web/) · Cloudflare Workers static assets.
+// worker.js kısa fal linklerini ({site}/kod) fal sayfasına yönlendirir.
 // Yayınlamak için depo kökünde: npx wrangler deploy
 {
   "name": "falci-cadi",
+  "main": "worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./web" }
+  "assets": { "directory": "./web", "binding": "ASSETS" }
 }

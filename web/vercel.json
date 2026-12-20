@@ -1,1 +1,1 @@
-{ "cleanUrls": true, "rewrites": [{ "source": "/f/:kod", "destination": "/fal.html" }] }
+{ "cleanUrls": true, "rewrites": [{ "source": "/f/:kod", "destination": "/fal.html" }, { "source": "/:kod([a-z0-9]{4,16})", "destination": "/fal.html" }] }
