@@ -20,6 +20,8 @@ export default function Premium() {
   const { profil, ayarlar, yenile } = useOturum();
   const [secili, setSecili] = useState<"sirdas_ay" | "sirdas_yil">("sirdas_yil");
   const [bekle, setBekle] = useState(false);
+  // Sesli yorum açık değilse (ElevenLabs anahtarı yoksa) bu ayrıcalık listede gösterilmez.
+  const ozellikler = OZELLIK.filter(([i]) => i !== "ses" || ayarlar?.ses?.acik === 1);
   const ay = ayarlar?.urunler.sirdas_ay, yil = ayarlar?.urunler.sirdas_yil;
   const kazanc = ay && yil ? Math.round(100 - (100 * yil.fiyat) / (ay.fiyat * 12)) : 0;
 
@@ -60,8 +62,8 @@ export default function Premium() {
         {sirdasMi(profil) && <T tur="altin" style={{ marginTop: 6 }}>Üyeliğin {new Date(profil!.sirdas_bitis!).toLocaleDateString("tr-TR")} tarihine kadar geçerli ✦</T>}
       </View>
       <Kart altin style={{ marginTop: 14, paddingVertical: 4 }}>
-        {OZELLIK.map(([i, b, a], k) => (
-          <View key={b} style={{ flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 9, borderBottomWidth: k < OZELLIK.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
+        {ozellikler.map(([i, b, a], k) => (
+          <View key={b} style={{ flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 9, borderBottomWidth: k < ozellikler.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
             <Ikon ad={i} boyut={22} renk={renk.altin} />
             <View><T tur="kalin" style={{ fontSize: 13 }}>{b}</T><T tur="soluk" style={{ fontSize: 11 }}>{a}</T></View>
           </View>

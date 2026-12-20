@@ -9,6 +9,8 @@ type Ayarlar = {
   seri: { odul_gunu: number };
   davet?: { davetci_altin?: number; davetli_altin?: number; max_odul?: number };
   mistik?: { altin_max_yuzde?: number; acik?: boolean };
+  /** Sesli yorum (ElevenLabs): acik=1 olunca uygulamada görünür. */
+  ses?: { acik?: number };
   kazan?: { reklam_altin?: number; anket_altin?: number; degerlendirme_altin?: number; degerlendirme_min_harf?: number };
 };
 
