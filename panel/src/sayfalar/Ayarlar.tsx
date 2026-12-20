@@ -15,6 +15,9 @@ const BOLUMLER: Bolum[] = [
     { k: "bekleme_saat", etiket: "İki reklamlı fal arası bekleme", birim: "saat", min: 0, max: 72, ipucu: "Kullanılmayan reklamlar da bu süre sonunda sıfırlanır." },
     { k: "test_reklam", etiket: "Gerçek reklam yoksa test reklamı göster", birim: "1 açık / 0 kapalı", min: 0, max: 1, ipucu: "AdMob hesabı onay beklerken denemek için. Mağazaya çıkmadan önce 0 yap." },
   ] },
+  { anahtar: "ses", baslik: "Sesli yorum", aciklama: "Cadı Falı'nın sesinden fal dinleme (Sırdaş'a özel). Açmadan önce Supabase'e ELEVENLABS_API_KEY ve ELEVENLABS_SES_ID girilmeli.", alanlar: [
+    { k: "acik", etiket: "Sesli yorum", birim: "1 açık / 0 kapalı", min: 0, max: 1, ipucu: "0 iken uygulamada ses düğmesi ve Premium'daki 'Sesli yorumlar' maddesi gizlenir." },
+  ] },
   { anahtar: "sohbet", baslik: "Cadıyla sohbet", aciklama: "Mesaj hakları ve sınırlar (24 saatte).", alanlar: [
     { k: "gunluk_ucretsiz_mesaj", etiket: "Herkese günlük ücretsiz mesaj", birim: "mesaj", min: 0, max: 100, ipucu: "0 = ücretsiz mesaj yok" },
     { k: "reklam_mesaj", etiket: "1 reklamla kazanılan mesaj", birim: "mesaj", min: 0, max: 50 },

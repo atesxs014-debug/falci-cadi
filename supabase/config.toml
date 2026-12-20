@@ -16,3 +16,9 @@ verify_jwt = false
 
 [functions.sms-gonder]
 verify_jwt = false
+
+[functions.shopier-form]
+verify_jwt = false
+
+[functions.shopier-geri-donus]
+verify_jwt = false

@@ -8,6 +8,7 @@ import { SesCalar } from "@/components/SesCalar";
 import { TarotKart } from "@/components/TarotKart";
 import { Baslik, Dugme, Ekran, Kart, s, T, Yukleniyor } from "@/components/Ui";
 import { falBildirimiIptal } from "@/lib/bildirim";
+import { useOturum } from "@/lib/oturum";
 import { supabase, type Fal } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 import { TUR_BILGI } from "@/lib/turler";
@@ -71,6 +72,7 @@ function Yorum({ metin }: { metin: string }) {
 }
 
 export default function FalSonucu() {
+  const { ayarlar } = useOturum();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [fal, setFal] = useState<Fal | null>(null);
   const [simdi, setSimdi] = useState(Date.now());
@@ -138,7 +140,7 @@ export default function FalSonucu() {
               ))}
             </View>
           )}
-          <SesCalar falNo={fal.id} />
+          {ayarlar?.ses?.acik === 1 && <SesCalar falNo={fal.id} />}
           {fal.yorum && <Yorum metin={fal.yorum} />}
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
             <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push({ pathname: "/sohbet", params: { fal: fal.id } })} />
