@@ -4,7 +4,7 @@ import { Pressable, Text, View } from "react-native";
 import { Cadi } from "@/components/Cadi";
 import { Ikon } from "@/components/Ikon";
 import { Dugme, Ekran, Kart, T } from "@/components/Ui";
-import { bildirimIzniAl } from "@/lib/bildirim";
+import { bildirimleriAc, type BildirimTuru } from "@/lib/bildirim";
 import { useOturum } from "@/lib/oturum";
 import { supabase } from "@/lib/supabase";
 import { BELGE_ADRESI } from "@/lib/sabit";
@@ -29,6 +29,7 @@ export default function Onay() {
   const [kvkk, setKvkk] = useState(false);
   const [kosul, setKosul] = useState(false);
   const [bildirim, setBildirim] = useState(false);
+  const [kampanya, setKampanya] = useState(false);
   const [bekle, setBekle] = useState(false);
   const link = (yol: string) => () => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/${yol}`);
   const metin = { color: renk.metin, fontFamily: yazi.normal, fontSize: 12.5, lineHeight: 18 };
@@ -50,7 +51,10 @@ export default function Onay() {
           <Text style={metin}><Text style={altin} onPress={link("kosullar")}>Kullanım Koşulları</Text>’nı ve <Text style={altin} onPress={link("mesafeli-satis")}>Mesafeli Satış Sözleşmesi</Text>’ni kabul ediyorum.</Text>
         </Kutu>
         <Kutu secili={bildirim} onPress={() => setBildirim(!bildirim)}>
-          <Text style={metin}>Günün fısıltısı ve kampanyalar için bildirim almak istiyorum. <Text style={{ color: renk.cokSoluk }}>(isteğe bağlı)</Text></Text>
+          <Text style={metin}>Her sabah “Günün fısıltısı” bildirimi almak istiyorum. <Text style={{ color: renk.cokSoluk }}>(isteğe bağlı)</Text></Text>
+        </Kutu>
+        <Kutu secili={kampanya} onPress={() => setKampanya(!kampanya)}>
+          <Text style={metin}>Kampanya, indirim ve duyurular hakkında bildirim yoluyla ticari elektronik ileti almayı kabul ediyorum. <Text style={{ color: renk.cokSoluk }}>(isteğe bağlı, Profil &gt; Bildirimler’den her an geri alınabilir)</Text></Text>
         </Kutu>
       </Kart>
       <Kart style={{ marginTop: 10, flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 10 }}>
@@ -61,7 +65,9 @@ export default function Onay() {
         if (!profil) return;
         setBekle(true);
         await supabase.from("profiller").update({ yas_onay: true, kvkk_onay_at: new Date().toISOString() }).eq("id", profil.id);
-        if (bildirim) await bildirimIzniAl(profil.id);
+        // "Falım hazır" bildirimi varsayılan açıktır; izin ilk fal gönderilirken istenir.
+        const secilen: BildirimTuru[] = [...(bildirim ? ["bildirim_izni" as const] : []), ...(kampanya ? ["bildirim_kampanya" as const] : [])];
+        await bildirimleriAc(profil.id, secilen);
         await yenile();
         setBekle(false);
       }} />

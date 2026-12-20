@@ -35,7 +35,7 @@ function Gezinti() {
   // Açılışta bildirim kanalını, günlük hatırlatmayı ve push anahtarını tazele.
   const profilNo = profil?.id;
   useEffect(() => {
-    if (profilNo) bildirimleriTazele(profilNo, !!profil?.bildirim_izni, profil?.bildirim_token ?? null);
+    if (profil) bildirimleriTazele(profil);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profilNo]);
 

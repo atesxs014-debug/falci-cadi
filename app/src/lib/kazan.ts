@@ -1,4 +1,5 @@
 import { supabase } from "./supabase";
+import { kisaLink } from "./sabit";
 
 export type Gorev = { k: string; ad: string; aciklama: string; altin: number; tamam: boolean; alindi: boolean };
 export type AnketOzet = { id: string; baslik: string; aciklama: string | null; altin: number; soru: number };
@@ -20,4 +21,4 @@ export async function kazanDurumu(): Promise<KazanDurumu | null> {
 
 /** Davet paylaşım metni: ödül miktarları sunucudaki ayardan gelir. */
 export const davetMetni = (kod: string, davetliAltin: number, link: string) =>
-  `Falcı Cadı'da falıma baktırdım, çok tuttu! ✨ Sen de indir, davet kodumu gir: ilk falına baktırınca ${davetliAltin} Altın hediye. Kodum: ${kod}\n${link}`;
+  `🔮 Falcı Cadı'da falıma baktırdım, çok tuttu! Davet kodum ${kod}: ilk falında sana ${davetliAltin} Altın hediye 🎁\n👉 ${kisaLink(link)}`;

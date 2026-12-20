@@ -1,10 +1,10 @@
 import { router } from "expo-router";
-import { useState } from "react";
-import { Alert, Linking, Pressable, Share, Switch, Text, TextInput, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, AppState, Linking, Pressable, Share, Switch, Text, TextInput, View } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
-import { bildirimIzniAl, bildirimKapat } from "@/lib/bildirim";
+import { bildirimAyarla, telefonIzniVar, type BildirimTuru } from "@/lib/bildirim";
 import { davetMetni } from "@/lib/kazan";
 import { useOturum } from "@/lib/oturum";
 import { BELGE_ADRESI, uygulamaLinki } from "@/lib/sabit";
@@ -18,6 +18,63 @@ function Satir({ ikon, yazi: metin, sag, onPress }: { ikon: IkonAdi; yazi: strin
       <T style={{ flex: 1 }}>{metin}</T>
       {sag}
     </Pressable>
+  );
+}
+
+const BILDIRIMLER: { tur: BildirimTuru; ad: string; aciklama: string }[] = [
+  { tur: "bildirim_fal", ad: "Falım hazır olunca", aciklama: "Yorumun yazılınca haber verir" },
+  { tur: "bildirim_izni", ad: "Günün fısıltısı", aciklama: "Her sabah 09:00'da kısa bir hatırlatma" },
+  { tur: "bildirim_kampanya", ad: "Kampanya ve duyurular", aciklama: "İndirim, hediye ve yenilikler (ticari ileti)" },
+];
+
+/** Profil > Bildirimler: her tür ayrı açılıp kapanır; telefon izni kapalıysa uyarı ve ayar düğmesi çıkar. */
+function BildirimAyarlari() {
+  const { profil, yenile } = useOturum();
+  const [izin, setIzin] = useState(true);
+  const [bekleyen, setBekleyen] = useState<Partial<Record<BildirimTuru, boolean>>>({});
+  const izniKontrol = useCallback(() => { telefonIzniVar().then(setIzin); }, []);
+  useEffect(() => {
+    izniKontrol();
+    // Kullanıcı telefon ayarlarından dönünce izin durumunu tazele.
+    const abone = AppState.addEventListener("change", (d) => { if (d === "active") izniKontrol(); });
+    return () => abone.remove();
+  }, [izniKontrol]);
+  if (!profil) return null;
+  const herhangiAcik = BILDIRIMLER.some((b) => profil[b.tur]);
+
+  const degistir = async (tur: BildirimTuru, acik: boolean) => {
+    setBekleyen((b) => ({ ...b, [tur]: acik }));
+    const oldu = await bildirimAyarla(profil.id, tur, acik).catch(() => false);
+    if (!oldu) Alert.alert("Bildirim izni kapalı", "Bildirim alabilmek için telefonunun ayarlarından Falcı Cadı'ya bildirim izni ver.", [
+      { text: "Vazgeç", style: "cancel" }, { text: "Ayarları aç", onPress: () => Linking.openSettings() },
+    ]);
+    await yenile();
+    izniKontrol();
+    setBekleyen((b) => { const y = { ...b }; delete y[tur]; return y; });
+  };
+
+  return (
+    <Kart style={{ marginTop: 12 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+        <Ikon ad="zil" boyut={18} renk={renk.altin} />
+        <T tur="kalin">Bildirimler</T>
+      </View>
+      {!izin && herhangiAcik && (
+        <Pressable onPress={() => Linking.openSettings()} style={{ marginTop: 8, padding: 10, borderRadius: 10, backgroundColor: "rgba(243,200,104,0.1)" }}>
+          <T style={{ fontSize: 11.5, color: renk.altin }}>Telefonunun ayarlarında bildirim izni kapalı, bu yüzden bildirim gelmiyor. Açmak için dokun ›</T>
+        </Pressable>
+      )}
+      {BILDIRIMLER.map((b) => (
+        <View key={b.tur} style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.06)" }}>
+          <View style={{ flex: 1 }}>
+            <T>{b.ad}</T>
+            <T tur="soluk" style={{ fontSize: 11 }}>{b.aciklama}</T>
+          </View>
+          <Switch value={bekleyen[b.tur] ?? !!profil[b.tur]} disabled={b.tur in bekleyen} trackColor={{ true: renk.altinKoyu }} onValueChange={(v) => degistir(b.tur, v)} />
+        </View>
+      ))}
+      <T tur="soluk" style={{ fontSize: 10.5, marginTop: 8 }}>Onayını istediğin an buradan geri alabilirsin. Kampanya bildirimleri yalnızca bu anahtar açıkken gönderilir.</T>
+    </Kart>
   );
 }
 
@@ -110,16 +167,8 @@ export default function Profil() {
           <Dugme yazi="Kullan" tur="cizgi" onPress={hediyeGir} devreDisi={hediye.trim().length < 3} />
         </View>
       </Kart>
+      <BildirimAyarlari />
       <Kart style={{ marginTop: 12, paddingVertical: 2 }}>
-        <Satir ikon="zil" yazi="Günlük fal bildirimi" sag={<Switch value={profil.bildirim_izni} trackColor={{ true: renk.altinKoyu }} onValueChange={async (v) => {
-          if (v) {
-            const izin = await bildirimIzniAl(profil.id);
-            if (!izin) Alert.alert("Bildirim izni kapalı", "Bildirim alabilmek için telefonunun ayarlarından Falcı Cadı'ya bildirim izni ver.", [
-              { text: "Vazgeç", style: "cancel" }, { text: "Ayarları aç", onPress: () => Linking.openSettings() },
-            ]);
-          } else await bildirimKapat(profil.id);
-          yenile();
-        }} />} />
         <Satir ikon="kisi" yazi="Doğum bilgilerim" onPress={() => router.push("/profil-duzenle")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="hediye" yazi="Altın kazan" onPress={() => router.push("/kazan")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kart" yazi="Cadı Mağazası" onPress={() => router.push("/magaza")} sag={<T tur="soluk">›</T>} />

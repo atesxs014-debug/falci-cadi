@@ -8,14 +8,15 @@ import { fonksiyon, supabase, type FalTuru } from "./supabase";
 export type OdemeTuru = "hak" | "reklam" | "sirdas";
 
 export function useFalGonder() {
-  const { yenile } = useOturum();
+  const { profil, yenile } = useOturum();
+  const falBildirimi = profil?.bildirim_fal ?? true;
   const [gonderiliyor, setGonderiliyor] = useState(false);
   const gonder = useCallback(async (tur: FalTuru, girdi: Record<string, unknown>, fotograflar: string[], odeme: OdemeTuru) => {
     setGonderiliyor(true);
     try {
       const f = await fonksiyon<{ id: string; hazir_olma_zamani: string }>("fal-olustur", { tur, girdi, fotograflar, odeme });
       // Fal sunucuda oluştu; bildirim kurulamasa bile fal ekranına geçilmeli.
-      await falHazirBildirimi(f.id, f.hazir_olma_zamani, tur).catch(() => {});
+      await falHazirBildirimi(f.id, f.hazir_olma_zamani, tur, falBildirimi).catch(() => {});
       await yenile();
       router.replace(`/fal/${f.id}`);
       return f;
@@ -25,7 +26,7 @@ export function useFalGonder() {
     } finally {
       setGonderiliyor(false);
     }
-  }, [yenile]);
+  }, [yenile, falBildirimi]);
   return { gonder, gonderiliyor };
 }
 

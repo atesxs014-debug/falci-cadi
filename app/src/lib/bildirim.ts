@@ -47,41 +47,70 @@ async function pushAnahtari(): Promise<string | null> {
   }
 }
 
-/** Profil/onay ekranından: izni ister, günlük hatırlatmayı kurar, anahtarı kaydeder. */
-export async function bildirimIzniAl(kullaniciNo: string): Promise<boolean> {
-  const izin = await izinVarMi(true).catch(() => false);
-  if (!izin) {
-    await supabase.from("profiller").update({ bildirim_izni: false }).eq("id", kullaniciNo);
-    return false;
-  }
-  const token = await pushAnahtari();
-  await supabase.from("profiller").update({ bildirim_izni: true, ...(token ? { bildirim_token: token } : {}) }).eq("id", kullaniciNo);
-  await gunlukFisiltiKur();
-  return true;
-}
+/** Profil > Bildirimler'deki anahtarlar (profiller tablosundaki sütunlar). */
+export type BildirimTuru = "bildirim_fal" | "bildirim_izni" | "bildirim_kampanya";
 
-/** Bildirimleri kapatır: günlük hatırlatma iptal edilir (fal hazır bildirimleri sürer). */
-export async function bildirimKapat(kullaniciNo: string) {
-  await Notifications.cancelScheduledNotificationAsync("gunluk-fisilti").catch(() => {});
-  await supabase.from("profiller").update({ bildirim_izni: false }).eq("id", kullaniciNo);
+/** Telefon ayarlarında Falcı Cadı'ya bildirim izni verilmiş mi (sormadan bakar). */
+export async function telefonIzniVar(): Promise<boolean> {
+  return izinVarMi(false).catch(() => false);
 }
 
 /**
- * Uygulama açılışında: bildirim açıksa ve izin hâlâ varsa günlük hatırlatmayı yeniden kurar
- * (uygulama yeniden yüklenince planlı bildirimler silinir) ve push anahtarını tazeler.
- * İzin telefon ayarlarından kapatıldıysa profildeki anahtarı da kapatır.
+ * Bir bildirim türünü açar ya da kapatır. Açarken telefon izni yoksa ister; izin verilmezse
+ * hiçbir şey değişmez ve false döner (ekran kullanıcıyı telefon ayarlarına yönlendirir).
  */
-export async function bildirimleriTazele(kullaniciNo: string, acik: boolean, eskiToken: string | null) {
+export async function bildirimAyarla(kullaniciNo: string, tur: BildirimTuru, acik: boolean): Promise<boolean> {
+  const simdi = new Date().toISOString();
+  const kampanya = tur === "bildirim_kampanya"
+    ? (acik ? { kampanya_onay_at: simdi } : { kampanya_ret_at: simdi })
+    : {};
+  if (!acik) {
+    if (tur === "bildirim_izni") await Notifications.cancelScheduledNotificationAsync("gunluk-fisilti").catch(() => {});
+    if (tur === "bildirim_fal") await bekleyenFalBildirimleriniIptal();
+    await supabase.from("profiller").update({ [tur]: false, ...kampanya }).eq("id", kullaniciNo);
+    return true;
+  }
+  if (!(await izinVarMi(true).catch(() => false))) return false;
+  const token = await pushAnahtari();
+  await supabase.from("profiller").update({ [tur]: true, ...kampanya, ...(token ? { bildirim_token: token } : {}) }).eq("id", kullaniciNo);
+  if (tur === "bildirim_izni") await gunlukFisiltiKur();
+  return true;
+}
+
+/** Kayıttaki onay ekranından: seçilen türleri tek seferde açar (tek izin penceresi). */
+export async function bildirimleriAc(kullaniciNo: string, turler: BildirimTuru[]): Promise<boolean> {
+  if (!turler.length) return true;
+  if (!(await izinVarMi(true).catch(() => false))) return false;
+  const token = await pushAnahtari();
+  const simdi = new Date().toISOString();
+  const alanlar: Record<string, unknown> = Object.fromEntries(turler.map((t) => [t, true]));
+  if (turler.includes("bildirim_kampanya")) alanlar.kampanya_onay_at = simdi;
+  if (token) alanlar.bildirim_token = token;
+  await supabase.from("profiller").update(alanlar).eq("id", kullaniciNo);
+  if (turler.includes("bildirim_izni")) await gunlukFisiltiKur();
+  return true;
+}
+
+async function bekleyenFalBildirimleriniIptal() {
+  const planli = await Notifications.getAllScheduledNotificationsAsync().catch(() => []);
+  await Promise.all(planli.filter((p) => p.identifier.startsWith("fal-"))
+    .map((p) => Notifications.cancelScheduledNotificationAsync(p.identifier).catch(() => {})));
+}
+
+/**
+ * Uygulama açılışında: kanal kurulur; telefon izni varsa günlük hatırlatma (açıksa) yeniden kurulur
+ * (uygulama güncellenince planlı bildirimler silinir) ve push anahtarı tazelenir. Kullanıcının
+ * tercihleri telefon izni kapansa bile silinmez; Profil ekranı izin kapalıysa uyarı gösterir.
+ */
+export async function bildirimleriTazele(profil: { id: string; bildirim_izni: boolean; bildirim_fal: boolean; bildirim_kampanya: boolean; bildirim_token?: string | null }) {
   try {
     await kanalKur();
-    if (!acik) return;
-    if (!(await izinVarMi(false))) {
-      await supabase.from("profiller").update({ bildirim_izni: false }).eq("id", kullaniciNo);
-      return;
-    }
-    await gunlukFisiltiKur();
+    if (!profil.bildirim_izni) await Notifications.cancelScheduledNotificationAsync("gunluk-fisilti").catch(() => {});
+    if (!(profil.bildirim_izni || profil.bildirim_fal || profil.bildirim_kampanya)) return;
+    if (!(await izinVarMi(false))) return;
+    if (profil.bildirim_izni) await gunlukFisiltiKur();
     const token = await pushAnahtari();
-    if (token && token !== eskiToken) await supabase.from("profiller").update({ bildirim_token: token }).eq("id", kullaniciNo);
+    if (token && token !== profil.bildirim_token) await supabase.from("profiller").update({ bildirim_token: token }).eq("id", profil.id);
   } catch (e) {
     console.warn("Bildirimler tazelenemedi", e);
   }
@@ -118,8 +147,10 @@ const EN_AZ_SURE = 90_000;
  * "Falın hazır" bildirimi. Fal sunucuda oluşunca çağrılır, hazır olma anına planlanır
  * (uygulama kapalı olsa da gelir). Kullanıcı falı uygulamada açık görürse falBildirimiIptal ile kaldırılır.
  * İzin hiç sorulmadıysa burada sorulur: fal bekleyen biri için en anlamlı an budur.
+ * Kullanıcı Profil > Bildirimler'den "Falım hazır olunca" anahtarını kapattıysa (acik=false) hiç kurulmaz.
  */
-export async function falHazirBildirimi(falNo: string, zaman: string, tur: string) {
+export async function falHazirBildirimi(falNo: string, zaman: string, tur: string, acik = true) {
+  if (!acik) return;
   try {
     if (!(await izinVarMi(true))) return;
     const tarih = new Date(Math.max(new Date(zaman).getTime(), Date.now() + EN_AZ_SURE));
