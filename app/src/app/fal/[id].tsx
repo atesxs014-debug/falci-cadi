@@ -7,6 +7,7 @@ import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { SesCalar } from "@/components/SesCalar";
 import { TarotKart } from "@/components/TarotKart";
 import { Baslik, Dugme, Ekran, Kart, s, T, Yukleniyor } from "@/components/Ui";
+import { falBildirimiIptal } from "@/lib/bildirim";
 import { supabase, type Fal } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 import { TUR_BILGI } from "@/lib/turler";
@@ -85,9 +86,12 @@ export default function FalSonucu() {
     return () => { iptal = true; clearInterval(t); };
   }, [id]);
 
+  const hazir = !!fal && fal.durum === "hazir" && new Date(fal.hazir_olma_zamani).getTime() <= simdi;
+  // Fal ekranda görüldüyse (ya da okunamadıysa) "Falın hazır" bildirimi artık gereksiz.
+  useEffect(() => { if (hazir || fal?.durum === "hata") falBildirimiIptal(id); }, [hazir, fal?.durum, id]);
+
   if (!fal) return <Yukleniyor />;
   const b = TUR_BILGI[fal.tur];
-  const hazir = fal.durum === "hazir" && new Date(fal.hazir_olma_zamani).getTime() <= simdi;
   const kartlar = (fal.girdi.kartlar ?? []) as { konum: string; kart: string; id?: string; ters: boolean }[];
 
   return (

@@ -36,6 +36,7 @@ export type Profil = {
   seri_gun: number;
   son_reklam_fali: string | null;
   bildirim_izni: boolean;
+  bildirim_token?: string | null;
   yas_onay: boolean;
   kvkk_onay_at: string | null;
 };
