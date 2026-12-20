@@ -28,6 +28,10 @@ export async function bildirimIzniAl(kullaniciNo: string): Promise<boolean> {
 
 /** Her sabah 09:00'da "günün fısıltısı" hatırlatması. */
 export async function gunlukFisiltiKur() {
+  try { await gunlukFisiltiPlanla(); } catch (e) { console.warn("Günlük fısıltı bildirimi planlanamadı", e); }
+}
+
+async function gunlukFisiltiPlanla() {
   const planli = await Notifications.getAllScheduledNotificationsAsync();
   if (planli.some((p) => p.identifier === "gunluk-fisilti")) return;
   await Notifications.scheduleNotificationAsync({
@@ -41,9 +45,16 @@ export async function gunlukFisiltiKur() {
 export async function falHazirBildirimi(falNo: string, zaman: string, tur: string) {
   const tarih = new Date(zaman);
   if (tarih.getTime() < Date.now() + 5000) return;
-  await Notifications.scheduleNotificationAsync({
-    identifier: `fal-${falNo}`,
-    content: { title: "Falın hazır! ☕", body: tur === "el" ? "Cadı Falı avucundaki çizgileri okudu…" : "Cadı Falı fincanında bir şeyler gördü…", data: { url: `/fal/${falNo}` } },
-    trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: tarih },
-  });
+  // Bildirim izni yoksa (iOS'ta reddedildiyse) planlama hata fırlatır; fal yine de açılmalı.
+  try {
+    const { status } = await Notifications.getPermissionsAsync();
+    if (status !== "granted") return;
+    await Notifications.scheduleNotificationAsync({
+      identifier: `fal-${falNo}`,
+      content: { title: "Falın hazır! ☕", body: tur === "el" ? "Cadı Falı avucundaki çizgileri okudu…" : "Cadı Falı fincanında bir şeyler gördü…", data: { url: `/fal/${falNo}` } },
+      trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: tarih },
+    });
+  } catch (e) {
+    console.warn("Fal bildirimi planlanamadı", e);
+  }
 }
