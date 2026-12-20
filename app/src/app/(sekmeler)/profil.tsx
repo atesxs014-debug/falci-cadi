@@ -122,7 +122,7 @@ export default function Profil() {
         }} />} />
         <Satir ikon="kisi" yazi="Doğum bilgilerim" onPress={() => router.push("/profil-duzenle")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="hediye" yazi="Altın kazan" onPress={() => router.push("/kazan")} sag={<T tur="soluk">›</T>} />
-        <Satir ikon="kart" yazi="Mağaza · Altın yükle" onPress={() => router.push("/magaza")} sag={<T tur="soluk">›</T>} />
+        <Satir ikon="kart" yazi="Cadı Mağazası" onPress={() => router.push("/magaza")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kalp" yazi="Destek" onPress={() => router.push("/destek")} sag={<T tur="soluk">›</T>} />
         <Satir ikon="kalkan" yazi="Gizlilik ve KVKK" onPress={() => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/kvkk`)} sag={<T tur="soluk">›</T>} />
         <Satir ikon="geri" yazi="Çıkış yap" onPress={() => supabase.auth.signOut()} />

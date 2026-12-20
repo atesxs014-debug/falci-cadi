@@ -25,8 +25,8 @@ Güncel fiyat, ödeme sayfasında gösterilen fiyattır. Ödeme Shopier aracıl�
 Mesafeli Sözleşmeler Yönetmeliği m. 15/1-ğ uyarınca, **elektronik ortamda anında ifa edilen hizmetlerde ve tüketiciye anında teslim edilen gayri maddi mallarda cayma hakkı kullanılamaz.** Alıcı, ödeme öncesinde bu durumu onayladığını kabul eder.
 Ancak **hiç kullanılmamış** fal hakları için satın alma tarihinden itibaren 14 gün içinde [destek@falcicadi.app] adresine başvurulması hâlinde iade yapılır [BU İYİ NİYET İADESİNİ İSTEMİYORSANIZ AVUKATINIZLA KALDIRIN]. Teknik bir hata nedeniyle sunulamayan hizmetin bedeli veya hakkı iade edilir.
 
-## 6. Fiziksel ürünler (mistik ürünler)
-Uygulamadaki "Mistik Ürünler" bölümünden satın alınan tütsü, tarot destesi, doğal taş ve benzeri fiziksel ürünler için aşağıdaki hükümler geçerlidir:
+## 6. Fiziksel ürünler (Cadı Mağazası)
+Uygulamadaki "Cadı Mağazası" bölümünden satın alınan tütsü, tarot destesi, doğal taş ve benzeri fiziksel ürünler için aşağıdaki hükümler geçerlidir:
 - **Fiyat ve kargo:** Ürün sayfasında yazan fiyat KDV ve kargo dâhildir; ayrıca kargo ücreti alınmaz. Ödeme Shopier üzerinden kartla alınır; teslimat adresi ödeme sayfasında Alıcı tarafından girilir.
 - **Altın indirimi:** Alıcı, hesabındaki uygulama içi Altını ürün fiyatının en fazla %20'si kadar indirim olarak kullanabilir (1 Altın = 1 TL indirim). Altın nakde çevrilmez. Ödeme tamamlanmazsa kullanılan Altın hesaba geri yüklenir.
 - **Teslim:** Ürün, ödemenin onaylanmasından itibaren en geç [3] iş günü içinde kargoya verilir ve her hâlükârda yasal süre olan 30 gün içinde teslim edilir. Kargo takip numarası uygulamada gösterilir.

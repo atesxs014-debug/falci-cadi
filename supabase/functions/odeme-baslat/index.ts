@@ -1,6 +1,6 @@
 // Ödeme başlatır: sipariş kaydı açar, Shopier'de bu siparişe özel tek kullanımlık dijital ürün oluşturur
 // ve ürünün ödeme sayfası adresini döner. Ödeme onayı shopier-webhook fonksiyonuna gelir.
-// Fiziksel mistik ürünlerde ({ mistik: id, altin: n }) Shopier'de kargolu ürün açılır; kullanıcı Altınını
+// Cadı Mağazası fiziksel ürünlerinde ({ mistik: id, altin: n }) Shopier'de kargolu ürün açılır; kullanıcı Altınını
 // fiyatın en fazla ayarlar.mistik.altin_max_yuzde'si kadar indirim olarak kullanabilir (1 Altın = 1 ₺).
 import { ayar, cors, gerekli, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
 import { ic, shopier } from "../_shared/shopier.ts";
@@ -86,7 +86,7 @@ Deno.serve(async (req) => {
       body: {
         title: baslik,
         description: m
-          ? `${m.aciklama ?? m.ad}\n\nFalcı Cadı mistik ürün. Kargo dahil. ${altinIndirim > 0 ? `${altinIndirim} Altın indirimi uygulandı. ` : ""}Sipariş no: ${siparis}`
+          ? `${m.aciklama ?? m.ad}\n\nCadı Mağazası ürünü. Kargo dahil. ${altinIndirim > 0 ? `${altinIndirim} Altın indirimi uygulandı. ` : ""}Sipariş no: ${siparis}`
           : `Falcı Cadı dijital hizmet. Sipariş no: ${siparis}`,
         // Fiziksel üründe Shopier ödeme sayfası teslimat adresini kendisi ister. Kargo fiyata dahil.
         type: m ? "physical" : "digital",
