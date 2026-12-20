@@ -12,10 +12,11 @@ export type ReklamSonucu = "izlendi" | "yarida" | "yok";
 export let sonReklamHatasi = "";
 
 /** Tek bir reklam birimiyle ödüllü reklamı yükleyip gösterir. */
-function birimleGoster(birim: string, kullaniciNo: string, nonce: string): Promise<ReklamSonucu> {
+function birimleGoster(birim: string, kullaniciNo: string, nonce: string, kisisel: boolean): Promise<ReklamSonucu> {
   return new Promise((coz) => {
     const reklam = RewardedAd.createForAdRequest(birim, {
-      requestNonPersonalizedAdsOnly: false,
+      // KVKK: kişiselleştirilmiş reklam yalnızca kullanıcının ayrı izniyle.
+      requestNonPersonalizedAdsOnly: !kisisel,
       serverSideVerificationOptions: { userId: kullaniciNo, customData: nonce },
     });
     let odul = false, bitti = false;
@@ -46,14 +47,14 @@ function birimleGoster(birim: string, kullaniciNo: string, nonce: string): Promi
  * testYedek: gerçek birim reklam bulamazsa (yeni AdMob hesabı onay beklerken) Google'ın test reklamı gösterilir.
  * Paneldeki "test reklamı" ayarıyla açılır; mağazaya çıkmadan önce kapatılmalı.
  */
-export async function odulluReklamGoster(kullaniciNo: string, amac: "fal" | "sohbet" | "altin" = "fal", testYedek = false): Promise<ReklamSonucu> {
+export async function odulluReklamGoster(kullaniciNo: string, amac: "fal" | "sohbet" | "altin" = "fal", testYedek = false, kisisel = false): Promise<ReklamSonucu> {
   // "s-" öneki sunucuya bu reklamın sohbet mesajı, "a-" öneki Altın için izlendiğini söyler.
   const nonce = () => `${amac === "sohbet" ? "s-" : amac === "altin" ? "a-" : ""}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
   sonReklamHatasi = "";
-  let sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce());
+  let sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce(), kisisel);
   // Doluluk anlık olabilir: bir kez daha dene.
-  if (sonuc === "yok") sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce());
-  if (sonuc === "yok" && testYedek && gercekBirim !== TestIds.REWARDED) sonuc = await birimleGoster(TestIds.REWARDED, kullaniciNo, nonce());
+  if (sonuc === "yok") sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce(), kisisel);
+  if (sonuc === "yok" && testYedek && gercekBirim !== TestIds.REWARDED) sonuc = await birimleGoster(TestIds.REWARDED, kullaniciNo, nonce(), kisisel);
   return sonuc;
 }
 

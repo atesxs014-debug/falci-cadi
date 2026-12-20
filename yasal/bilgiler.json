@@ -1,18 +1,18 @@
 {
-  "_aciklama": "Yasal sayfalardaki köşeli parantezlerin yerine geçen bilgiler. Değiştirince: python3 yasal/araclar/sayfa-uret.py",
-  "tarih": "19 Aralık 2026",
+  "_aciklama": "Yasal sayfalardaki köşeli parantezlerin yerine geçen bilgiler. Değiştirince: python3 yasal/araclar/sayfa-uret.py. Satıcı bilgileri 6563 m.3 ve Mesafeli Sözleşmeler Yönetmeliği m.5 gereği zorunludur; boş olan alan sayfada görünmez.",
+  "tarih": "20 Aralık 2026",
+  "satici": {
+    "ad": "",
+    "adres": "",
+    "vergi_dairesi": "",
+    "vergi_no": "",
+    "mersis": "",
+    "telefon": "",
+    "eposta": ""
+  },
+  "kargo_gun": "3",
+  "iade_kargo": "Satıcı",
   "yerine": {
-    "[AD SOYAD / ŞİRKET UNVANI], [ADRES], [VERGİ NO / MERSİS NO], e-posta: [destek@falcicadi.app]": "Falcı Cadı · İletişim: uygulama içindeki Destek bölümü",
-    "[AD SOYAD / ŞİRKET UNVANI], [ADRES], [destek@falcicadi.app]": "Falcı Cadı · İletişim: uygulama içindeki Destek bölümü",
-    "[AD SOYAD / ŞİRKET UNVANI] · Adres: [ADRES] · Vergi no: [VERGİ NO] · E-posta: [destek@falcicadi.app] · Tel: [TELEFON]": "Falcı Cadı · İletişim: uygulama içindeki Destek bölümü",
-    "[destek@falcicadi.app] adresine veya [ADRES]'e yazılı olarak": "uygulama içindeki Destek bölümünden",
-    "[destek@falcicadi.app] adresine yazarak": "uygulama içindeki Destek bölümüne yazarak",
-    "[destek@falcicadi.app] adresine başvurulması": "uygulama içindeki Destek bölümünden başvurulması",
-    "**İletişim:** [destek@falcicadi.app]": "**İletişim:** uygulama içindeki Destek bölümü",
-    "[AD SOYAD / ŞİRKET UNVANI]": "Falcı Cadı",
-    "[SEÇİLEN BÖLGE, ör. AB (Frankfurt)]": "AB (Frankfurt)",
-    " [AVUKATINIZLA HANGİ DAYANAĞI KULLANACAĞINIZI NETLEŞTİRİN; STANDART SÖZLEŞME KULLANILIRSA KURUMA 5 İŞ GÜNÜ İÇİNDE BİLDİRİM GEREKİR.]": "",
-    " [BU İYİ NİYET İADESİNİ İSTEMİYORSANIZ AVUKATINIZLA KALDIRIN]": "",
     "https://falcicadi.app/": "/"
   }
 }

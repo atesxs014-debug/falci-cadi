@@ -1,40 +1,30 @@
 # Mesafeli Satış Sözleşmesi
 
 ## 1. Taraflar
-**Satıcı:** [AD SOYAD / ŞİRKET UNVANI] · Adres: [ADRES] · Vergi no: [VERGİ NO] · E-posta: [destek@falcicadi.app] · Tel: [TELEFON]
-**Alıcı:** Falcı Cadı uygulamasında üye olan ve satın alma işlemini yapan kişi (bilgileri ödeme sırasında Shopier'e girilen bilgilerdir).
+**Satıcı:** [SATICI_KUNYE]
+**Alıcı:** Falcı Cadı uygulamasında üye olan ve satın alma işlemini yapan kişi. Alıcının ad, iletişim ve (fiziksel üründe) teslimat bilgileri ödeme sırasında Shopier ödeme sayfasına girilen bilgilerdir.
 
 ## 2. Konu
-İşbu sözleşme, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, Alıcı'nın uygulama üzerinden satın aldığı dijital hizmet ve fiziksel ürünlere ilişkin hak ve yükümlülükleri düzenler.
+İşbu sözleşme, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, Alıcı'nın uygulama üzerinden satın aldığı dijital ürün (Altın) ve fiziksel ürünlere (Cadı Mağazası) ilişkin hak ve yükümlülükleri düzenler. Alıcı, siparişten önce [Ön Bilgilendirme Formu](/on-bilgilendirme)'nu okuyup onayladığını kabul eder.
 
-## 3. Hizmet ve fiyat
-| Ürün | İçerik | Fiyat (KDV dâhil) |
-|---|---|---|
-| 1 Fal | 1 fal hakkı | [100] TL |
-| 3 Fal | 3 fal hakkı | [250] TL |
-| 5 Fal | 5 fal hakkı | [350] TL |
-| Cadının Sırdaşı — Aylık | 30 gün üyelik | [199] TL |
-| Cadının Sırdaşı — Yıllık | 365 gün üyelik | [1.399] TL |
+## 3. Ürün ve fiyat
+Siparişe konu ürünün adı, miktarı ve satış fiyatı (KDV ve, fiziksel üründe, kargo dâhil) ödeme ekranında gösterilir ve sipariş kaydında saklanır. Ödeme Shopier aracılığıyla kredi/banka kartıyla tek seferde alınır; otomatik yenileme yoktur. Gösterilen tutar dışında ek ücret alınmaz.
 
-Güncel fiyat, ödeme sayfasında gösterilen fiyattır. Ödeme Shopier aracılığıyla kredi/banka kartıyla tek seferde alınır; otomatik yenileme yoktur.
+## 4. Dijital ürün: Altın
+- Ödeme onaylandıktan hemen sonra Altın Alıcı'nın hesabına elektronik ortamda tanımlanır. Tanımlama 24 saat içinde yapılmazsa Alıcı Destek bölümünden bildirimde bulunabilir; sorun giderilemezse bedel iade edilir.
+- Altın; fal, sohbet mesajı ve Cadının Sırdaşı üyeliği için uygulama içinde harcanır, Cadı Mağazası'nda ürün fiyatının sınırlı bir kısmı kadar indirim olarak kullanılabilir. Nakde çevrilmez, başka hesaba aktarılmaz.
+- **Cayma hakkı:** Mesafeli Sözleşmeler Yönetmeliği m. 15/1-ğ uyarınca elektronik ortamda anında ifa edilen hizmetlerde ve tüketiciye anında teslim edilen gayri maddi mallarda cayma hakkı kullanılamaz; Alıcı ödeme öncesinde bunu ayrıca onaylar. Bununla birlikte **satın alınmış ve hiç kullanılmamış** Altın için, satın alma tarihinden itibaren 14 gün içinde Destek bölümünden başvurulması hâlinde bedel iade edilir. Reklam, anket, görev veya davetle kazanılan ücretsiz Altın iade konusu değildir. Teknik bir hata nedeniyle sunulamayan hizmetin bedeli veya Altını iade edilir.
 
-## 4. İfa
-Ödeme onaylandıktan hemen sonra fal hakları veya üyelik Alıcı'nın hesabına elektronik ortamda tanımlanır. Tanımlama 24 saat içinde yapılmazsa Alıcı destek bölümünden veya e-postayla bildirimde bulunabilir.
-
-## 5. Cayma hakkı
-Mesafeli Sözleşmeler Yönetmeliği m. 15/1-ğ uyarınca, **elektronik ortamda anında ifa edilen hizmetlerde ve tüketiciye anında teslim edilen gayri maddi mallarda cayma hakkı kullanılamaz.** Alıcı, ödeme öncesinde bu durumu onayladığını kabul eder.
-Ancak **hiç kullanılmamış** fal hakları için satın alma tarihinden itibaren 14 gün içinde [destek@falcicadi.app] adresine başvurulması hâlinde iade yapılır [BU İYİ NİYET İADESİNİ İSTEMİYORSANIZ AVUKATINIZLA KALDIRIN]. Teknik bir hata nedeniyle sunulamayan hizmetin bedeli veya hakkı iade edilir.
-
-## 6. Fiziksel ürünler (Cadı Mağazası)
-Uygulamadaki "Cadı Mağazası" bölümünden satın alınan tütsü, tarot destesi, doğal taş ve benzeri fiziksel ürünler için aşağıdaki hükümler geçerlidir:
-- **Fiyat ve kargo:** Ürün sayfasında yazan fiyat KDV ve kargo dâhildir; ayrıca kargo ücreti alınmaz. Ödeme Shopier üzerinden kartla alınır; teslimat adresi ödeme sayfasında Alıcı tarafından girilir.
-- **Altın indirimi:** Alıcı, hesabındaki uygulama içi Altını ürün fiyatının en fazla %20'si kadar indirim olarak kullanabilir (1 Altın = 1 TL indirim). Altın nakde çevrilmez. Ödeme tamamlanmazsa kullanılan Altın hesaba geri yüklenir.
-- **Teslim:** Ürün, ödemenin onaylanmasından itibaren en geç [3] iş günü içinde kargoya verilir ve her hâlükârda yasal süre olan 30 gün içinde teslim edilir. Kargo takip numarası uygulamada gösterilir.
-- **Cayma hakkı:** Alıcı, ürünü teslim aldığı tarihten itibaren **14 gün** içinde hiçbir gerekçe göstermeksizin cayma hakkını kullanabilir; bunun için [destek@falcicadi.app] adresine veya uygulamadaki destek bölümüne bildirimde bulunur. Satıcı, bildirimi aldıktan sonra 14 gün içinde ödenen kart bedelini iade eder; indirim olarak kullanılan Altın hesaba geri yüklenir. İade kargo ücreti [SATICI / ALICI] tarafından karşılanır. Mesafeli Sözleşmeler Yönetmeliği m. 15 uyarınca, teslimden sonra ambalajı açılan ve sağlık/hijyen açısından iadesi uygun olmayan ürünler (ör. ambalajı açılmış tütsü) ile Alıcı'nın isteğiyle kişiye özel hazırlanan ürünlerde cayma hakkı kullanılamaz.
-- **Ayıplı ürün:** Hasarlı veya ayıplı teslim edilen ürün için Alıcı'nın 6502 sayılı Kanun'daki seçimlik hakları saklıdır.
+## 5. Fiziksel ürünler (Cadı Mağazası)
+- **Fiyat ve kargo:** Ürün sayfasında yazan fiyat KDV ve kargo dâhildir; ayrıca kargo ücreti alınmaz. Teslimat adresi ödeme sayfasında Alıcı tarafından girilir.
+- **Altın indirimi:** Alıcı, hesabındaki Altını ürün fiyatının en fazla ödeme ekranında belirtilen oranı kadar indirim olarak kullanabilir (1 Altın = 1 TL). Ödeme tamamlanmazsa kullanılan Altın hesaba geri yüklenir.
+- **Teslim:** Ürün, ödemenin onaylanmasından itibaren en geç [KARGO_GUN] iş günü içinde kargoya verilir ve her hâlükârda 30 gün içinde teslim edilir. Kargo takip numarası uygulamada gösterilir. Satıcı, ürünü temin edemezse bunu 3 gün içinde Alıcı'ya bildirir ve bedeli 14 gün içinde iade eder.
+- **Cayma hakkı:** Alıcı, ürünü teslim aldığı tarihten itibaren **14 gün** içinde hiçbir gerekçe göstermeksizin ve cezai şart ödemeksizin cayma hakkını kullanabilir; bunun için Destek bölümüne veya [SATICI_EPOSTA] adresine bildirimde bulunur. Alıcı ürünü bildirimden itibaren 10 gün içinde geri gönderir. Satıcı, bildirimi aldıktan sonra 14 gün içinde ödenen bedeli aynı ödeme aracıyla iade eder; indirim olarak kullanılan Altın hesaba geri yüklenir. İade kargo ücretini [IADE_KARGO] karşılar.
+- **Cayma hakkının istisnaları:** Teslimden sonra ambalajı açılan ve sağlık/hijyen açısından iadesi uygun olmayan ürünler (ör. ambalajı açılmış tütsü) ile Alıcı'nın isteğiyle kişiye özel hazırlanan ürünler (Yönetmelik m. 15).
+- **Ayıplı ürün:** Hasarlı veya ayıplı teslim edilen ürün için Alıcı'nın 6502 sayılı Kanun m. 11'deki seçimlik hakları (sözleşmeden dönme, bedel indirimi, ücretsiz onarım, ayıpsız misliyle değişim) saklıdır; bu durumda kargo masrafı Satıcı'ya aittir.
 - **Uyarı:** Ürünler mistik ve dekoratif amaçlıdır; tıbbi, psikolojik veya maddi bir sonuç vaadi taşımaz.
 
-## 7. Genel hükümler
-Alıcı, ödeme öncesinde ön bilgilendirme formunu ve bu sözleşmeyi okuyup elektronik ortamda onayladığını kabul eder. Şikâyet ve itirazlar için, parasal sınırlar dâhilinde Alıcı'nın yerleşim yerindeki Tüketici Hakem Heyeti veya Tüketici Mahkemesi yetkilidir.
+## 6. Genel hükümler
+Alıcı, ödeme öncesinde Ön Bilgilendirme Formu'nu ve bu sözleşmeyi okuyup elektronik ortamda onayladığını kabul eder; onay zamanı ve onaylanan metnin sürümü sipariş kaydında saklanır. Şikâyet ve itirazlar için, Ticaret Bakanlığınca ilan edilen parasal sınırlar dâhilinde Alıcı'nın yerleşim yerindeki veya işlemin yapıldığı yerdeki Tüketici Hakem Heyeti, sınırı aşan uyuşmazlıklarda Tüketici Mahkemesi yetkilidir.
 
-**Satıcı:** [AD SOYAD / ŞİRKET UNVANI]  **Tarih:** Ödeme tarihi
+**Satıcı:** [SATICI_AD]  **Tarih:** Sipariş tarihi  **Sürüm:** [TARİH]

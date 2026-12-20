@@ -12,7 +12,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const k = await kullanici(req);
   if (!k) return hata("Giriş yapmalısın", 401);
-  const govde = (await req.json().catch(() => ({}))) as { urun?: string; kod?: string; mistik?: number; altin?: number };
+  const govde = (await req.json().catch(() => ({}))) as { urun?: string; kod?: string; mistik?: number; altin?: number;
+    onay?: { on_bilgi?: boolean; anlik_ifa?: boolean | null; surum?: string } };
+  // Mesafeli Sözleşmeler Yönetmeliği: ön bilgilendirme ve sözleşme onayı ödemeden önce alınır, siparişe kaydedilir.
+  // Eski uygulama sürümleri onay göndermez (kayıt boş kalır); yeni sürümde onaysız ödeme başlatılmaz.
+  const onay = govde.onay;
+  if (onay && onay.on_bilgi !== true) return hata("Ödemeden önce Ön Bilgilendirme Formu ve Mesafeli Satış Sözleşmesi onaylanmalı");
+  if (onay && govde.mistik === undefined && onay.anlik_ifa !== true) return hata("Dijital ürün için anında ifa onayı gerekli");
   const { kod: hamKod } = govde;
   const db = yonetici();
 
@@ -70,7 +76,8 @@ Deno.serve(async (req) => {
   const siparis = `CF-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`;
   const { error } = await db.from("odemeler").insert({ siparis_no: siparis, user_id: k.id, urun, tutar, fal: u.fal ?? 0, gun: u.gun ?? 0, mesaj: u.mesaj ?? 0, altin: u.altin ?? 0,
     ...(kod ? { kod, liste_fiyati: u.fiyat } : {}),
-    ...(m ? { mistik_urun_id: m.id, altin_indirim: altinIndirim, liste_fiyati: u.fiyat } : {}) });
+    ...(m ? { mistik_urun_id: m.id, altin_indirim: altinIndirim, liste_fiyati: u.fiyat } : {}),
+    ...(onay ? { on_bilgi_onay_at: new Date().toISOString(), sozlesme_surumu: String(onay.surum ?? "").slice(0, 20) || null, anlik_ifa_onay: m ? null : true } : {}) });
   if (error) {
     if (String(error.message).includes("altin yetersiz")) return hata("Altının yetmiyor, sayfayı yenileyip tekrar dene");
     return hata("Sipariş açılamadı", 500);

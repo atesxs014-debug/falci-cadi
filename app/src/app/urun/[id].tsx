@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, ScrollView, Switch, Text, useWindowDimensions, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Ikon } from "@/components/Ikon";
+import { SatisOnayi, satisOnayiGovde, satisOnayiTamam } from "@/components/SatisOnayi";
 import { Baslik, Dugme, Ekran, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
 import { altinYaz } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
@@ -18,6 +19,7 @@ export default function UrunDetay() {
   const [altinKullan, setAltinKullan] = useState(true);
   const [bekle, setBekle] = useState(false);
   const [foto, setFoto] = useState(0);
+  const [onay, setOnay] = useState({ onBilgi: false, anlikIfa: false });
   const { width } = useWindowDimensions();
   const galeriGenislik = width - 32; // Ekran yatay boşluğu (16 + 16)
   const yuzde = ayarlar?.mistik?.altin_max_yuzde ?? 20;
@@ -42,7 +44,7 @@ export default function UrunDetay() {
   const ode = async () => {
     setBekle(true);
     try {
-      const { adres, siparis_no } = await fonksiyon<{ adres: string; siparis_no: string }>("odeme-baslat", { mistik: m.id, altin: indirim });
+      const { adres, siparis_no } = await fonksiyon<{ adres: string; siparis_no: string }>("odeme-baslat", { mistik: m.id, altin: indirim, onay: satisOnayiGovde(onay, false) });
       // Shopier sayfasında kart ve teslimat adresi alınır; onay sunucuya bildirimle gelir.
       await WebBrowser.openBrowserAsync(adres);
       router.replace(`/odeme-sonuc?siparis=${siparis_no}`);
@@ -103,12 +105,14 @@ export default function UrunDetay() {
         <Satir sol="Kartla ödenecek" sag={`${odenecek.toLocaleString("tr-TR")} ₺`} kalin />
       </Kart>
 
-      <Dugme yazi={tukendi ? "Tükendi" : `Shopier ile Öde · ${odenecek.toLocaleString("tr-TR")} ₺`} ikon="kilit" style={{ marginTop: 14 }}
-        onPress={ode} yukleniyor={bekle} devreDisi={tukendi} />
+      {!tukendi && <SatisOnayi dijital={false} deger={onay} degis={setOnay} />}
+      <Dugme yazi={tukendi ? "Tükendi" : `Siparişi onayla ve öde · ${odenecek.toLocaleString("tr-TR")} ₺`} ikon="kilit" style={{ marginTop: 12 }}
+        onPress={ode} yukleniyor={bekle} devreDisi={tukendi || !satisOnayiTamam(onay, false)} />
       <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>
-        Teslimat adresin ve kart bilgin Shopier güvenli ödeme sayfasında alınır.{"\n"}
+        Fiyata KDV ve kargo dâhildir; ek ücret yoktur. Siparişi onayladığında ödeme yükümlülüğü altına girersin.{"\n"}
+        Teslimat adresin ve kart bilgin Shopier güvenli ödeme sayfasında alınır. En geç 30 gün içinde teslim edilir.{"\n"}
         Ödeme tamamlanmazsa kullandığın Altın hesabına geri döner.{"\n"}
-        Ambalajı açılmamış ürünlerde 14 gün içinde cayma hakkın vardır. Altın nakde çevrilmez.
+        Teslimden itibaren 14 gün içinde cayma hakkın vardır (ambalajı açılmış hijyen ürünleri hariç). Altın nakde çevrilmez.
       </T>
     </Ekran>
   );

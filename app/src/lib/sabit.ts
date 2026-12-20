@@ -11,3 +11,5 @@ export const falLinki = (kod: string) => `${PAYLASIM_ADRESI}/${kod}`;
 export const uygulamaLinki = (davetKodu?: string) => `${PAYLASIM_ADRESI}/${davetKodu ?? ""}`;
 /** Mesaj içinde daha kısa görünsün diye "https://" kısmını atar. */
 export const kisaLink = (link: string) => link.replace(/^https?:\/\//, "").replace(/\/$/, "");
+/** Ön bilgilendirme formu ve mesafeli satış sözleşmesinin sürümü; ödemede onayla birlikte siparişe kaydedilir. Metin değişince güncelle. */
+export const SOZLESME_SURUMU = "2026-12-20";

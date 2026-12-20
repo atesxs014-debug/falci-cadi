@@ -192,7 +192,6 @@ function UrunFormu({ ilk, kapat, kaydet, kategoriler }: { ilk: Partial<Urun>; ka
   const gorselGecerli = !u.gorsel || /^https:\/\//.test(u.gorsel);
   const ekGorseller = (u.gorseller ?? []).join("\n");
   const ekGecerli = (u.gorseller ?? []).every((g) => !g.trim() || /^https:\/\//.test(g.trim()));
-  const eskiGecerli = !u.eski_fiyat || Number(u.eski_fiyat) > Number(u.fiyat);
   return (
     <Modal baslik={ilk.id ? "Ürünü düzenle" : "Cadı Mağazası'na yeni ürün"} kapat={kapat}>
       <form className="dikey" onSubmit={async (e) => {
@@ -204,20 +203,20 @@ function UrunFormu({ ilk, kapat, kaydet, kategoriler }: { ilk: Partial<Urun>; ka
         <label>Fiyat (₺, kargo dahil)<input type="number" min={1} step="0.01" value={u.fiyat ?? ""} onChange={(e) => d("fiyat", e.target.value)} /></label>
         <label>Kategori (uygulamada filtre olarak görünür)<input list="kategoriler" value={u.kategori ?? ""} onChange={(e) => d("kategori", e.target.value)} placeholder="ör. Tütsü, Tarot, Taş, Mum" maxLength={40} /></label>
         <datalist id="kategoriler">{kategoriler.map((k) => <option key={k} value={k} />)}</datalist>
-        <label>Eski fiyat (₺, isteğe bağlı: üstü çizili görünür, indirim rozeti çıkar)<input type="number" min={1} step="0.01" value={u.eski_fiyat ?? ""} onChange={(e) => d("eski_fiyat", e.target.value === "" ? null : e.target.value)} /></label>
-        {!eskiGecerli && <span className="kirmizi kucuk">Eski fiyat, satış fiyatından büyük olmalı.</span>}
+        <label className="satir-ic"><input type="checkbox" checked={!!u.eski_fiyat} onChange={(e) => d("eski_fiyat", e.target.checked ? 1 : null)} /> İndirimli göster (üstü çizili önceki fiyat + indirim rozeti)</label>
+        {!!u.eski_fiyat && <span className="soluk kucuk">Yasa gereği (Fiyat Etiketi Yönetmeliği m.11) önceki fiyat, indirimden önceki 30 günde uygulanan <b>en düşük</b> fiyattır; sistem bunu fiyat geçmişinden kendisi yazar. Son 30 günde bundan yüksek bir fiyatla satılmadıysa indirim gösterilmez. Yeni eklenen üründe indirim gösterilemez: önce normal fiyatla sat, sonra fiyatı düşür.</span>}
         <label>Ana görsel adresi (https://…)<input value={u.gorsel ?? ""} onChange={(e) => d("gorsel", e.target.value)} placeholder="https://…/urun.jpg" /></label>
         {!gorselGecerli && <span className="kirmizi kucuk">Görsel adresi https:// ile başlamalı.</span>}
         {u.gorsel && gorselGecerli && <img src={u.gorsel} alt="" style={{ width: 120, height: 120, objectFit: "cover", borderRadius: 12 }} />}
         <label>Ek görseller (her satıra bir https:// adresi, uygulamada kaydırılarak görünür)<textarea rows={3} value={ekGorseller} onChange={(e) => d("gorseller", e.target.value.split("\n"))} placeholder={"https://…/urun-2.jpg\nhttps://…/urun-3.jpg"} /></label>
         {!ekGecerli && <span className="kirmizi kucuk">Her ek görsel https:// ile başlamalı.</span>}
-        <label>Stok (boş = takip etme)<input type="number" min={0} value={u.stok ?? ""} onChange={(e) => d("stok", e.target.value === "" ? null : Number(e.target.value))} /></label>
+        <label>Stok (boş = takip etme · gerçek adedi yaz: 5 ve altı uygulamada "son N adet" diye görünür, sahte azlık yasaktır)<input type="number" min={0} value={u.stok ?? ""} onChange={(e) => d("stok", e.target.value === "" ? null : Number(e.target.value))} /></label>
         <label>Sıra (küçük olan önce görünür)<input type="number" value={u.sira ?? 0} onChange={(e) => d("sira", Number(e.target.value))} /></label>
         <label className="satir-ic"><input type="checkbox" checked={u.aktif ?? true} onChange={(e) => d("aktif", e.target.checked)} /> Uygulamada satışta</label>
         {hata && <span className="kirmizi">{hata}</span>}
         <div className="satir sag">
           <button type="button" className="dugme ince" onClick={kapat}>Vazgeç</button>
-          <button className="dugme" disabled={bekle || !u.ad || (u.ad?.trim().length ?? 0) < 2 || !(Number(u.fiyat) >= 1) || !gorselGecerli || !ekGecerli || !eskiGecerli}>Kaydet</button>
+          <button className="dugme" disabled={bekle || !u.ad || (u.ad?.trim().length ?? 0) < 2 || !(Number(u.fiyat) >= 1) || !gorselGecerli || !ekGecerli}>Kaydet</button>
         </div>
       </form>
     </Modal>

@@ -50,7 +50,7 @@ export default function Kazan() {
   const reklamIzle = async () => {
     setIzleniyor(true);
     const once = d.reklam.bugun;
-    const sonuc = await odulluReklamGoster(profil.id, "altin", !!ayarlar?.reklam.test_reklam);
+    const sonuc = await odulluReklamGoster(profil.id, "altin", !!ayarlar?.reklam.test_reklam, !!profil.kisisel_reklam_izni);
     if (sonuc === "yok") Alert.alert("Reklam", reklamYokMetni());
     if (sonuc === "yarida") Alert.alert("Reklam", "Altın için reklamı sonuna kadar izlemelisin.");
     // Ödül sunucuya birkaç saniyede ulaşır.

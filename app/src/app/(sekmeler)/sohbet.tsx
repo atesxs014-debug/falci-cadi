@@ -100,7 +100,7 @@ export default function Sohbet() {
     if (!profil || reklamda) return;
     setReklamda(true);
     const onceki = profil.mesaj_hakki ?? 0;
-    const sonuc = await odulluReklamGoster(profil.id, "sohbet", !!ayarlar?.reklam.test_reklam);
+    const sonuc = await odulluReklamGoster(profil.id, "sohbet", !!ayarlar?.reklam.test_reklam, !!profil.kisisel_reklam_izni);
     if (sonuc === "yok") Alert.alert("Reklam", reklamYokMetni());
     if (sonuc === "yarida") Alert.alert("Reklam", "Mesaj kazanmak için reklamı sonuna kadar izlemelisin.");
     if (sonuc === "izlendi") {
