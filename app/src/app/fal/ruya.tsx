@@ -19,19 +19,19 @@ export default function Ruya() {
   return (
     <Ekran>
       <Baslik ust="RÜYA YORUMU" baslik="Rüyanı Anlat" />
-      <Kart style={{ flexDirection: "row", gap: 14, alignItems: "center", backgroundColor: "#2b2a6e" }}>
-        <Ikon ad="ay" boyut={50} renk="#e0e7ff" />
+      <Kart style={{ flexDirection: "row", gap: 14, alignItems: "center", backgroundColor: renk.zeminRuya }}>
+        <Ikon ad="ay" boyut={50} renk={renk.mavi} />
         <View style={{ flex: 1 }}>
-          <T tur="kalin" style={{ color: "#c7d2fe" }}>Rüyalar ruhun mektubudur</T>
-          <T tur="soluk" style={{ fontSize: 11.5 }}>Ne kadar ayrıntılı anlatırsan, Cadı Falı o kadar derin okur.</T>
+          <T tur="kalin" style={{ color: renk.mavi }}>Rüyalar ruhun mektubudur</T>
+          <T tur="soluk" style={{ fontSize: 12 }}>Ne kadar ayrıntılı anlatırsan, Cadı Falı o kadar derin okur.</T>
         </View>
       </Kart>
       <T tur="kalin" style={{ marginTop: 14, marginBottom: 8 }}>Rüyanda ne gördün?</T>
       <TextInput value={ruya} onChangeText={setRuya} multiline maxLength={1500} placeholder="Bir denizin kenarındaydım…" placeholderTextColor={renk.cokSoluk} style={[s.girdi, { height: 150, textAlignVertical: "top", lineHeight: 20 }]} />
-      <T tur="soluk" style={{ textAlign: "right", fontSize: 10.5, marginTop: 4 }}>{ruya.length} / 1500</T>
+      <T tur="soluk" style={{ textAlign: "right", fontSize: 12, marginTop: 4 }}>{ruya.length} / 1500</T>
       <T tur="kalin" style={{ marginTop: 6, marginBottom: 8 }}>Rüyandaki semboller <Text style={{ color: renk.soluk }}>(dokunarak ekle)</Text></T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-        {SEMBOLLER.map((x) => <Hap key={x} yazi={x} renk="#a5b4fc" secili={semboller.includes(x)} onPress={() => degistir(x)} />)}
+        {SEMBOLLER.map((x) => <Hap key={x} yazi={x} renk={renk.mavi} secili={semboller.includes(x)} onPress={() => degistir(x)} />)}
       </View>
       <T tur="kalin" style={{ marginTop: 14, marginBottom: 8 }}>Rüyayı ne zaman gördün?</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>

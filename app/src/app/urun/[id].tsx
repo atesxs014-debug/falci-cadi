@@ -1,12 +1,12 @@
 import { router, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { Alert, Image, Pressable, ScrollView, Switch, Text, useWindowDimensions, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Ikon } from "@/components/Ikon";
 import { SatisOnayi, satisOnayiGovde, satisOnayiTamam } from "@/components/SatisOnayi";
-import { Baslik, Dugme, Ekran, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
-import { altinYaz } from "@/lib/magaza";
+import { Anahtar, Baslik, Dugme, Ekran, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
+import { altinYaz, tl } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
 import { enCokAltin, fonksiyon, indirimYuzde, supabase, type MistikUrun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
@@ -60,7 +60,7 @@ export default function UrunDetay() {
       <Baslik ust={m.kategori ? `CADI MAĞAZASI · ${m.kategori.toLocaleUpperCase("tr")}` : "CADI MAĞAZASI"} baslik={m.ad} />
       {fotolar.length > 0 ? (
         <View>
-          <ScrollView horizontal pagingEnabled {...SABIT_KAYDIRMA} style={{ borderRadius: 18 }}
+          <ScrollView horizontal pagingEnabled {...SABIT_KAYDIRMA} style={{ borderRadius: 20 }}
             onMomentumScrollEnd={(e) => setFoto(Math.round(e.nativeEvent.contentOffset.x / galeriGenislik))}>
             {fotolar.map((g) => <Image key={g} source={{ uri: g }} style={{ width: galeriGenislik, aspectRatio: 1 }} resizeMode="cover" />)}
           </ScrollView>
@@ -70,15 +70,15 @@ export default function UrunDetay() {
             </View>
           )}
         </View>
-      ) : <View style={{ width: "100%", aspectRatio: 1.4, borderRadius: 18, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><Ikon ad="isilti" boyut={64} renk={renk.altin} /></View>}
+      ) : <View style={{ width: "100%", aspectRatio: 1.4, borderRadius: 20, backgroundColor: renk.kutu, alignItems: "center", justifyContent: "center" }}><Ikon ad="isilti" boyut={64} renk={renk.altin} /></View>}
 
       <View style={{ flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", marginTop: 14 }}>
         <View style={{ flexDirection: "row", alignItems: "baseline", gap: 8 }}>
-          <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 24 }}>{fiyat.toLocaleString("tr-TR")} ₺</Text>
-          {yuzdeIndirim > 0 && <Text style={{ color: renk.soluk, fontFamily: yazi.normal, fontSize: 14, textDecorationLine: "line-through" }}>{Number(m.eski_fiyat).toLocaleString("tr-TR")} ₺</Text>}
+          <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 24 }}>{tl(fiyat)}</Text>
+          {yuzdeIndirim > 0 && <Text style={{ color: renk.soluk, fontFamily: yazi.normal, fontSize: 14, textDecorationLine: "line-through" }}>{tl(Number(m.eski_fiyat))}</Text>}
           {yuzdeIndirim > 0 && <Text style={{ color: renk.pembe, fontFamily: yazi.cokKalin, fontSize: 12 }}>%{yuzdeIndirim}</Text>}
         </View>
-        <T tur="soluk" style={{ fontSize: 11 }}>Kargo bedava{m.stok !== null && m.stok > 0 && m.stok <= 5 ? ` · son ${m.stok} adet` : ""}</T>
+        <T tur="soluk" style={{ fontSize: 12 }}>Kargo bedava{m.stok !== null && m.stok > 0 && m.stok <= 5 ? ` · son ${m.stok} adet` : ""}</T>
       </View>
       {m.aciklama && <T style={{ marginTop: 8, lineHeight: 21 }}>{m.aciklama}</T>}
 
@@ -87,28 +87,27 @@ export default function UrunDetay() {
           <AltinPara boyut={30} />
           <View style={{ flex: 1 }}>
             <T tur="kalin">Altınımla indirim al</T>
-            <T tur="soluk" style={{ fontSize: 11 }}>Fiyatın %{yuzde}'sine kadar · 1 Altın = 1 ₺ · bakiyen {altinYaz(bakiye)}</T>
+            <T tur="soluk" style={{ fontSize: 12 }}>Fiyatın %{yuzde}'sine kadar · 1 Altın = 1 ₺ · bakiyen {altinYaz(bakiye)}</T>
           </View>
-          <Switch value={altinKullan && bakiye > 0} disabled={bakiye <= 0} onValueChange={setAltinKullan}
-            trackColor={{ true: renk.altin, false: "#4b3570" }} thumbColor="#fff" />
+          <Anahtar etiket="Altınımla indirim al" deger={altinKullan && bakiye > 0} devreDisi={bakiye <= 0} degis={setAltinKullan} />
         </View>
         {bakiye <= 0 && (
-          <Pressable onPress={() => router.push("/kazan")}><T tur="altin" style={{ fontSize: 11.5, marginTop: 8 }}>Altının yok. Reklam, anket ve görevlerle kazan ›</T></Pressable>
+          <Pressable onPress={() => router.push("/kazan")}><T tur="altin" style={{ fontSize: 12, marginTop: 8 }}>Altının yok. Reklam, anket ve görevlerle kazan ›</T></Pressable>
         )}
       </Kart>
 
       <Kart style={{ marginTop: 10 }}>
-        <Satir sol="Ürün fiyatı" sag={`${fiyat.toLocaleString("tr-TR")} ₺`} />
-        {indirim > 0 && <Satir sol={`Altın indirimi (${indirim} Altın)`} sag={`−${indirim.toLocaleString("tr-TR")} ₺`} yesil />}
+        <Satir sol="Ürün fiyatı" sag={`${tl(fiyat)}`} />
+        {indirim > 0 && <Satir sol={`Altın indirimi (${indirim} Altın)`} sag={`−${tl(indirim)}`} yesil />}
         <Satir sol="Kargo" sag="Ücretsiz" />
         <View style={{ height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginVertical: 6 }} />
-        <Satir sol="Kartla ödenecek" sag={`${odenecek.toLocaleString("tr-TR")} ₺`} kalin />
+        <Satir sol="Kartla ödenecek" sag={`${tl(odenecek)}`} kalin />
       </Kart>
 
       {!tukendi && <SatisOnayi dijital={false} deger={onay} degis={setOnay} />}
-      <Dugme yazi={tukendi ? "Tükendi" : `Siparişi onayla ve öde · ${odenecek.toLocaleString("tr-TR")} ₺`} ikon="kilit" style={{ marginTop: 12 }}
+      <Dugme yazi={tukendi ? "Tükendi" : `Siparişi onayla ve öde · ${tl(odenecek)}`} ikon="kilit" style={{ marginTop: 12 }}
         onPress={ode} yukleniyor={bekle} devreDisi={tukendi || !satisOnayiTamam(onay, false)} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>
         Fiyata KDV ve kargo dâhildir; ek ücret yoktur. Siparişi onayladığında ödeme yükümlülüğü altına girersin.{"\n"}
         Teslimat adresin ve kart bilgin Shopier güvenli ödeme sayfasında alınır. En geç 30 gün içinde teslim edilir.{"\n"}
         Ödeme tamamlanmazsa kullandığın Altın hesabına geri döner.{"\n"}

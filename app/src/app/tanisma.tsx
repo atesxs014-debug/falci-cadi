@@ -49,7 +49,7 @@ export default function Tanisma() {
 
   const Bilgi = ({ b, d, r }: { b: string; d: string | null; r: string }) => (
     <View style={{ alignItems: "center", flex: 1 }}>
-      <T tur="soluk" style={{ fontSize: 10.5 }}>{b}</T>
+      <T tur="soluk" style={{ fontSize: 12 }}>{b}</T>
       <Text style={{ color: r, fontFamily: yazi.cokKalin, fontSize: 15 }}>{d ? `${d} ${BURC_SEMBOL[d] ?? ""}` : "—"}</Text>
     </View>
   );
@@ -58,10 +58,10 @@ export default function Tanisma() {
     <Ekran>
       <Baslik ust="TANIŞALIM" baslik="Seni Tanıyayım" geri={false} />
       <Kart altin style={{ flexDirection: "row", gap: 10, alignItems: "center", marginBottom: 14 }}>
-        <View style={{ width: 42, height: 42, borderRadius: 21, overflow: "hidden", borderWidth: 1.5, borderColor: renk.altin, backgroundColor: "#2a1050" }}>
+        <View style={{ width: 42, height: 42, borderRadius: 21, overflow: "hidden", borderWidth: 1.5, borderColor: renk.altin, backgroundColor: renk.kutu }}>
           <Cadi genislik={42} yuz />
         </View>
-        <T style={{ flex: 1, fontSize: 12.5, lineHeight: 18 }}>Yıldızların seni doğru anlatsın diye doğduğun anı bilmem lazım güzel ruh…</T>
+        <T style={{ flex: 1, fontSize: 13, lineHeight: 18 }}>Yıldızların seni doğru anlatsın diye doğduğun anı bilmem lazım güzel ruh…</T>
       </Kart>
       <Text style={s.etiket}>Adın</Text>
       <TextInput style={[s.girdi, { marginBottom: 10 }]} value={ad} onChangeText={setAd} placeholder="Adın" placeholderTextColor={renk.cokSoluk} />
@@ -76,12 +76,12 @@ export default function Tanisma() {
         <Kart style={{ flexDirection: "row", marginTop: 4, borderColor: "rgba(243,200,104,0.35)" }}>
           <Bilgi b="Güneş burcun" d={burclar.gunes} r={renk.altin} />
           <Bilgi b="Yükselenin" d={burclar.yukselen} r={renk.lila} />
-          <Bilgi b="Ay burcun" d={burclar.ay} r="#a5b4fc" />
+          <Bilgi b="Ay burcun" d={burclar.ay} r={renk.mavi} />
         </Kart>
       )}
       <Text style={[s.etiket, { marginTop: 10 }]}>Arkadaşının davet kodu (varsa)</Text>
       <TextInput style={s.girdi} value={davetKodu} onChangeText={setDavetKodu} autoCapitalize="characters" placeholder="CADI-XXXX" placeholderTextColor={renk.cokSoluk} />
-      <T tur="soluk" style={{ fontSize: 11, marginTop: 4 }}>İlk falına baktırınca ikinize de Altın hediye 🎁</T>
+      <T tur="soluk" style={{ fontSize: 12, marginTop: 4 }}>İlk falına baktırınca ikinize de Altın hediye 🎁</T>
       <Dugme yazi="Devam Et" style={{ marginTop: 14 }} onPress={kaydet} yukleniyor={bekle} devreDisi={!t || !ad.trim()} />
     </Ekran>
   );

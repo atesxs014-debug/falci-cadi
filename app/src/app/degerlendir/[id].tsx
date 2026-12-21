@@ -49,19 +49,19 @@ export default function Degerlendir() {
         <Kart>
           <View style={{ flexDirection: "row", gap: 4 }}>{[1, 2, 3, 4, 5].map((n) => <Ikon key={n} ad="yildiz" boyut={22} renk={onceki.puan >= n ? renk.altin : "rgba(255,255,255,0.18)"} />)}</View>
           <T style={{ marginTop: 8 }}>{onceki.yorum}</T>
-          <T tur="soluk" style={{ fontSize: 11, marginTop: 8 }}>Bu falı değerlendirdin, teşekkürler.</T>
+          <T tur="soluk" style={{ fontSize: 12, marginTop: 8 }}>Bu falı değerlendirdin, teşekkürler.</T>
         </Kart>
       ) : (
         <>
           <Kart>
-            <T tur="soluk" style={{ fontSize: 11.5 }}>
+            <T tur="soluk" style={{ fontSize: 12 }}>
               Bu fal sana nasıl geldi? Tuttu mu, yorum anlaşılır mıydı, eksik bulduğun bir şey var mı? Dürüst ol: puanın ödülü etkilemez, her değerlendirme {odul} Altın kazandırır (günlük sınır var).
             </T>
           </Kart>
           <Kart style={{ marginTop: 12, alignItems: "center" }}>
             <View style={{ flexDirection: "row", gap: 8 }}>
               {[1, 2, 3, 4, 5].map((n) => (
-                <Pressable key={n} onPress={() => setPuan(n)} hitSlop={6}>
+                <Pressable key={n} onPress={() => setPuan(n)} accessibilityRole="button" accessibilityLabel={`${n} yıldız`} hitSlop={6}>
                   <Ikon ad="yildiz" boyut={38} renk={puan >= n ? renk.altin : "rgba(255,255,255,0.18)"} />
                 </Pressable>
               ))}
@@ -70,7 +70,7 @@ export default function Degerlendir() {
           </Kart>
           <TextInput value={yorum} onChangeText={setYorum} multiline maxLength={1000} placeholder="Ne düşündüğünü birkaç cümleyle yaz…"
             placeholderTextColor={renk.cokSoluk} style={[s.girdi, { minHeight: 120, textAlignVertical: "top", marginTop: 12 }]} />
-          <T tur="soluk" style={{ fontSize: 10.5, marginTop: 4, textAlign: "right" }}>{yorum.trim().length}/{minHarf}+ harf</T>
+          <T tur="soluk" style={{ fontSize: 12, marginTop: 4, textAlign: "right" }}>{yorum.trim().length}/{minHarf}+ harf</T>
           <Dugme style={{ marginTop: 12 }} yazi="Gönder" onPress={gonder} yukleniyor={gonderiliyor} devreDisi={!puan || yorum.trim().length < minHarf} />
         </>
       )}

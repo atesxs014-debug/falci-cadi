@@ -1,8 +1,8 @@
 // Doğum bilgilerinden güneş, ay ve yükselen burcunu yaklaşık hesaplar (fal amaçlı, astronomik kesinlik iddiası yok).
 export const BURCLAR = ["Koç", "Boğa", "İkizler", "Yengeç", "Aslan", "Başak", "Terazi", "Akrep", "Yay", "Oğlak", "Kova", "Balık"] as const;
 export const BURC_SEMBOL: Record<string, string> = {
-  Koç: "♈", Boğa: "♉", İkizler: "♊", Yengeç: "♋", Aslan: "♌", Başak: "♍",
-  Terazi: "♎", Akrep: "♏", Yay: "♐", Oğlak: "♑", Kova: "♒", Balık: "♓",
+  Koç: "♈\uFE0E", Boğa: "♉\uFE0E", İkizler: "♊\uFE0E", Yengeç: "♋\uFE0E", Aslan: "♌\uFE0E", Başak: "♍\uFE0E",
+  Terazi: "♎\uFE0E", Akrep: "♏\uFE0E", Yay: "♐\uFE0E", Oğlak: "♑\uFE0E", Kova: "♒\uFE0E", Balık: "♓\uFE0E",
 };
 
 export const SEHIRLER: Record<string, [number, number]> = {

@@ -40,7 +40,7 @@ export function FalOdeme({ etiket, onGonder, gonderiliyor, hazir }: {
         )}
         {(profil?.altin ?? 0) >= fiyat ? (
           // Altın yetiyorsa tek dokunuşla 1 fal hakkı alınır ve fal hemen gönderilir.
-          <Dugme style={{ flex: 1 }} yazi={`${fiyat} Altınla Bak`} tur="cizgi" ikon="yildiz" yukleniyor={aliniyor || gonderiliyor} devreDisi={!hazir} onPress={async () => {
+          <Dugme style={{ flex: 1 }} yazi={`${fiyat} Altınla Bak`} tur="cizgi" ikon="simsek" yukleniyor={aliniyor || gonderiliyor} devreDisi={!hazir} onPress={async () => {
             setAliniyor(true);
             const tamam = await magazaAl("fal_1", yenile);
             setAliniyor(false);

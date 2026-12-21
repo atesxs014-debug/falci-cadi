@@ -1,5 +1,6 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { AppState } from "react-native";
 import { supabase, type Profil, type Urun } from "./supabase";
 
 type Ayarlar = {
@@ -39,10 +40,23 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
     setProfil(data as Profil | null);
   }, []);
 
+  // Fiyatlar ve kurallar: açılışta, giriş yapınca ve uygulamaya dönünce okunur; okunamazsa birkaç kez yeniden denenir.
+  const kullaniciNo = oturum?.user.id;
   useEffect(() => {
-    supabase.from("ayarlar").select("anahtar, deger").then(({ data }) => {
-      if (data) setAyarlar(Object.fromEntries(data.map((r) => [r.anahtar, r.deger])) as Ayarlar);
-    });
+    let iptal = false, zaman: ReturnType<typeof setTimeout> | undefined;
+    const oku = async (deneme = 0) => {
+      clearTimeout(zaman);
+      const { data } = await supabase.from("ayarlar").select("anahtar, deger");
+      if (iptal) return;
+      if (data?.length) setAyarlar(Object.fromEntries(data.map((r) => [r.anahtar, r.deger])) as Ayarlar);
+      else if (deneme < 4) zaman = setTimeout(() => oku(deneme + 1), 2000 * (deneme + 1));
+    };
+    oku();
+    const abone = AppState.addEventListener("change", (d) => { if (d === "active") oku(); });
+    return () => { iptal = true; clearTimeout(zaman); abone.remove(); };
+  }, [kullaniciNo]);
+
+  useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       setOturum(data.session);
       if (data.session) {

@@ -39,13 +39,13 @@ export function SesCalar({ falNo }: { falNo: string }) {
         <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
           <Ikon ad="ses" boyut={14} renk={renk.altin} />
           <T tur="kalin" style={{ fontSize: 12 }}>Cadı Falı’nın sesinden dinle</T>
-          {kilitli && <T tur="altin" style={{ fontSize: 10.5 }}>· Sırdaş’a özel</T>}
+          {kilitli && <T tur="altin" style={{ fontSize: 12 }}>· Sırdaş’a özel</T>}
         </View>
         <View style={{ height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.15)", marginTop: 7 }}>
           <View style={{ width: `${oran * 100}%`, height: "100%", borderRadius: 3, backgroundColor: renk.altin }} />
         </View>
       </View>
-      {adres && <T tur="soluk" style={{ fontSize: 11 }}>{dk(durum.currentTime)} / {dk(durum.duration || 0)}</T>}
+      {adres && <T tur="soluk" style={{ fontSize: 12 }}>{dk(durum.currentTime)} / {dk(durum.duration || 0)}</T>}
     </Kart>
   );
 }

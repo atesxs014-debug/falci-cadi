@@ -1,8 +1,7 @@
-import { Cinzel_700Bold } from "@expo-google-fonts/cinzel";
 import { Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold } from "@expo-google-fonts/poppins";
 import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
-import { router, Stack } from "expo-router";
+import { router, Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
 import mobileAds from "react-native-google-mobile-ads";
@@ -13,6 +12,7 @@ import { renk } from "@/lib/tema";
 
 function Gezinti() {
   const { oturum, profil, hazir } = useOturum();
+  const sifrede = usePathname() === "/sifre";
   const girisli = !!oturum;
   const onayli = !!profil?.yas_onay;
   const tanisti = !!profil?.dogum_tarihi;
@@ -39,11 +39,13 @@ function Gezinti() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profilNo]);
 
-  if (!hazir || (oturum && !profil)) return <Yukleniyor />;
+  if (!hazir || (oturum && !profil && !sifrede)) return <Yukleniyor />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: renk.arka }, animation: "fade" }}>
       {/* Paylaşılan fal linki: girişli ya da girişsiz herkes görebilir. */}
       <Stack.Screen name="f/[kod]" />
+      {/* E-postadaki şifre sıfırlama bağlantısı burayı açar. */}
+      <Stack.Screen name="sifre" />
       <Stack.Protected guard={!girisli}>
         <Stack.Screen name="giris" />
       </Stack.Protected>
@@ -80,7 +82,7 @@ function Gezinti() {
 }
 
 export default function Kok() {
-  const [fontlar] = useFonts({ Cinzel_700Bold, Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold });
+  const [fontlar] = useFonts({ CinzelTR_700Bold: require("../../assets/fontlar/CinzelTR_700Bold.ttf"), Poppins_400Regular, Poppins_500Medium, Poppins_600SemiBold, Poppins_700Bold, Poppins_800ExtraBold });
   useEffect(() => { mobileAds().initialize(); }, []);
   if (!fontlar) return <Yukleniyor />;
   return (

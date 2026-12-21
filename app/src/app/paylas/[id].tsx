@@ -13,7 +13,8 @@ import { supabase, type Fal } from "@/lib/supabase";
 /** Falı dışarıya paylaşır: link olarak (WhatsApp vb.) ya da hikâye kartı görseli olarak. */
 export default function Paylas() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { profil } = useOturum();
+  const { profil, ayarlar } = useOturum();
+  const davetci = ayarlar?.davet?.davetci_altin ?? 100, davetli = ayarlar?.davet?.davetli_altin ?? 100;
   const [fal, setFal] = useState<Fal | null>(null);
   const [kod, setKod] = useState<string | null>(null);
   const kart = useRef<React.ComponentRef<typeof View>>(null);
@@ -25,7 +26,7 @@ export default function Paylas() {
 
   const linkPaylas = async () => {
     if (!fal) return;
-    const mesaj = paylasimMetni(fal, kod, profil?.davet_kodu);
+    const mesaj = paylasimMetni(fal, kod, profil?.davet_kodu, davetli);
     try { await Share.share({ message: mesaj }); } catch {}
   };
 
@@ -46,9 +47,9 @@ export default function Paylas() {
       <Dugme yazi="Link Olarak Paylaş" ikon="paylas" style={{ marginTop: 16 }} onPress={linkPaylas} devreDisi={!fal} />
       <Dugme yazi="Hikâyende Paylaş (Görsel)" tur="cizgi" style={{ marginTop: 10 }} onPress={gorselPaylas} devreDisi={!fal} />
       <Kart style={{ marginTop: 12 }}>
-        <T tur="soluk" style={{ fontSize: 11.5, lineHeight: 17 }}>
+        <T tur="soluk" style={{ fontSize: 12, lineHeight: 17 }}>
           Linki açan kişi yalnızca falın özetini, puanlarını ve yorumdan kısa bir bölümü görür; fotoğrafların ve doğum bilgilerin paylaşılmaz.
-          Arkadaşın davet kodunla girip ilk falına baktırınca ikinize de 1 fal hakkı gelir.
+          Arkadaşın davet kodunla girip ilk falına baktırınca sen {davetci}, o {davetli} Altın kazanır.
         </T>
       </Kart>
     </Ekran>

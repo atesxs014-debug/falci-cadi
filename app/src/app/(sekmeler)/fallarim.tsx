@@ -42,7 +42,7 @@ export default function Fallarim() {
           <Ikon ad="grafik" boyut={26} renk={renk.altin} />
           <View>
             <T tur="kalin" style={{ fontSize: 13 }}>Fallarının <Text style={{ color: renk.altin }}>%{oran}</Text>’i çıktı!</T>
-            <T tur="soluk" style={{ fontSize: 11 }}>Son {isaretli.length} falından {isaretli.filter((f) => f.cikti).length}’i tuttu</T>
+            <T tur="soluk" style={{ fontSize: 12 }}>Son {isaretli.length} falından {isaretli.filter((f) => f.cikti).length}’i tuttu</T>
           </View>
         </Kart>
       )}
@@ -58,24 +58,32 @@ export default function Fallarim() {
                 {f.tur === "kahve" ? <Fincan genislik={32} /> : <Ikon ad={b.ikon} boyut={22} renk={b.renk} />}
               </View>
               <View style={{ flex: 1 }}>
-                <Text style={{ color: b.renk, fontFamily: yazi.cokKalin, fontSize: 13.5 }}>{b.ad}</Text>
-                <T tur="soluk" style={{ fontSize: 11 }}>{tarih}</T>
+                <Text style={{ color: b.renk, fontFamily: yazi.cokKalin, fontSize: 14 }}>{b.ad}</Text>
+                <T tur="soluk" style={{ fontSize: 12 }}>{tarih}</T>
               </View>
-              {!hazir && <T tur="soluk" style={{ fontSize: 11 }}>{f.durum === "hata" ? "Hata" : "Hazırlanıyor…"}</T>}
+              {!hazir && <T tur="soluk" style={{ fontSize: 12 }}>{f.durum === "hata" ? "Okunamadı" : "Hazırlanıyor…"}</T>}
             </View>
-            {hazir && f.ozet && <T style={{ fontSize: 12.3, marginTop: 8, lineHeight: 18 }}>{f.ozet}</T>}
+            {hazir && f.ozet && <T style={{ fontSize: 13, marginTop: 8, lineHeight: 18 }}>{f.ozet}</T>}
             {hazir && f.cikti === null && (
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: "rgba(255,255,255,0.08)" }}>
                 <T style={{ flex: 1, fontSize: 12 }}>Falın çıktı mı?</T>
                 <Pressable onPress={() => isaretle(f, true)} style={{ borderWidth: 1, borderColor: renk.yesil, backgroundColor: "rgba(74,222,128,0.13)", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 5 }}>
-                  <Text style={{ color: "#86efac", fontFamily: yazi.cokKalin, fontSize: 11.5 }}>Çıktı ✓</Text>
+                  <Text style={{ color: renk.yesilAcik, fontFamily: yazi.cokKalin, fontSize: 12 }}>Çıktı ✓</Text>
                 </Pressable>
                 <Pressable onPress={() => isaretle(f, false)} style={{ borderWidth: 1, borderColor: "rgba(255,255,255,0.2)", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 5 }}>
-                  <Text style={{ color: "#cbd5e1", fontFamily: yazi.cokKalin, fontSize: 11.5 }}>Henüz değil</Text>
+                  <Text style={{ color: renk.soluk, fontFamily: yazi.cokKalin, fontSize: 12 }}>Henüz değil</Text>
                 </Pressable>
               </View>
             )}
-            {f.cikti === true && <T style={{ color: "#86efac", fontSize: 11.5, marginTop: 8, fontFamily: yazi.cokKalin }}>✓ Çıktı dedin</T>}
+            {f.cikti === true && <T style={{ color: renk.yesilAcik, fontSize: 12, marginTop: 8, fontFamily: yazi.cokKalin }}>✓ Çıktı dedin</T>}
+            {hazir && f.cikti === false && (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 }}>
+                <T tur="soluk" style={{ flex: 1, fontSize: 12 }}>Henüz çıkmadı dedin</T>
+                <Pressable onPress={() => isaretle(f, true)} hitSlop={8} accessibilityRole="button">
+                  <Text style={{ color: renk.yesilAcik, fontFamily: yazi.cokKalin, fontSize: 12 }}>Artık çıktı ✓</Text>
+                </Pressable>
+              </View>
+            )}
           </Kart>
         );
       })}

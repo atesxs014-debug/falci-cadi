@@ -19,7 +19,7 @@ export default function AskUyumu() {
 
   const Kutu = ({ b, kim, r }: { b: string | null; kim: string; r: string }) => (
     <Kart style={{ flex: 1, alignItems: "center", borderColor: r + "77" }}>
-      <T tur="soluk" style={{ fontSize: 11 }}>{kim}</T>
+      <T tur="soluk" style={{ fontSize: 12 }}>{kim}</T>
       <Text style={{ fontSize: 34, color: r, marginVertical: 4 }}>{b ? BURC_SEMBOL[b] : "?"}</Text>
       <T tur="kalin">{b ?? "Seçilmedi"}</T>
     </Kart>
@@ -29,13 +29,13 @@ export default function AskUyumu() {
     <Ekran>
       <Baslik ust="AŞK & İLİŞKİ" baslik="Aşk Uyumu" />
       <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 14 }}>
-        <Kutu b={ben} kim="Sen" r="#f9a8d4" />
+        <Kutu b={ben} kim="Sen" r={renk.pembeAcik} />
         <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: renk.pembe, alignItems: "center", justifyContent: "center" }}>
           <Ikon ad="kalp" boyut={22} renk="#fff" />
         </View>
         <Kutu b={o} kim={onunAdi ?? "O"} r={renk.lila} />
       </View>
-      <Secim etiket="Senin burcun" deger={ben} secenekler={BURCLAR} onSec={setBen} ikon="isilti" ikonRenk="#f9a8d4" />
+      <Secim etiket="Senin burcun" deger={ben} secenekler={BURCLAR} onSec={setBen} ikon="isilti" ikonRenk={renk.pembeAcik} />
       <Secim etiket="Onun burcu" deger={o} secenekler={BURCLAR} onSec={setO} ikon="isilti" />
       <Secim etiket="Onun adının baş harfi (isteğe bağlı)" deger={onunAdi} secenekler={"ABCÇDEFGHIİJKLMNOÖPRSŞTUÜVYZ".split("")} onSec={setOnunAdi} ikon="kisi" />
       <Secim etiket="Aranızdaki ilişki" deger={iliski} secenekler={["Sevgiliyiz", "Evliyiz", "Hoşlanıyorum", "Eski sevgilim", "Yeni tanıştık"]} onSec={setIliski} ikon="kalp" ikonRenk={renk.pembe} />

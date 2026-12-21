@@ -20,5 +20,11 @@ export async function magazaAl(urun: string, yenile: () => Promise<void>): Promi
   return false;
 }
 
+/** Tutarı Türkçe biçimde yazar: 1.000 ₺, 12,50 ₺. */
+export const tl = (n?: number | string | null) => {
+  const s = Number(n ?? 0);
+  return `${s.toLocaleString("tr-TR", { minimumFractionDigits: Number.isInteger(s) ? 0 : 2, maximumFractionDigits: 2 })} ₺`;
+};
+
 /** Altın sayısını Türkçe biçimde yazar. */
 export const altinYaz = (n?: number | null) => `${(n ?? 0).toLocaleString("tr-TR")} Altın`;

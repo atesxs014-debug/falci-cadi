@@ -10,6 +10,8 @@ export type ReklamSonucu = "izlendi" | "yarida" | "yok";
 
 /** Son başarısız yüklemenin AdMob hata kodu (ör. "googleMobileAds/no-fill"); uyarıda gösterilir. */
 export let sonReklamHatasi = "";
+/** Reklam izlendi ama sunucu ödülü vermediyse nedeni (ör. günlük sınır); boşsa sorun yok. */
+export let odulHatasi = "";
 
 /** Tek bir reklam birimiyle ödüllü reklamı yükleyip gösterir. */
 function birimleGoster(birim: string, kullaniciNo: string, nonce: string, kisisel: boolean): Promise<ReklamSonucu> {
@@ -28,7 +30,7 @@ function birimleGoster(birim: string, kullaniciNo: string, nonce: string, kisise
     kapat.push(reklam.addAdEventListener(RewardedAdEventType.EARNED_REWARD, () => { odul = true; }));
     kapat.push(reklam.addAdEventListener(AdEventType.CLOSED, async () => {
       // Sunucu doğrulaması gecikirse diye ödülü uygulamadan da bildir (aynı nonce ile tekilleşir).
-      if (odul) await fonksiyon("reklam-izle", { nonce }).catch(() => {});
+      if (odul) await fonksiyon("reklam-izle", { nonce, platform: Platform.OS }).catch((e: Error) => { odulHatasi = e.message; });
       bitir(odul ? "izlendi" : "yarida");
     }));
     kapat.push(reklam.addAdEventListener(AdEventType.ERROR, (e) => {
@@ -51,12 +53,16 @@ export async function odulluReklamGoster(kullaniciNo: string, amac: "fal" | "soh
   // "s-" öneki sunucuya bu reklamın sohbet mesajı, "a-" öneki Altın için izlendiğini söyler.
   const nonce = () => `${amac === "sohbet" ? "s-" : amac === "altin" ? "a-" : ""}${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
   sonReklamHatasi = "";
+  odulHatasi = "";
   let sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce(), kisisel);
   // Doluluk anlık olabilir: bir kez daha dene.
   if (sonuc === "yok") sonuc = await birimleGoster(gercekBirim, kullaniciNo, nonce(), kisisel);
   if (sonuc === "yok" && testYedek && gercekBirim !== TestIds.REWARDED) sonuc = await birimleGoster(TestIds.REWARDED, kullaniciNo, nonce(), kisisel);
   return sonuc;
 }
+
+/** Reklam izlendiği halde ödül gelmediyse gösterilecek metin. */
+export const odulGelmediMetni = () => odulHatasi || "Ödülün henüz gelmedi, birkaç dakika içinde hesabına eklenir. Gelmezse Destek'ten bize yaz.";
 
 /** "Reklam yok" uyarısının metni (hata kodu küçük harflerle altta). */
 export const reklamYokMetni = () => `Şu an gösterilecek reklam yok, biraz sonra tekrar dene.${sonReklamHatasi ? `\n\n(${sonReklamHatasi})` : ""}`;

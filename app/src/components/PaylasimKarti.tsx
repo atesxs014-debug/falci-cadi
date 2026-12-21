@@ -15,7 +15,7 @@ export const PaylasimKarti = forwardRef<ComponentRef<typeof View>, { fal: Fal | 
   const kisaLink = link.replace(/^https?:\/\//, "");
   return (
     <View ref={ref} collapsable={false} style={{ aspectRatio: 9 / 16, borderRadius: 18, overflow: "hidden" }}>
-      <LinearGradient colors={["#6d28d9", "#3a1760", "#1a0b2e", "#0d0618"]} locations={[0, 0.3, 0.62, 1]} style={{ flex: 1, padding: 12 }}>
+      <LinearGradient colors={["#6d28d9", "#3a1760", "#1a0b2e", renk.arkaKoyu]} locations={[0, 0.3, 0.62, 1]} style={{ flex: 1, padding: 12 }}>
         <View style={{ flex: 1, borderWidth: 2, borderColor: renk.altin, borderRadius: 20, padding: 4 }}>
           <View style={{ flex: 1, borderWidth: 1, borderColor: "rgba(243,200,104,0.35)", borderRadius: 16, alignItems: "center", paddingHorizontal: 14, paddingTop: 14, paddingBottom: 10 }}>
             <Text style={{ fontFamily: yazi.baslik, color: renk.altin, fontSize: 17, letterSpacing: 2 }}>FALCI CADI</Text>
@@ -43,7 +43,7 @@ export const PaylasimKarti = forwardRef<ComponentRef<typeof View>, { fal: Fal | 
             )}
             <View style={{ marginTop: "auto", alignSelf: "stretch", flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: "rgba(13,6,24,0.55)", borderRadius: 14, padding: 8 }}>
               <View style={{ backgroundColor: "#fff", borderRadius: 8, padding: 5 }}>
-                <QRCode value={link} size={56} color="#2a1446" backgroundColor="#fff" />
+                <QRCode value={link} size={56} color={renk.kutu} backgroundColor="#fff" />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin, fontSize: 11.5 }}>Falımın devamı ➜</Text>

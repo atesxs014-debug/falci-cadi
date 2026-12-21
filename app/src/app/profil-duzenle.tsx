@@ -17,14 +17,19 @@ export default function ProfilDuzenle() {
   const [sehir, setSehir] = useState<string | null>(profil?.dogum_yeri ?? "İstanbul");
   const [iliski, setIliski] = useState<string | null>(profil?.iliski ?? null);
 
+  const [bekle, setBekle] = useState(false);
+
   const kaydet = async () => {
     const t = tarihCoz(tarih);
     if (!profil || !t) return Alert.alert("Profil", "Doğum tarihini GG.AA.YYYY biçiminde yaz.");
     const sa = /^\d{1,2}:\d{2}$/.test(saat) ? saat : null;
-    await supabase.from("profiller").update({
+    setBekle(true);
+    const { error } = await supabase.from("profiller").update({
       ad: ad.trim(), dogum_tarihi: t.toLocaleDateString("en-CA"), dogum_saati: sa, dogum_yeri: sehir, iliski,
       gunes_burcu: gunesBurcu(t), ay_burcu: ayBurcu(t, sa), yukselen: yukselen(t, sa, sehir),
     }).eq("id", profil.id);
+    setBekle(false);
+    if (error) return Alert.alert("Profil", "Kaydedilemedi, tekrar dener misin?");
     await yenile();
     router.back();
   };
@@ -40,7 +45,7 @@ export default function ProfilDuzenle() {
       <TextInput style={[s.girdi, { marginBottom: 10 }]} value={saat} onChangeText={setSaat} keyboardType="numbers-and-punctuation" placeholderTextColor={renk.cokSoluk} placeholder="09:30" />
       <Secim etiket="Doğum yerin" deger={sehir} secenekler={Object.keys(SEHIRLER)} onSec={setSehir} ikon="dunya" />
       <Secim etiket="İlişki durumun" deger={iliski} secenekler={["Bekar", "Sevgilim var", "Nişanlı", "Evli", "Boşanmış", "Karışık"]} onSec={setIliski} ikon="kalp" ikonRenk={renk.pembe} />
-      <Dugme yazi="Kaydet" style={{ marginTop: 10 }} onPress={kaydet} />
+      <Dugme yazi="Kaydet" style={{ marginTop: 10 }} onPress={kaydet} yukleniyor={bekle} devreDisi={!ad.trim()} />
     </Ekran>
   );
 }
