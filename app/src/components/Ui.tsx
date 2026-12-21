@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { renk, yazi } from "@/lib/tema";
 import { Ikon, type IkonAdi } from "./Ikon";
@@ -39,13 +39,13 @@ export function Baslik({ ust, baslik, geri = true, sag }: { ust?: string; baslik
   return (
     <View style={s.baslikSatir}>
       {geri && (
-        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={s.ikonKutu} hitSlop={8}>
+        <Pressable onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} style={s.ikonKutu} hitSlop={8} accessibilityRole="button" accessibilityLabel="Geri">
           <Ikon ad="geri" boyut={20} renk="#fff" />
         </Pressable>
       )}
       <View style={{ flex: 1 }}>
         {ust && <Text style={s.ust}>{ust}</Text>}
-        <Text style={s.baslik}>{baslik}</Text>
+        <Text style={s.baslik} accessibilityRole="header">{baslik}</Text>
       </View>
       {sag}
     </View>
@@ -53,14 +53,16 @@ export function Baslik({ ust, baslik, geri = true, sag }: { ust?: string; baslik
 }
 
 export function Kart({ children, style, altin, onPress, dis }: { children: ReactNode; style?: StyleProp<ViewStyle>; altin?: boolean; onPress?: () => void; dis?: StyleProp<ViewStyle> }) {
+  // style.backgroundColor verilirse degrade o renkten başlar (yoksa renk degradenin altında kalıp görünmez).
+  const { backgroundColor: zemin, ...kalan } = StyleSheet.flatten(style) ?? {};
   const ic = (
-    <LinearGradient colors={["rgba(43,21,72,0.95)", "rgba(25,12,44,0.85)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-      style={[s.kart, altin && { borderColor: "rgba(217,164,65,0.45)" }, dis ? { flex: 1 } : null, style]}>
+    <LinearGradient colors={[zemin ?? "rgba(43,21,72,0.95)", "rgba(25,12,44,0.85)"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+      style={[s.kart, altin && { borderColor: "rgba(217,164,65,0.45)" }, dis ? { flex: 1 } : null, kalan]}>
       {children}
     </LinearGradient>
   );
   // dis: kartın satır/ızgara içindeki yerleşimi (ör. eşit genişlik). Basılabilir kartta Pressable'a uygulanır.
-  if (onPress) return <Pressable onPress={onPress} style={dis}>{ic}</Pressable>;
+  if (onPress) return <Pressable onPress={onPress} style={dis} accessibilityRole="button">{ic}</Pressable>;
   return dis ? <View style={dis}>{ic}</View> : ic;
 }
 
@@ -69,11 +71,11 @@ export function Dugme({ yazi: metin, onPress, tur = "altin", ikon, yukleniyor, d
   yazi: string; onPress?: () => void; tur?: DugmeTuru; ikon?: IkonAdi; yukleniyor?: boolean; devreDisi?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const renkler: Record<DugmeTuru, [string, string]> = {
-    altin: [renk.altinAcik, renk.altinKoyu], mor: ["#b77cff", "#7c3aed"], cizgi: ["rgba(42,20,70,0.5)", "rgba(42,20,70,0.5)"],
+    altin: [renk.altinAcik, renk.altinKoyu], mor: [renk.morDugme, renk.morKoyu], cizgi: ["rgba(42,20,70,0.5)", "rgba(42,20,70,0.5)"],
   };
   const yaziRengi = tur === "altin" ? renk.yazi : "#fff";
   return (
-    <Pressable onPress={onPress} disabled={devreDisi || yukleniyor} style={[{ opacity: devreDisi ? 0.5 : 1 }, style]}>
+    <Pressable onPress={onPress} disabled={devreDisi || yukleniyor} accessibilityRole="button" accessibilityLabel={metin} accessibilityState={{ disabled: !!devreDisi, busy: !!yukleniyor }} style={[{ opacity: devreDisi ? 0.5 : 1 }, style]}>
       <LinearGradient colors={renkler[tur]} start={{ x: 0, y: 0 }} end={tur === "mor" ? { x: 1, y: 0 } : { x: 0, y: 1 }}
         style={[s.dugme, tur === "cizgi" && { borderWidth: 1.5, borderColor: "rgba(183,124,255,0.55)" }]}>
         {yukleniyor ? <ActivityIndicator color={yaziRengi} /> : (
@@ -89,7 +91,7 @@ export function Dugme({ yazi: metin, onPress, tur = "altin", ikon, yukleniyor, d
 
 export function Hap({ yazi: metin, secili, onPress, renk: r = renk.altin }: { yazi: string; secili?: boolean; onPress?: () => void; renk?: string }) {
   return (
-    <Pressable onPress={onPress} style={[s.hap, secili && { backgroundColor: r + "26", borderColor: r }]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!secili }} style={[s.hap, secili && { backgroundColor: r + "26", borderColor: r }]}>
       <Text style={[s.hapYazi, secili && { color: r }]}>{metin}</Text>
     </Pressable>
   );
@@ -97,13 +99,19 @@ export function Hap({ yazi: metin, secili, onPress, renk: r = renk.altin }: { ya
 
 export function T({ children, style, tur = "normal" }: { children: ReactNode; style?: StyleProp<TextStyle>; tur?: "normal" | "soluk" | "kalin" | "altin" | "baslik" }) {
   const st: Record<string, TextStyle> = {
-    normal: { color: renk.metin, fontFamily: yazi.normal, fontSize: 13.5 },
-    soluk: { color: renk.soluk, fontFamily: yazi.normal, fontSize: 12.5 },
+    normal: { color: renk.metin, fontFamily: yazi.normal, fontSize: 14 },
+    soluk: { color: renk.soluk, fontFamily: yazi.normal, fontSize: 13 },
     kalin: { color: renk.metin, fontFamily: yazi.cokKalin, fontSize: 14 },
     altin: { color: renk.altin, fontFamily: yazi.cokKalin, fontSize: 14 },
     baslik: { color: "#fff", fontFamily: yazi.baslik, fontSize: 20 },
   };
   return <Text style={[st[tur], style]}>{children}</Text>;
+}
+
+/** Uygulamadaki bütün açma kapama anahtarları aynı görünsün. */
+export function Anahtar({ deger, degis, devreDisi, etiket }: { deger: boolean; degis: (v: boolean) => void; devreDisi?: boolean; etiket: string }) {
+  return <Switch value={deger} onValueChange={degis} disabled={devreDisi} accessibilityLabel={etiket}
+    trackColor={{ true: renk.altinKoyu, false: "#4b3570" }} thumbColor="#fff" ios_backgroundColor="#4b3570" {...({ activeThumbColor: "#fff" } as object)} />;
 }
 
 export function Yukleniyor() {
@@ -117,14 +125,14 @@ export function Yukleniyor() {
 export const s = StyleSheet.create({
   baslikSatir: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 14 },
   ikonKutu: { width: 38, height: 38, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.06)", borderWidth: 1, borderColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" },
-  ust: { color: "#e48aff", fontFamily: yazi.cokKalin, fontSize: 10.5, letterSpacing: 2.5 },
+  ust: { color: renk.ust, fontFamily: yazi.cokKalin, fontSize: 12, letterSpacing: 2.5 },
   baslik: { color: "#fff", fontFamily: yazi.baslik, fontSize: 22 },
   kart: { borderRadius: 20, borderWidth: 1, borderColor: renk.kenar, padding: 14 },
   dugme: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 30, paddingVertical: 13, paddingHorizontal: 16 },
-  dugmeYazi: { fontFamily: yazi.cokKalin, fontSize: 14.5, letterSpacing: 0.3 },
+  dugmeYazi: { fontFamily: yazi.cokKalin, fontSize: 15, letterSpacing: 0.3 },
   hap: { paddingVertical: 6, paddingHorizontal: 12, borderRadius: 20, borderWidth: 1, borderColor: "rgba(255,255,255,0.14)", backgroundColor: "rgba(255,255,255,0.07)" },
   hapYazi: { color: renk.metin, fontFamily: yazi.kalin, fontSize: 12 },
   satir: { flexDirection: "row", gap: 10 },
-  girdi: { backgroundColor: "rgba(43,21,72,0.9)", borderWidth: 1, borderColor: renk.kenar, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 12, color: renk.metin, fontFamily: yazi.orta, fontSize: 14 },
-  etiket: { color: renk.soluk, fontFamily: yazi.normal, fontSize: 11.5, marginBottom: 5, marginLeft: 4 },
+  girdi: { minWidth: 0, backgroundColor: "rgba(43,21,72,0.9)", borderWidth: 1, borderColor: renk.kenar, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, color: renk.metin, fontFamily: yazi.orta, fontSize: 14 },
+  etiket: { color: renk.soluk, fontFamily: yazi.normal, fontSize: 12, marginBottom: 5, marginLeft: 4 },
 });

@@ -29,14 +29,14 @@ export default function ElFali() {
     <Ekran>
       <Baslik ust="EL FALI" baslik="Avucunu Göster" />
       <Pressable onPress={async () => { const u = await fotoSec("kamera"); if (u) setFoto(u); }}
-        style={{ height: 340, borderRadius: 24, overflow: "hidden", borderWidth: 1, borderColor: "rgba(243,200,104,0.35)", backgroundColor: "#1d120c", alignItems: "center", justifyContent: "center" }}>
+        accessibilityRole="button" accessibilityLabel="Avuç fotoğrafı çek" style={{ height: 340, borderRadius: 20, overflow: "hidden", borderWidth: 1, borderColor: "rgba(243,200,104,0.35)", backgroundColor: renk.kutu, alignItems: "center", justifyContent: "center" }}>
         {foto ? <Image source={{ uri: foto }} style={{ width: "100%", height: "100%" }} /> : (
           <>
             <Svg width={190} height={247} viewBox="0 0 200 260">
               <Path d="M60 250 L60 150 L40 110 C34 98 48 90 56 100 L72 125 L72 50 C72 38 90 38 90 50 L90 115 L92 30 C92 18 110 18 110 30 L110 115 L114 40 C114 28 132 28 132 40 L130 120 L136 65 C136 54 153 54 152 66 L148 160 C146 200 130 230 130 250" fill="none" stroke={renk.altin} strokeWidth={3} strokeDasharray="8 6" />
             </Svg>
             <View style={{ position: "absolute", top: 12, backgroundColor: "rgba(0,0,0,0.5)", borderRadius: 20, paddingHorizontal: 12, paddingVertical: 4 }}>
-              <T style={{ fontSize: 11.5 }}>{el} elini çizginin içine yerleştir, dokun</T>
+              <T style={{ fontSize: 12 }}>{el} elini çizginin içine yerleştir, dokun</T>
             </View>
           </>
         )}
@@ -50,7 +50,7 @@ export default function ElFali() {
         {([["isilti", "Aydınlık ortam"], ["el", "Avuç açık, düz"], ["goz", "Net, yakından"]] as [IkonAdi, string][]).map(([i, t]) => (
           <Kart key={t} style={{ flex: 1, alignItems: "center", padding: 10 }}>
             <Ikon ad={i} boyut={20} renk={renk.altin} />
-            <T style={{ fontSize: 10.5, marginTop: 4, color: "#d8c8f0" }}>{t}</T>
+            <T style={{ fontSize: 12, marginTop: 4, color: renk.metin }}>{t}</T>
           </Kart>
         ))}
       </View>

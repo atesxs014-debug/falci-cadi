@@ -48,13 +48,13 @@ function Bekleme({ fal, simdi }: { fal: Fal; simdi: number }) {
         {adimlar.map((a, i) => (
           <View key={a} style={{ flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 9 }}>
             <View style={{ width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", backgroundColor: i < aktif ? renk.yesil : "transparent", borderWidth: i < aktif ? 0 : 2, borderColor: i === aktif ? renk.altin : "rgba(255,255,255,0.2)" }}>
-              {i < aktif && <Ikon ad="tik" boyut={12} renk="#0d0618" />}
+              {i < aktif && <Ikon ad="tik" boyut={12} renk={renk.arkaKoyu} />}
             </View>
-            <T style={{ color: i > aktif ? renk.cokSoluk : renk.metin, fontSize: 12.5 }}>{a}</T>
+            <T style={{ color: i > aktif ? renk.cokSoluk : renk.metin, fontSize: 13 }}>{a}</T>
           </View>
         ))}
       </Kart>
-      <T tur="soluk" style={{ fontSize: 11, marginTop: 12, textAlign: "center" }}>Uygulamayı kapatabilirsin, falın hazır olunca bildirim göndereceğiz.</T>
+      <T tur="soluk" style={{ fontSize: 12, marginTop: 12, textAlign: "center" }}>Uygulamayı kapatabilirsin, falın hazır olunca bildirim göndereceğiz.</T>
     </View>
   );
 }
@@ -65,7 +65,7 @@ function Yorum({ metin }: { metin: string }) {
       {metin.split("\n").filter((x) => x.trim()).map((satir, i) => satir.startsWith("## ") ? (
         <Text key={i} style={{ color: renk.altin, fontFamily: yazi.baslik, fontSize: 15, marginTop: i ? 12 : 0, marginBottom: 4 }}>{satir.slice(3)}</Text>
       ) : (
-        <T key={i} style={{ lineHeight: 21, fontSize: 13.3, marginBottom: 6 }}>{satir.replace(/\*\*/g, "")}</T>
+        <T key={i} style={{ lineHeight: 21, fontSize: 14, marginBottom: 6 }}>{satir.replace(/\*\*/g, "")}</T>
       ))}
     </Kart>
   );
@@ -98,14 +98,14 @@ export default function FalSonucu() {
 
   return (
     <Ekran>
-      <Baslik ust={hazir ? "FALIN HAZIR ✦" : "FALIN HAZIRLANIYOR"} baslik={`${b.ad}${hazir ? " Yorumu" : ""}`}
-        sag={hazir ? <Pressable onPress={() => router.push(`/paylas/${fal.id}`)} style={s.ikonKutu} hitSlop={8}><Ikon ad="paylas" boyut={18} renk="#fff" /></Pressable> : undefined} />
+      <Baslik ust={hazir ? "FALIN HAZIR ✦" : fal.durum === "hata" ? "FALIN OKUNAMADI" : "FALIN HAZIRLANIYOR"} baslik={`${b.ad}${hazir ? " Yorumu" : ""}`}
+        sag={hazir ? <Pressable onPress={() => router.push(`/paylas/${fal.id}`)} style={s.ikonKutu} hitSlop={8} accessibilityRole="button" accessibilityLabel="Falını paylaş"><Ikon ad="paylas" boyut={18} renk="#fff" /></Pressable> : undefined} />
       {fal.tur === "tarot" && kartlar.length > 0 && (
         <View style={{ flexDirection: "row", justifyContent: "center", gap: 10, marginBottom: 10 }}>
           {kartlar.map((k) => (
             <View key={k.konum} style={{ alignItems: "center" }}>
               <TarotKart genislik={96} ad={k.kart} id={k.id} ters={k.ters} />
-              <T tur="soluk" style={{ fontSize: 11, marginTop: 4 }}>{k.konum.toLocaleUpperCase("tr")}{k.ters ? " · ters" : ""}</T>
+              <T tur="soluk" style={{ fontSize: 12, marginTop: 4 }}>{k.konum.toLocaleUpperCase("tr")}{k.ters ? " · ters" : ""}</T>
             </View>
           ))}
         </View>
@@ -120,21 +120,21 @@ export default function FalSonucu() {
         <Bekleme fal={fal} simdi={simdi} />
       ) : (
         <>
-          <Kart altin style={{ flexDirection: "row", gap: 12, alignItems: "center", backgroundColor: "#3b1569" }}>
-            <View style={{ width: 60, height: 60, borderRadius: 30, overflow: "hidden", borderWidth: 2, borderColor: renk.altin, backgroundColor: "#2a1050" }}>
+          <Kart altin style={{ flexDirection: "row", gap: 12, alignItems: "center", backgroundColor: renk.zeminFal }}>
+            <View style={{ width: 60, height: 60, borderRadius: 30, overflow: "hidden", borderWidth: 2, borderColor: renk.altin, backgroundColor: renk.kutu }}>
               <Cadi genislik={60} yuz />
             </View>
             <View style={{ flex: 1 }}>
               <T tur="altin" style={{ fontSize: 15 }}>Cadı Falı {fal.tur === "kahve" ? "fincanına baktı" : fal.tur === "el" ? "avucunu okudu" : "fısıldıyor"}</T>
-              <T tur="soluk" style={{ fontSize: 11.5 }}>{new Date(fal.hazir_olma_zamani).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</T>
+              <T tur="soluk" style={{ fontSize: 12 }}>{new Date(fal.hazir_olma_zamani).toLocaleString("tr-TR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}</T>
             </View>
           </Kart>
           {fal.puanlar && (
             <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
-              {([["kalp", "Aşk", fal.puanlar.ask, renk.pembe], ["yildiz", "Kariyer", fal.puanlar.kariyer, renk.altin], ["isilti", "Sağlık", fal.puanlar.saglik, renk.yesil], ["ay", "Kısmet", fal.puanlar.kismet, renk.lila]] as [IkonAdi, string, number, string][]).map(([i, a, v, r]) => (
+              {([["kalp", "Aşk", fal.puanlar.ask, renk.pembe], ["canta", "Kariyer", fal.puanlar.kariyer, renk.altin], ["isilti", "Sağlık", fal.puanlar.saglik, renk.yesil], ["ay", "Kısmet", fal.puanlar.kismet, renk.lila]] as [IkonAdi, string, number, string][]).map(([i, a, v, r]) => (
                 <Kart key={a} style={{ flex: 1, alignItems: "center", padding: 10 }}>
                   <Ikon ad={i} boyut={20} renk={r} />
-                  <T tur="soluk" style={{ fontSize: 10.5, marginTop: 3 }}>{a}</T>
+                  <T tur="soluk" style={{ fontSize: 12, marginTop: 3 }}>{a}</T>
                   <Text style={{ color: r, fontFamily: yazi.siyah, fontSize: 14 }}>%{v}</Text>
                 </Kart>
               ))}
@@ -143,14 +143,14 @@ export default function FalSonucu() {
           {ayarlar?.ses?.acik === 1 && <SesCalar falNo={fal.id} />}
           {fal.yorum && <Yorum metin={fal.yorum} />}
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="kalp" onPress={() => router.push({ pathname: "/sohbet", params: { fal: fal.id } })} />
+            <Dugme style={{ flex: 1 }} yazi="Sohbete Sor" tur="cizgi" ikon="sohbet" onPress={() => router.push({ pathname: "/sohbet", params: { fal: fal.id } })} />
             <Dugme style={{ flex: 1 }} yazi="Falını Paylaş" ikon="paylas" onPress={() => router.push(`/paylas/${fal.id}`)} />
           </View>
           <Pressable onPress={() => router.push(`/degerlendir/${fal.id}`)} style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, marginTop: 14 }}>
             <Ikon ad="yildiz" boyut={15} renk={renk.altin} />
-            <T tur="altin" style={{ fontSize: 12.5 }}>Bu falı değerlendir, Altın kazan</T>
+            <T tur="altin" style={{ fontSize: 13 }}>Bu falı değerlendir, Altın kazan</T>
           </Pressable>
-          <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 12 }}>Fallar eğlence amaçlıdır.</T>
+          <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 12 }}>Fallar eğlence amaçlıdır.</T>
         </>
       )}
     </Ekran>

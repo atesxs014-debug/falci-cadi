@@ -14,7 +14,7 @@ import { renk, yazi } from "@/lib/tema";
 
 function Kutu({ secili, onPress, children }: { secili: boolean; onPress: () => void; children: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={{ flexDirection: "row", gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.06)" }}>
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: secili }} style={{ flexDirection: "row", gap: 12, paddingVertical: 11, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.06)" }}>
       <View style={{ width: 22, height: 22, borderRadius: 6, alignItems: "center", justifyContent: "center", backgroundColor: secili ? renk.altin : "transparent", borderWidth: secili ? 0 : 1.5, borderColor: renk.mor }}>
         {secili && <Ikon ad="tik" boyut={14} renk={renk.yazi} />}
       </View>
@@ -33,7 +33,7 @@ export default function Onay() {
   const [reklam, setReklam] = useState(false);
   const [bekle, setBekle] = useState(false);
   const link = (yol: string) => () => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/${yol}`);
-  const metin = { color: renk.metin, fontFamily: yazi.normal, fontSize: 12.5, lineHeight: 18 };
+  const metin = { color: renk.metin, fontFamily: yazi.normal, fontSize: 13, lineHeight: 18 };
   const altin = { color: renk.altin, fontFamily: yazi.cokKalin };
 
   return (
@@ -63,7 +63,7 @@ export default function Onay() {
       </Kart>
       <Kart style={{ marginTop: 10, flexDirection: "row", gap: 10, alignItems: "center", paddingVertical: 10 }}>
         <Ikon ad="isilti" boyut={18} renk={renk.altin} />
-        <T tur="soluk" style={{ flex: 1, fontSize: 11.5 }}>Fallar ve yorumlar eğlence amaçlıdır; kesinlik içermez.</T>
+        <T tur="soluk" style={{ flex: 1, fontSize: 12 }}>Fallar ve yorumlar eğlence amaçlıdır; kesinlik içermez.</T>
       </Kart>
       <Dugme yazi="Devam Et" style={{ marginTop: 16 }} devreDisi={!(yas && kvkk && kosul)} yukleniyor={bekle} onPress={async () => {
         if (!profil) return;

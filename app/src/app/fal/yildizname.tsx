@@ -15,11 +15,11 @@ export default function Yildizname() {
   return (
     <Ekran>
       <Baslik ust="YILDIZNAME" baslik="Yıldızını Öğren" />
-      <Kart style={{ flexDirection: "row", gap: 14, alignItems: "center", backgroundColor: "#3a2a10", borderColor: "rgba(253,230,138,0.4)" }}>
-        <Ikon ad="yildiz" boyut={50} renk="#fde68a" />
+      <Kart style={{ flexDirection: "row", gap: 14, alignItems: "center", backgroundColor: renk.zeminYildiz, borderColor: "rgba(253,230,138,0.4)" }}>
+        <Ikon ad="yildiz" boyut={50} renk={renk.sari} />
         <View style={{ flex: 1 }}>
-          <T tur="kalin" style={{ color: "#fde68a" }}>Ebced hesabıyla yıldızın</T>
-          <T tur="soluk" style={{ fontSize: 11.5 }}>Adın ve annenin adıyla hangi yıldızın altında doğduğunu bulalım.</T>
+          <T tur="kalin" style={{ color: renk.sari }}>Ebced hesabıyla yıldızın</T>
+          <T tur="soluk" style={{ fontSize: 12 }}>Adın ve annenin adıyla hangi yıldızın altında doğduğunu bulalım.</T>
         </View>
       </Kart>
       <View style={{ height: 14 }} />
@@ -27,7 +27,7 @@ export default function Yildizname() {
       <TextInput value={ad} onChangeText={setAd} style={[s.girdi, { marginBottom: 10 }]} placeholderTextColor={renk.cokSoluk} />
       <Text style={s.etiket}>Annenin adı</Text>
       <TextInput value={anne} onChangeText={setAnne} style={[s.girdi, { marginBottom: 10 }]} placeholder="Annenin adı" placeholderTextColor={renk.cokSoluk} />
-      <T tur="soluk" style={{ fontSize: 11.5 }}>Doğum tarihin profilinden alınır: {profil?.dogum_tarihi ? new Date(profil.dogum_tarihi).toLocaleDateString("tr-TR") : "—"}</T>
+      <T tur="soluk" style={{ fontSize: 12 }}>Doğum tarihin profilinden alınır: {profil?.dogum_tarihi ? new Date(profil.dogum_tarihi).toLocaleDateString("tr-TR") : "—"}</T>
       <FalOdeme etiket="Yıldıznamemi Aç" hazir={ad.trim().length > 1 && anne.trim().length > 1} gonderiliyor={gonderiliyor}
         onGonder={(odeme) => gonder("yildizname", { ad: ad.trim(), anne_adi: anne.trim(), dogum_tarihi: profil?.dogum_tarihi }, [], odeme)} />
     </Ekran>

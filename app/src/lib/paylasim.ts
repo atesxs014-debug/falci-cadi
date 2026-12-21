@@ -23,13 +23,13 @@ export function kisaYorum(yorum: string | null | undefined, sinir = 170) {
  * ayrıca "uygulamayı indir" linki eklenmez. Link "https://" olmadan yazılır (WhatsApp, Telegram, iMessage
  * yine tıklanabilir yapar), böylece mesajda daha kısa görünür.
  */
-export function paylasimMetni(fal: Fal, kod: string | null, davetKodu?: string) {
+export function paylasimMetni(fal: Fal, kod: string | null, davetKodu?: string, davetliAltin = 100) {
   const tur = TUR_BILGI[fal.tur].ad;
   const satirlar = [
     `🔮 Falcı Cadı ${tur.toLocaleLowerCase("tr")} falıma baktı…`,
     fal.ozet ? `✨ “${fal.ozet}”` : null,
     `👉 ${kisaLink(kod ? falLinki(kod) : uygulamaLinki(davetKodu))}`,
-    davetKodu ? `🎁 Davet kodum ${davetKodu}, ilk falında ikimize de 1 fal hediye!` : null,
+    davetKodu ? `🎁 Davet kodum ${davetKodu}, ilk falında sana ${davetliAltin} Altın hediye!` : null,
   ];
   return satirlar.filter(Boolean).join("\n");
 }

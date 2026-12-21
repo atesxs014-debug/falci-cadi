@@ -19,7 +19,7 @@ type PaylasilanFal = {
 /** Paylaşılan fal linki (falcicadi://f/{kod}) uygulamada bu ekranı açar. Giriş gerekmez. */
 export default function PaylasilanFalEkrani() {
   const { kod } = useLocalSearchParams<{ kod: string }>();
-  const { oturum, profil } = useOturum();
+  const { oturum, profil, ayarlar } = useOturum();
   const [fal, setFal] = useState<PaylasilanFal | null | undefined>(undefined);
 
   useEffect(() => {
@@ -46,14 +46,14 @@ export default function PaylasilanFalEkrani() {
       {!fal ? (
         <Kart><T tur="soluk">Bu fal kaldırılmış ya da link eksik olabilir. Ama senin falın seni bekliyor!</T></Kart>
       ) : (
-        <Kart altin style={{ alignItems: "center", backgroundColor: "#3b1569" }}>
+        <Kart altin style={{ alignItems: "center", backgroundColor: renk.zeminFal }}>
           <Cadi genislik={110} />
-          {!!fal.ozet && <Text style={{ fontFamily: yazi.baslik, color: "#fff", fontSize: 19, textAlign: "center", marginTop: 8 }}>“{fal.ozet}”</Text>}
+          {!!fal.ozet && <Text style={{ fontFamily: yazi.baslik, color: "#fff", fontSize: 20, textAlign: "center", marginTop: 8 }}>“{fal.ozet}”</Text>}
           {!!fal.kartlar?.length && (
             <View style={{ flexDirection: "row", gap: 8, marginTop: 10 }}>
               {fal.kartlar.map((k) => (
-                <View key={k.konum} style={{ flex: 1, alignItems: "center", borderWidth: 1, borderColor: renk.altin, borderRadius: 10, padding: 6 }}>
-                  <T tur="soluk" style={{ fontSize: 10 }}>{k.konum.toLocaleUpperCase("tr")}{k.ters ? " · TERS" : ""}</T>
+                <View key={k.konum} style={{ flex: 1, alignItems: "center", borderWidth: 1, borderColor: renk.altin, borderRadius: 12, padding: 6 }}>
+                  <T tur="soluk" style={{ fontSize: 11 }}>{k.konum.toLocaleUpperCase("tr")}{k.ters ? " · TERS" : ""}</T>
                   <T tur="altin" style={{ fontSize: 12, textAlign: "center" }}>{k.kart}</T>
                 </View>
               ))}
@@ -65,18 +65,18 @@ export default function PaylasilanFalEkrani() {
               {([["Aşk", fal.puanlar.ask, renk.pembe], ["Kariyer", fal.puanlar.kariyer, renk.altin], ["Kısmet", fal.puanlar.kismet, renk.lila]] as const).map(([a, v, r]) => (
                 <View key={a} style={{ alignItems: "center" }}>
                   <Text style={{ color: r, fontFamily: yazi.siyah, fontSize: 16 }}>%{v}</Text>
-                  <T tur="soluk" style={{ fontSize: 10.5 }}>{a}</T>
+                  <T tur="soluk" style={{ fontSize: 12 }}>{a}</T>
                 </View>
               ))}
             </View>
           )}
-          <T tur="soluk" style={{ fontSize: 11.5, marginTop: 10 }}>🔒 Falın devamı yalnızca sahibine açık.</T>
+          <T tur="soluk" style={{ fontSize: 12, marginTop: 10 }}>🔒 Falın devamı yalnızca sahibine açık.</T>
         </Kart>
       )}
       <Kart style={{ marginTop: 12 }}>
         <T tur="altin">Sıra sende ✦</T>
         <T tur="soluk" style={{ fontSize: 12, marginTop: 4 }}>
-          {davetliOlabilir ? `Arkadaşının davetiyle gel, ilk falında ikinize de 1 fal hediye 🎁 (kod: ${fal?.davet_kodu})` : "Cadı Falı senin için ne fısıldayacak?"}
+          {davetliOlabilir ? `Arkadaşının davetiyle gel, ilk falında sana ${ayarlar?.davet?.davetli_altin ?? 100} Altın hediye 🎁 (kod: ${fal?.davet_kodu})` : "Cadı Falı senin için ne fısıldayacak?"}
         </T>
         <Dugme style={{ marginTop: 10 }} yazi="Falıma Baktır" onPress={oturum && davetliOlabilir ? davetKullan : () => router.replace("/")} />
       </Kart>

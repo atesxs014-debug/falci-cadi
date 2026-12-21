@@ -12,7 +12,7 @@ export function Secim({ etiket, deger, secenekler, onSec, ikon, ikonRenk = renk.
   return (
     <View style={{ marginBottom: 10 }}>
       <Text style={s.etiket}>{etiket}</Text>
-      <Pressable onPress={() => setAcik(true)} style={[s.girdi, { flexDirection: "row", alignItems: "center", gap: 10 }]}>
+      <Pressable onPress={() => setAcik(true)} accessibilityRole="button" accessibilityLabel={`${etiket}: ${deger ?? "seçilmedi"}`} style={[s.girdi, { flexDirection: "row", alignItems: "center", gap: 10 }]}>
         <Ikon ad={ikon} boyut={18} renk={ikonRenk} />
         <Text style={{ flex: 1, color: deger ? renk.metin : renk.cokSoluk, fontFamily: deger ? yazi.kalin : yazi.normal, fontSize: 14 }}>{deger ?? yerTutucu}</Text>
         <Text style={{ color: renk.cokSoluk }}>▾</Text>

@@ -5,7 +5,7 @@ import { AltinPara } from "@/components/AltinPara";
 import { Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Hap, Kart, s as ui, T } from "@/components/Ui";
-import { altinYaz, magazaAl } from "@/lib/magaza";
+import { altinYaz, magazaAl, tl } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
 import { enCokAltin, indirimYuzde, sirdasMi, supabase, type MistikUrun, type Urun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
@@ -16,7 +16,6 @@ type Siparis = { siparis_no: string; urun: string; tutar: number; altin_indirim:
 const KARGO_AD: Record<string, string> = { hazirlaniyor: "Hazırlanıyor", kargoda: "Kargoda", teslim: "Teslim edildi", iade: "İade" };
 type Siralama = "onerilen" | "yeni" | "ucuz" | "pahali";
 const SIRALAMA: [Siralama, string][] = [["onerilen", "Önerilen"], ["yeni", "En yeni"], ["ucuz", "En ucuz"], ["pahali", "En pahalı"]];
-const tl = (n: number) => `${Number(n).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺`;
 
 const sirala = (liste: [string, Urun][], alan: keyof Urun) => liste.sort((a, b) => Number(a[1][alan] ?? 0) - Number(b[1][alan] ?? 0));
 
@@ -89,7 +88,7 @@ export default function Magaza() {
       : a.sira - b.sira || a.id - b.id));
   }, [mistik, ara, kategori, siralama]);
 
-  const ikon: Record<Exclude<Bolum, "yukle" | "urun">, IkonAdi> = { fal: "yildiz", mesaj: "kalp", sirdas: "tac" };
+  const ikon: Record<Exclude<Bolum, "yukle" | "urun">, IkonAdi> = { fal: "yildiz", mesaj: "sohbet", sirdas: "tac" };
 
   return (
     <Ekran>
@@ -106,16 +105,16 @@ export default function Magaza() {
           <Kart altin style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
             <AltinPara boyut={46} />
             <View style={{ flex: 1 }}>
-              <T tur="soluk" style={{ fontSize: 11 }}>Bakiyen</T>
+              <T tur="soluk" style={{ fontSize: 12 }}>Bakiyen</T>
               <Text style={{ color: renk.altin, fontFamily: yazi.siyah, fontSize: 24 }}>{altinYaz(altin)}</Text>
-              <T tur="soluk" style={{ fontSize: 11 }}>{profil?.fal_hakki ?? 0} fal hakkı · {profil?.mesaj_hakki ?? 0} mesaj{sirdasMi(profil) ? " · Sırdaş ✦" : ""}</T>
+              <T tur="soluk" style={{ fontSize: 12 }}>{profil?.fal_hakki ?? 0} fal hakkı · {profil?.mesaj_hakki ?? 0} mesaj{sirdasMi(profil) ? " · Sırdaş ✦" : ""}</T>
             </View>
             {bolum !== "yukle" && <Dugme yazi="Yükle" ikon="kart" onPress={() => setBolum("yukle")} />}
           </Kart>
 
           <Kart onPress={() => router.push("/kazan")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10, padding: 12 }}>
             <Ikon ad="hediye" boyut={22} renk={renk.altin} />
-            <T style={{ flex: 1, fontSize: 12.5 }}>Kart kullanmadan da Altın kazan: reklam, anket, görev, davet</T>
+            <T style={{ flex: 1, fontSize: 13 }}>Kart kullanmadan da Altın kazan: reklam, anket, görev, davet</T>
             <T tur="altin" style={{ fontSize: 12 }}>KAZAN ›</T>
           </Kart>
         </>
@@ -123,7 +122,8 @@ export default function Magaza() {
 
       {bolum === "yukle" ? (
         <>
-          <T tur="soluk" style={{ fontSize: 11.5, marginTop: 12, marginBottom: 8 }}>Kartınla bir kez Altın yükle, falı, sohbeti ve Sırdaş üyeliğini tek dokunuşla al.</T>
+          <T tur="soluk" style={{ fontSize: 12, marginTop: 12, marginBottom: 8 }}>Kartınla bir kez Altın yükle, falı, sohbeti ve Sırdaş üyeliğini tek dokunuşla al.</T>
+          {yuklemeler.length === 0 && <Kart style={{ marginBottom: 8 }}><T tur="soluk" style={{ textAlign: "center" }}>Paketler yükleniyor… Uzun sürerse internet bağlantını kontrol et.</T></Kart>}
           {yuklemeler.map(([k, u]) => {
             const bonus = (u.altin ?? 0) - u.fiyat;
             return (
@@ -132,38 +132,38 @@ export default function Magaza() {
                   <AltinPara boyut={34} />
                   <View style={{ flex: 1 }}>
                     <T tur="kalin" style={{ fontSize: 15 }}>{altinYaz(u.altin)}</T>
-                    <T tur="soluk" style={{ fontSize: 11 }}>{Math.floor((u.altin ?? 0) / (ayarlar?.urunler.fal_1?.fiyat ?? 100))} fala yeter</T>
+                    <T tur="soluk" style={{ fontSize: 12 }}>{Math.floor((u.altin ?? 0) / (ayarlar?.urunler.fal_1?.fiyat ?? 100))} fala yeter</T>
                   </View>
                   {bonus > 0 && (
                     <View style={{ borderWidth: 1, borderColor: renk.pembe, backgroundColor: "rgba(244,114,182,0.2)", borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3 }}>
-                      <Text style={{ color: "#f9a8d4", fontSize: 10.5, fontFamily: yazi.cokKalin }}>+{bonus} HEDİYE</Text>
+                      <Text style={{ color: renk.pembeAcik, fontSize: 12, fontFamily: yazi.cokKalin }}>+{bonus} HEDİYE</Text>
                     </View>
                   )}
-                  <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 16 }}>{u.fiyat.toLocaleString("tr-TR")} ₺</Text>
+                  <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 16 }}>{tl(u.fiyat)}</Text>
                 </Kart>
               </Pressable>
             );
           })}
-          <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 4 }}>Ödeme Shopier güvenli ödeme sayfasında kartla alınır.{"\n"}Kullanılmamış Altın 14 gün içinde iade edilir.</T>
+          <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 4 }}>Ödeme Shopier güvenli ödeme sayfasında kartla alınır.{"\n"}Kullanılmamış Altın 14 gün içinde iade edilir.</T>
         </>
       ) : bolum === "urun" ? (
         <View>
-          <Kart altin style={{ backgroundColor: "#3a2410", flexDirection: "row", alignItems: "center", gap: 12 }}>
+          <Kart altin style={{ backgroundColor: renk.zeminPremium, flexDirection: "row", alignItems: "center", gap: 12 }}>
             <Ikon ad="isilti" boyut={30} renk={renk.altin} />
             <View style={{ flex: 1 }}>
               <T tur="altin">Cadının seçtikleri kapında</T>
-              <T tur="soluk" style={{ fontSize: 11 }}>Kargo bedava · Altınınla %{yuzde}'ye kadar indirim · Shopier güvenli ödeme</T>
+              <T tur="soluk" style={{ fontSize: 12 }}>Kargo bedava · Altınınla %{yuzde}'ye kadar indirim · Shopier güvenli ödeme</T>
             </View>
             <View style={{ alignItems: "flex-end" }}>
               <AltinPara boyut={22} />
-              <T tur="altin" style={{ fontSize: 11, marginTop: 2 }}>{altinYaz(altin)}</T>
+              <T tur="altin" style={{ fontSize: 12, marginTop: 2 }}>{altinYaz(altin)}</T>
             </View>
           </Kart>
 
           <View style={{ flexDirection: "row", alignItems: "center", marginTop: 12 }}>
             <TextInput value={ara} onChangeText={setAra} placeholder="Ürün ara: tütsü, tarot, taş…" placeholderTextColor={renk.cokSoluk}
               returnKeyType="search" style={[ui.girdi, { flex: 1, paddingVertical: 10, paddingRight: ara ? 40 : 14 }]} />
-            {!!ara && <Pressable onPress={() => setAra("")} hitSlop={10} style={{ position: "absolute", right: 12 }}><Ikon ad="kapat" boyut={16} renk={renk.soluk} /></Pressable>}
+            {!!ara && <Pressable onPress={() => setAra("")} hitSlop={10} accessibilityRole="button" accessibilityLabel="Aramayı temizle" style={{ position: "absolute", right: 12 }}><Ikon ad="kapat" boyut={16} renk={renk.soluk} /></Pressable>}
           </View>
 
           {kategoriler.length > 0 && (
@@ -172,10 +172,10 @@ export default function Magaza() {
             </View>
           )}
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 10, marginBottom: 10 }}>
-            <T tur="soluk" style={{ fontSize: 11 }}>Sırala:</T>
+            <T tur="soluk" style={{ fontSize: 12 }}>Sırala:</T>
             {SIRALAMA.map(([k, a]) => (
               <Pressable key={k} onPress={() => setSiralama(k)} hitSlop={6}>
-                <T tur={siralama === k ? "altin" : "soluk"} style={{ fontSize: 11.5 }}>{a}</T>
+                <T tur={siralama === k ? "altin" : "soluk"} style={{ fontSize: 12 }}>{a}</T>
               </Pressable>
             ))}
           </View>
@@ -193,21 +193,21 @@ export default function Magaza() {
                   <Kart style={{ padding: 0, overflow: "hidden", flex: 1 }}>
                     <View>
                       {m.gorsel ? <Image source={{ uri: m.gorsel }} style={{ width: "100%", aspectRatio: 1 }} resizeMode="cover" />
-                        : <View style={{ width: "100%", aspectRatio: 1, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><Ikon ad="isilti" boyut={40} renk={renk.altin} /></View>}
+                        : <View style={{ width: "100%", aspectRatio: 1, backgroundColor: renk.kutu, alignItems: "center", justifyContent: "center" }}><Ikon ad="isilti" boyut={40} renk={renk.altin} /></View>}
                       {(yuzdeIndirim > 0 || tukendi) && (
-                        <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: tukendi ? "rgba(20,10,35,0.85)" : renk.pembe, borderRadius: 10, paddingHorizontal: 7, paddingVertical: 2 }}>
-                          <Text style={{ color: "#fff", fontFamily: yazi.cokKalin, fontSize: 10 }}>{tukendi ? "TÜKENDİ" : `%${yuzdeIndirim} İNDİRİM`}</Text>
+                        <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: tukendi ? "rgba(20,10,35,0.85)" : renk.pembe, borderRadius: 12, paddingHorizontal: 7, paddingVertical: 2 }}>
+                          <Text style={{ color: tukendi ? "#fff" : renk.yazi, fontFamily: yazi.cokKalin, fontSize: 11 }}>{tukendi ? "TÜKENDİ" : `%${yuzdeIndirim} İNDİRİM`}</Text>
                         </View>
                       )}
                     </View>
                     <View style={{ padding: 10 }}>
-                      {!!m.kategori && <T tur="soluk" style={{ fontSize: 10, letterSpacing: 0.5 }}>{m.kategori.toLocaleUpperCase("tr")}</T>}
+                      {!!m.kategori && <T tur="soluk" style={{ fontSize: 11, letterSpacing: 0.5 }}>{m.kategori.toLocaleUpperCase("tr")}</T>}
                       <T tur="kalin" style={{ fontSize: 13 }} >{m.ad}</T>
                       <View style={{ flexDirection: "row", alignItems: "baseline", gap: 6, marginTop: 2 }}>
                         <Text style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 15 }}>{tl(m.fiyat)}</Text>
-                        {yuzdeIndirim > 0 && <Text style={{ color: renk.soluk, fontFamily: yazi.normal, fontSize: 11, textDecorationLine: "line-through" }}>{tl(m.eski_fiyat!)}</Text>}
+                        {yuzdeIndirim > 0 && <Text style={{ color: renk.soluk, fontFamily: yazi.normal, fontSize: 12, textDecorationLine: "line-through" }}>{tl(m.eski_fiyat!)}</Text>}
                       </View>
-                      <T tur="altin" style={{ fontSize: 10.5 }}>{tukendi ? "Yakında yeniden" : indirim > 0 ? `Altınla ${indirim} ₺ daha az öde` : `%${yuzde}'ye kadar Altın indirimi`}</T>
+                      <T tur="altin" style={{ fontSize: 12 }}>{tukendi ? "Yakında yeniden" : indirim > 0 ? `Altınla ${indirim} ₺ daha az öde` : `%${yuzde}'ye kadar Altın indirimi`}</T>
                     </View>
                   </Kart>
                 </Pressable>
@@ -221,17 +221,17 @@ export default function Magaza() {
                 {siparisler.map((o, i) => (
                   <View key={o.siparis_no} style={{ paddingVertical: 9, borderBottomWidth: i < siparisler.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
                     <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-                      <T style={{ fontSize: 12.5, flex: 1 }}>{o.mistik_urunler?.ad ?? "Ürün"}</T>
+                      <T style={{ fontSize: 13, flex: 1 }}>{o.mistik_urunler?.ad ?? "Ürün"}</T>
                       <T tur="altin" style={{ fontSize: 12 }}>{KARGO_AD[o.kargo_durum ?? "hazirlaniyor"]}</T>
                     </View>
-                    <T tur="soluk" style={{ fontSize: 10.5 }}>{o.siparis_no} · {tl(o.tutar)}{o.altin_indirim ? ` + ${o.altin_indirim} Altın` : ""}</T>
-                    {o.kargo_takip && <T style={{ fontSize: 11 }}>{o.kargo_firma ? `${o.kargo_firma} · ` : ""}Takip no: {o.kargo_takip}</T>}
+                    <T tur="soluk" style={{ fontSize: 12 }}>{o.siparis_no} · {tl(o.tutar)}{o.altin_indirim ? ` + ${o.altin_indirim} Altın` : ""}</T>
+                    {o.kargo_takip && <T style={{ fontSize: 12 }}>{o.kargo_firma ? `${o.kargo_firma} · ` : ""}Takip no: {o.kargo_takip}</T>}
                   </View>
                 ))}
               </Kart>
             </>
           )}
-          <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 14 }}>Ödeme Shopier güvenli ödeme sayfasında kartla alınır, teslimat adresin orada istenir.{"\n"}Ambalajı açılmamış ürünlerde 14 gün cayma hakkın vardır.</T>
+          <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 14 }}>Ödeme Shopier güvenli ödeme sayfasında kartla alınır, teslimat adresin orada istenir.{"\n"}Ambalajı açılmamış ürünlerde 14 gün cayma hakkın vardır.</T>
         </View>
       ) : (
         <View style={{ marginTop: 12 }}>
@@ -239,12 +239,12 @@ export default function Magaza() {
             const yetmez = altin < u.fiyat;
             return (
               <Kart key={k} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8, padding: 12 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}>
+                <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: renk.kutu, alignItems: "center", justifyContent: "center" }}>
                   {bolum === "fal" ? <Fincan genislik={34} /> : <Ikon ad={ikon[bolum]} boyut={24} renk={bolum === "mesaj" ? renk.pembe : renk.altin} />}
                 </View>
                 <View style={{ flex: 1 }}>
                   <T tur="kalin">{u.ad}</T>
-                  <T tur="soluk" style={{ fontSize: 11 }}>{birimMetni(k, u)}</T>
+                  <T tur="soluk" style={{ fontSize: 12 }}>{birimMetni(k, u)}</T>
                 </View>
                 <Pressable disabled={alinan !== null} onPress={() => al(k, u)}
                   style={{ flexDirection: "row", alignItems: "center", gap: 5, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: yetmez ? "rgba(42,20,70,0.6)" : renk.altin, borderWidth: 1, borderColor: renk.altin, opacity: alinan && alinan !== k ? 0.5 : 1 }}>
@@ -254,7 +254,7 @@ export default function Magaza() {
               </Kart>
             );
           })}
-          {bolum === "sirdas" && <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 4 }}>Tek seferlik alımdır, otomatik yenilenmez.</T>}
+          {bolum === "sirdas" && <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 4 }}>Tek seferlik alımdır, otomatik yenilenmez.</T>}
         </View>
       )}
 
@@ -265,8 +265,8 @@ export default function Magaza() {
             {hareketler.map((h, i) => (
               <View key={h.id} style={{ flexDirection: "row", alignItems: "center", paddingVertical: 9, borderBottomWidth: i < hareketler.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
                 <View style={{ flex: 1 }}>
-                  <T style={{ fontSize: 12.5 }}>{h.tur === "yukleme" ? "Altın yükleme" : h.tur === "yonetici" ? (h.miktar > 0 ? "Hediye Altın" : "Bakiye düzeltme") : h.aciklama ?? "Harcama"}</T>
-                  <T tur="soluk" style={{ fontSize: 10.5 }}>{new Date(h.olusturuldu).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</T>
+                  <T style={{ fontSize: 13 }}>{h.tur === "yukleme" ? "Altın yükleme" : h.tur === "yonetici" ? (h.miktar > 0 ? "Hediye Altın" : "Bakiye düzeltme") : h.aciklama ?? "Harcama"}</T>
+                  <T tur="soluk" style={{ fontSize: 12 }}>{new Date(h.olusturuldu).toLocaleString("tr-TR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</T>
                 </View>
                 <Text style={{ color: h.miktar > 0 ? renk.yesil : "#fff", fontFamily: yazi.cokKalin }}>{h.miktar > 0 ? "+" : ""}{h.miktar.toLocaleString("tr-TR")}</Text>
               </View>

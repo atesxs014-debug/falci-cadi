@@ -16,12 +16,29 @@ export const renk = {
   kirmizi: "#f87171",
   metin: "#efe6ff",
   soluk: "#b9a6d6",
-  cokSoluk: "#8f7bb0",
+  cokSoluk: "#a48fc6",
   yazi: "#2a1446",
+  // Yardımcı tonlar: ekranlarda sabit renk kodu yazma, buradan kullan.
+  kutu: "#2e1260",
+  girdi: "#1f0f36",
+  morDugme: "#a044f0",
+  ust: "#e48aff",
+  pembeAcik: "#f9a8d4",
+  yesilAcik: "#86efac",
+  mavi: "#a5b4fc",
+  sari: "#fde68a",
+  turuncu: "#fdba74",
+  ates: "#fb923c",
+  // Özel kart zeminleri (Kart style.backgroundColor)
+  zeminPremium: "#3a2410",
+  zeminDavet: "#16301f",
+  zeminRuya: "#2b2a6e",
+  zeminYildiz: "#3a2a10",
+  zeminFal: "#3b1569",
 };
 
 export const yazi = {
-  baslik: "Cinzel_700Bold",
+  baslik: "CinzelTR_700Bold",
   normal: "Poppins_400Regular",
   orta: "Poppins_500Medium",
   kalin: "Poppins_600SemiBold",

@@ -2,9 +2,10 @@ import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
 import Constants from "expo-constants";
-import { Alert, Platform, TextInput, View } from "react-native";
+import { Alert, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { Cadi } from "@/components/Cadi";
 import { Dugme, Ekran, s, T } from "@/components/Ui";
+import { BELGE_ADRESI, DESTEK_EPOSTA } from "@/lib/sabit";
 import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -47,6 +48,8 @@ async function sosyalGiris(saglayici: "google" | "apple") {
   if (e2) throw e2;
 }
 
+const link = { color: renk.altin, fontFamily: yazi.kalin, textDecorationLine: "underline" as const };
+
 export default function Giris() {
   const [asama, setAsama] = useState<"secim" | "telefon" | "kod" | "eposta">("secim");
   const [eposta, setEposta] = useState("");
@@ -83,12 +86,20 @@ export default function Giris() {
     try { await f(); } catch (e) { Alert.alert("Giriş", (e as Error).message ?? "Bir sorun oluştu"); } finally { setBekle(false); }
   };
 
+  const sifreUnuttum = async () => {
+    const adres = eposta.trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(adres)) throw new Error("Önce yukarıya e-posta adresini yaz, sonra “Şifremi unuttum”a bas.");
+    const { error } = await supabase.auth.resetPasswordForEmail(adres, { redirectTo: Linking.createURL("sifre") });
+    if (error) throw new Error(/rate|seconds|limit/i.test(error.message) ? "Çok sık denedin, biraz bekleyip tekrar dene." : `E-posta gönderilemedi. ${DESTEK_EPOSTA} adresine yaz, yardımcı olalım.`);
+    Alert.alert("E-postana bak", "Bu adresle bir hesabın varsa şifre yenileme bağlantısı gönderdik. Bağlantıya bu telefondan dokun; gelmediyse istenmeyen klasörüne de bak.");
+  };
+
   return (
     <Ekran>
       <View style={{ alignItems: "center", marginTop: 24 }}>
         <Cadi genislik={190} />
         <T tur="baslik" style={{ fontSize: 28, color: renk.altin, marginTop: 8 }}>Falcı Cadı</T>
-        <T style={{ fontFamily: yazi.kalin, fontSize: 10, letterSpacing: 3, color: renk.lila, marginTop: 4 }}>FALIN FISILDIYOR</T>
+        <T style={{ fontFamily: yazi.kalin, fontSize: 11, letterSpacing: 3, color: renk.lila, marginTop: 4 }}>FALIN FISILDIYOR</T>
         <T tur="soluk" style={{ textAlign: "center", marginVertical: 18, marginHorizontal: 16, fontSize: 13 }}>
           Fincanın, kartların ve yıldızların sana söylediklerini Cadı Falı’dan dinle.
         </T>
@@ -96,7 +107,7 @@ export default function Giris() {
 
       {asama === "secim" && (
         <View style={{ gap: 10 }}>
-          {acik("eposta") && <Dugme yazi="E-posta ile Devam Et" ikon="kilit" onPress={() => setAsama("eposta")} />}
+          {acik("eposta") && <Dugme yazi="E-posta ile Devam Et" ikon="zarf" onPress={() => setAsama("eposta")} />}
           {acik("telefon") && <Dugme yazi="Telefon Numarasıyla Devam Et" tur={acik("eposta") ? "cizgi" : undefined} onPress={() => setAsama("telefon")} />}
           {acik("google") && <Dugme yazi="Google ile Devam Et" tur="cizgi" onPress={() => calistir(() => sosyalGiris("google"))} yukleniyor={bekle} />}
           {acik("apple") && Platform.OS === "ios" && <Dugme yazi="Apple ile Devam Et" tur="cizgi" onPress={() => calistir(() => sosyalGiris("apple"))} />}
@@ -113,6 +124,9 @@ export default function Giris() {
             const { error } = await supabase.auth.signInWithPassword({ email: eposta.trim().toLowerCase(), password: sifre });
             if (error) throw new Error(/confirm/i.test(error.message) ? "E-postana gelen bağlantıyla hesabını onayla" : "E-posta ya da şifre hatalı. Hesabın yoksa “Hesap Oluştur”a bas.");
           })} />
+          <Pressable onPress={() => calistir(sifreUnuttum)} disabled={bekle} hitSlop={8} accessibilityRole="button">
+            <T tur="altin" style={{ textAlign: "center", fontSize: 13 }}>Şifremi unuttum</T>
+          </Pressable>
           <Dugme yazi="Hesap Oluştur" tur="cizgi" devreDisi={bekle || !eposta.includes("@") || sifre.length < 6} onPress={() => calistir(async () => {
             const { data, error } = await supabase.auth.signUp({ email: eposta.trim().toLowerCase(), password: sifre });
             if (error) throw new Error(/registered|exists/i.test(error.message) ? "Bu e-postayla zaten hesap var, “Giriş Yap”a bas." : /password/i.test(error.message) ? "Şifre en az 6 karakter olmalı" : "Hesap oluşturulamadı, tekrar dene");
@@ -144,8 +158,8 @@ export default function Giris() {
         </View>
       )}
 
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 18 }}>
-        Devam ederek Kullanım Koşulları ve KVKK Aydınlatma Metni’ni kabul etmiş olursun.
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 18 }}>
+        Devam ederek <Text style={link} onPress={() => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/kosullar`)}>Kullanım Koşulları</Text>’nı kabul etmiş olursun. <Text style={link} onPress={() => WebBrowser.openBrowserAsync(`${BELGE_ADRESI}/kvkk`)}>KVKK Aydınlatma Metni</Text>’ni buradan okuyabilirsin.
       </T>
     </Ekran>
   );

@@ -7,6 +7,7 @@ import { Ikon } from "@/components/Ikon";
 import { SatisOnayi, satisOnayiGovde, satisOnayiTamam } from "@/components/SatisOnayi";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
+import { altinYaz, tl } from "@/lib/magaza";
 import { fonksiyon, supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -58,18 +59,18 @@ export default function Odeme() {
     <Ekran>
       <Baslik ust="ÖDEME" baslik="Altın Yükle" sag={
         <View style={{ flexDirection: "row", gap: 5, alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Ikon ad="kalkan" boyut={12} renk={renk.yesil} /><T style={{ fontSize: 11 }}>Güvenli</T>
+          <Ikon ad="kalkan" boyut={12} renk={renk.yesil} /><T style={{ fontSize: 12 }}>Güvenli</T>
         </View>} />
       <Kart altin style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
-        <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: "#2e1260", alignItems: "center", justifyContent: "center" }}><AltinPara boyut={44} /></View>
+        <View style={{ width: 60, height: 60, borderRadius: 16, backgroundColor: renk.kutu, alignItems: "center", justifyContent: "center" }}><AltinPara boyut={44} /></View>
         <View style={{ flex: 1 }}>
-          <T tur="soluk" style={{ fontSize: 11 }}>Seçilen paket</T>
-          <T tur="kalin" style={{ fontSize: 15 }}>{u?.ad ?? "—"}</T>
-          <T tur="soluk" style={{ fontSize: 11 }}>Fal, sohbet ve Sırdaş için Mağazada harcanır</T>
+          <T tur="soluk" style={{ fontSize: 12 }}>Seçilen paket</T>
+          <T tur="kalin" style={{ fontSize: 15 }}>{u?.altin ? altinYaz(u.altin) : u?.ad ?? "—"}</T>
+          <T tur="soluk" style={{ fontSize: 12 }}>Fal, sohbet ve Sırdaş için Mağazada harcanır</T>
         </View>
         <View style={{ alignItems: "flex-end" }}>
-          {indirim && <Text style={{ color: renk.cokSoluk, textDecorationLine: "line-through", fontSize: 13 }}>{u?.fiyat} ₺</Text>}
-          <Text style={{ color: renk.altin, fontFamily: yazi.siyah, fontSize: 22 }}>{fiyat} ₺</Text>
+          {indirim && <Text style={{ color: renk.cokSoluk, textDecorationLine: "line-through", fontSize: 13 }}>{tl(u?.fiyat)}</Text>}
+          <Text style={{ color: renk.altin, fontFamily: yazi.siyah, fontSize: 22 }}>{fiyat === undefined ? "—" : tl(fiyat)}</Text>
         </View>
       </Kart>
       {indirim ? (
@@ -85,20 +86,21 @@ export default function Odeme() {
         </View>
       )}
       <T tur="kalin" style={{ marginTop: 16, marginBottom: 8 }}>Paketler</T>
+      {urunler.length === 0 && <T tur="soluk" style={{ marginBottom: 8 }}>Paketler yükleniyor… Uzun sürerse internet bağlantını kontrol et.</T>}
       {urunler.map(([k, v]) => {
         const sec = k === secili;
         return (
-          <Pressable key={k} onPress={() => setSecili(k)}>
+          <Pressable key={k} onPress={() => setSecili(k)} accessibilityRole="radio" accessibilityState={{ checked: sec }}>
             <Kart style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8, padding: 12, borderWidth: sec ? 1.5 : 1, borderColor: sec ? renk.altin : renk.kenar }}>
-              <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: sec ? renk.altin : "#6b5a88", alignItems: "center", justifyContent: "center" }}>
+              <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: sec ? renk.altin : renk.cokSoluk, alignItems: "center", justifyContent: "center" }}>
                 {sec && <View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: renk.altin }} />}
               </View>
               <View style={{ flex: 1 }}>
-                <T tur="kalin">{v.ad}</T>
-                <T tur="soluk" style={{ fontSize: 11 }}>{v.altin ? (v.altin > v.fiyat ? `${v.fiyat} ₺ + ${v.altin - v.fiyat} hediye Altın` : "Bonussuz, ne yüklersen o") : v.mesaj ? `Mesaj başı ${(v.fiyat / v.mesaj).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺` : v.fal && v.fal > 1 ? `Fal başı ${Math.round(v.fiyat / v.fal)} ₺` : "Tek seferlik detaylı yorum"}</T>
+                <T tur="kalin">{v.altin ? altinYaz(v.altin) : v.ad}</T>
+                <T tur="soluk" style={{ fontSize: 12 }}>{v.altin ? (v.altin > v.fiyat ? `${tl(v.fiyat)} + ${v.altin - v.fiyat} hediye Altın` : "Bonussuz, ne yüklersen o") : v.mesaj ? `Mesaj başı ${(v.fiyat / v.mesaj).toLocaleString("tr-TR", { maximumFractionDigits: 2 })} ₺` : v.fal && v.fal > 1 ? `Fal başı ${Math.round(v.fiyat / v.fal)} ₺` : "Tek seferlik detaylı yorum"}</T>
               </View>
-              {ETIKET[k] && <View style={{ borderWidth: 1, borderColor: renk.pembe, backgroundColor: "rgba(244,114,182,0.2)", borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3, marginRight: 4 }}><Text style={{ color: "#f9a8d4", fontSize: 10.5, fontFamily: yazi.cokKalin }}>{ETIKET[k]}</Text></View>}
-              <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 16 }}>{indirim ? Math.max(1, Math.round(v.fiyat * (100 - indirim.yuzde)) / 100) : v.fiyat} ₺</Text>
+              {ETIKET[k] && <View style={{ borderWidth: 1, borderColor: renk.pembe, backgroundColor: "rgba(244,114,182,0.2)", borderRadius: 20, paddingHorizontal: 8, paddingVertical: 3, marginRight: 4 }}><Text style={{ color: renk.pembeAcik, fontSize: 12, fontFamily: yazi.cokKalin }}>{ETIKET[k]}</Text></View>}
+              <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 16 }}>{tl(indirim ? Math.max(1, Math.round(v.fiyat * (100 - indirim.yuzde)) / 100) : v.fiyat)}</Text>
             </Kart>
           </Pressable>
         );
@@ -106,14 +108,14 @@ export default function Odeme() {
       <Kart style={{ marginTop: 8, flexDirection: "row", alignItems: "center", gap: 10 }}>
         <Ikon ad="kart" boyut={24} renk={renk.lila} />
         <View style={{ flex: 1 }}>
-          <T tur="kalin" style={{ fontSize: 13.5 }}>Kredi / Banka Kartı</T>
-          <T tur="soluk" style={{ fontSize: 11 }}>Ödeme Shopier güvenli ödeme sayfasında alınır</T>
+          <T tur="kalin" style={{ fontSize: 14 }}>Kredi / Banka Kartı</T>
+          <T tur="soluk" style={{ fontSize: 12 }}>Ödeme Shopier güvenli ödeme sayfasında alınır</T>
         </View>
         <Ikon ad="kilit" boyut={18} renk={renk.yesil} />
       </Kart>
       <SatisOnayi dijital deger={onay} degis={setOnay} />
-      <Dugme yazi={`Siparişi onayla ve öde · ${fiyat ?? ""} ₺`} ikon="kilit" style={{ marginTop: 12 }} onPress={ode} yukleniyor={bekle} devreDisi={!satisOnayiTamam(onay, true)} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Fiyatlara KDV dâhildir; ek ücret yoktur. Siparişi onayladığında ödeme yükümlülüğü altına girersin.{"\n"}Ödeme onaylanınca Altının hemen hesabına yüklenir. Kart bilgilerin uygulamada saklanmaz.</T>
+      <Dugme yazi={`Siparişi onayla ve öde ${fiyat === undefined ? "" : `· ${tl(fiyat)}`}`} ikon="kilit" style={{ marginTop: 12 }} onPress={ode} yukleniyor={bekle} devreDisi={!u || !satisOnayiTamam(onay, true)} />
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Fiyatlara KDV dâhildir; ek ücret yoktur. Siparişi onayladığında ödeme yükümlülüğü altına girersin.{"\n"}Ödeme onaylanınca Altının hemen hesabına yüklenir. Kart bilgilerin uygulamada saklanmaz.</T>
     </Ekran>
   );
 }

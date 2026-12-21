@@ -6,10 +6,11 @@ import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 const SSS: [string, string][] = [
-  ["Ödeme yaptım ama fal hakkım gelmedi", "Shopier onayı genelde birkaç saniye sürer. 10 dakika içinde gelmezse aşağıdan sipariş numaranla bize yaz, hemen tanımlayalım."],
+  ["Ödeme yaptım ama Altınım gelmedi", "Shopier onayı genelde birkaç saniye sürer. 10 dakika içinde gelmezse aşağıdan sipariş numaranla bize yaz, hemen yükleyelim."],
   ["Reklam izledim ama sayılmadı", "Reklamın sonuna kadar izlenmesi gerekir. Sayılması birkaç saniye sürebilir; sayfayı kapatıp açmayı dene."],
   ["Ücretsiz fal hakkım ne zaman yenilenir?", "Reklamla ücretsiz fal hakkı, son kullanımından 8 saat sonra yenilenir. Reklam sayfasında geri sayımı görebilirsin."],
-  ["Sırdaş üyeliğimi nasıl iptal ederim?", "Sırdaş üyeliği tek seferlik ödemedir ve otomatik yenilenmez; iptal etmen gerekmez."],
+  ["Altınla ne yapabilirim?", "Mağazadan fal hakkı, sohbet mesajı ya da Sırdaş üyeliği alabilir, Cadı Mağazası ürünlerinde indirim olarak kullanabilirsin. Altın nakde çevrilmez."],
+  ["Sırdaş üyeliğimi nasıl iptal ederim?", "Sırdaş üyeliği Altınla bir kez alınır, süresi bitince yenilenmez; iptal etmen gerekmez."],
   ["Fotoğraflarım nerede saklanıyor?", "Fotoğrafların yalnızca falın yorumlanması için kullanılır ve şifreli sunucularda saklanır. Hesabını sildiğinde hepsi silinir."],
 ];
 
@@ -46,7 +47,7 @@ export default function Destek() {
       <T tur="kalin" style={{ marginBottom: 6 }}>Sık sorulan sorular</T>
       <Kart style={{ paddingVertical: 2 }}>
         {SSS.map(([s_, c], i) => (
-          <Pressable key={s_} onPress={() => setAcik(acik === i ? null : i)} style={{ paddingVertical: 11, borderBottomWidth: i < SSS.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
+          <Pressable key={s_} onPress={() => setAcik(acik === i ? null : i)} accessibilityRole="button" accessibilityState={{ expanded: acik === i }} style={{ paddingVertical: 11, borderBottomWidth: i < SSS.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
             <View style={{ flexDirection: "row" }}>
               <T tur="kalin" style={{ flex: 1, fontSize: 13 }}>{s_}</T>
               <Text style={{ color: renk.altin, fontSize: 18 }}>{acik === i ? "−" : "+"}</Text>
@@ -60,14 +61,14 @@ export default function Destek() {
         <Kart key={t.id} style={{ marginBottom: 8, padding: 12 }}>
           <View style={{ flexDirection: "row", alignItems: "center" }}>
             <View style={{ flex: 1 }}>
-              <T tur="kalin" style={{ fontSize: 12.5 }}>{t.konu}</T>
-              <T tur="soluk" style={{ fontSize: 10.5 }}>#{t.id} · {new Date(t.olusturuldu).toLocaleDateString("tr-TR")}</T>
+              <T tur="kalin" style={{ fontSize: 13 }}>{t.konu}</T>
+              <T tur="soluk" style={{ fontSize: 12 }}>#{t.id} · {new Date(t.olusturuldu).toLocaleDateString("tr-TR")}</T>
             </View>
             <View style={{ borderWidth: 1, borderColor: durumRenk[t.durum], borderRadius: 20, paddingHorizontal: 9, paddingVertical: 2 }}>
-              <Text style={{ color: durumRenk[t.durum], fontSize: 10.5, fontFamily: yazi.cokKalin }}>{durumAd[t.durum]}</Text>
+              <Text style={{ color: durumRenk[t.durum], fontSize: 12, fontFamily: yazi.cokKalin }}>{durumAd[t.durum]}</Text>
             </View>
           </View>
-          {t.yanit && <T style={{ marginTop: 8, fontSize: 12.5 }}>↪ {t.yanit}</T>}
+          {t.yanit && <T style={{ marginTop: 8, fontSize: 13 }}>↪ {t.yanit}</T>}
         </Kart>
       ))}
       {form ? (
@@ -78,7 +79,7 @@ export default function Destek() {
           <Dugme yazi="Gönder" onPress={gonder} devreDisi={!konu.trim() || mesaj.trim().length < 5} />
         </View>
       ) : (
-        <Dugme yazi="Bize Yaz" ikon="kalp" style={{ marginTop: 10 }} onPress={() => setForm(true)} />
+        <Dugme yazi="Bize Yaz" ikon="zarf" style={{ marginTop: 10 }} onPress={() => setForm(true)} />
       )}
     </Ekran>
   );

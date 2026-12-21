@@ -6,7 +6,7 @@ import { Cadi } from "@/components/Cadi";
 import { Ikon } from "@/components/Ikon";
 import { Dugme, Ekran, Hap, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
-import { odulluReklamGoster, reklamYokMetni } from "@/lib/reklam";
+import { odulGelmediMetni, odulluReklamGoster, reklamYokMetni } from "@/lib/reklam";
 import { fonksiyon, sirdasMi, supabase, type FalTuru } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 import { TUR_BILGI } from "@/lib/turler";
@@ -27,7 +27,7 @@ const FAL_SORULARI: Record<FalTuru, string[]> = {
 
 function Avatar({ boyut = 30 }: { boyut?: number }) {
   return (
-    <View style={{ width: boyut, height: boyut, borderRadius: boyut / 2, overflow: "hidden", borderWidth: 1.5, borderColor: renk.altin, backgroundColor: "#2a1050" }}>
+    <View style={{ width: boyut, height: boyut, borderRadius: boyut / 2, overflow: "hidden", borderWidth: 1.5, borderColor: renk.altin, backgroundColor: renk.kutu }}>
       <Cadi genislik={boyut} yuz />
     </View>
   );
@@ -51,8 +51,8 @@ export default function Sohbet() {
 
   useEffect(() => {
     if (!profil) return;
-    supabase.from("sohbet_mesajlari").select("id, rol, icerik").eq("user_id", profil.id).order("olusturuldu").limit(200)
-      .then(({ data }) => setMesajlar([KARSILAMA, ...((data as Mesaj[]) ?? [])]));
+    supabase.from("sohbet_mesajlari").select("id, rol, icerik").eq("user_id", profil.id).order("olusturuldu", { ascending: false }).limit(200)
+      .then(({ data }) => setMesajlar([KARSILAMA, ...((data as Mesaj[]) ?? []).reverse()]));
     const limit = ayarlar?.sohbet.gunluk_ucretsiz_mesaj ?? 0;
     if (limit <= 0) { setUcretsizKalan(0); return; }
     supabase.from("sohbet_mesajlari").select("id", { count: "exact", head: true }).eq("user_id", profil.id).eq("rol", "user")
@@ -99,18 +99,28 @@ export default function Sohbet() {
   const reklamIzle = async () => {
     if (!profil || reklamda) return;
     setReklamda(true);
+    // Günlük sınır dolduysa kullanıcı boşuna reklam izlemesin.
+    const sinir = ayarlar?.sohbet.gunluk_reklam_siniri ?? 10;
+    const { count } = await supabase.from("reklam_izlemeleri").select("id", { count: "exact", head: true })
+      .eq("user_id", profil.id).eq("amac", "sohbet").gte("olusturuldu", new Date(Date.now() - 864e5).toISOString());
+    if ((count ?? 0) >= sinir) {
+      setReklamda(false);
+      return Alert.alert("Reklam", `Son 24 saatte ${sinir} reklam izledin, bugünlük sınıra ulaştın. Yarın yine gel ya da mesaj paketi al ✨`);
+    }
     const onceki = profil.mesaj_hakki ?? 0;
     const sonuc = await odulluReklamGoster(profil.id, "sohbet", !!ayarlar?.reklam.test_reklam, !!profil.kisisel_reklam_izni);
     if (sonuc === "yok") Alert.alert("Reklam", reklamYokMetni());
     if (sonuc === "yarida") Alert.alert("Reklam", "Mesaj kazanmak için reklamı sonuna kadar izlemelisin.");
     if (sonuc === "izlendi") {
       // Ödül sunucuya birkaç saniyede ulaşır.
+      let geldi = false;
       for (let k = 0; k < 6; k++) {
         const { data } = await supabase.from("profiller").select("mesaj_hakki").eq("id", profil.id).single();
-        if ((data?.mesaj_hakki ?? 0) > onceki) break;
+        if ((data?.mesaj_hakki ?? 0) > onceki) { geldi = true; break; }
         await new Promise((c) => setTimeout(c, 1500));
       }
       await yenile();
+      if (!geldi) Alert.alert("Reklam", odulGelmediMetni());
     }
     setReklamda(false);
   };
@@ -124,12 +134,12 @@ export default function Sohbet() {
           <Avatar boyut={42} />
           <View style={{ flex: 1 }}>
             <T tur="kalin" style={{ fontSize: 15 }}>Cadı Falı</T>
-            <Text style={{ color: renk.yesil, fontSize: 11, fontFamily: yazi.normal }}>● {yaziyor ? "yazıyor…" : "çevrimiçi"}</Text>
+            <Text style={{ color: renk.yesil, fontSize: 12, fontFamily: yazi.normal }}>● {yaziyor ? "yazıyor…" : "çevrimiçi"}</Text>
           </View>
           {kalan !== null && <Hap yazi={`${kalan} mesaj`} secili onPress={() => router.push("/magaza?bolum=mesaj")} />}
         </View>
         {konu && (
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 14, backgroundColor: TUR_BILGI[konu.tur].renk + "1f", borderWidth: 1, borderColor: TUR_BILGI[konu.tur].renk + "66" }}>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 16, backgroundColor: TUR_BILGI[konu.tur].renk + "1f", borderWidth: 1, borderColor: TUR_BILGI[konu.tur].renk + "66" }}>
             <Ikon ad={TUR_BILGI[konu.tur].ikon} boyut={16} renk={TUR_BILGI[konu.tur].renk} />
             <Pressable style={{ flex: 1 }} onPress={() => router.push(`/fal/${konu.id}`)}>
               <T style={{ fontSize: 12 }}>
@@ -137,7 +147,7 @@ export default function Sohbet() {
                 {" · "}{new Date(konu.olusturuldu).toLocaleDateString("tr-TR", { day: "numeric", month: "long" })} falın hakkında konuşuyorsun
               </T>
             </Pressable>
-            <Pressable onPress={konuyuKapat} hitSlop={10}><Ikon ad="kapat" boyut={14} renk={renk.soluk} /></Pressable>
+            <Pressable onPress={konuyuKapat} hitSlop={10} accessibilityRole="button" accessibilityLabel="Fal konusunu kapat"><Ikon ad="kapat" boyut={14} renk={renk.soluk} /></Pressable>
           </View>
         )}
         <FlatList
@@ -149,13 +159,13 @@ export default function Sohbet() {
           contentContainerStyle={{ gap: 10, paddingVertical: 12 }}
           keyboardShouldPersistTaps="handled"
           renderItem={({ item }) => item.rol === "user" ? (
-            <View style={{ alignSelf: "flex-end", maxWidth: "80%", backgroundColor: "#7c3aed", paddingVertical: 10, paddingHorizontal: 13, borderRadius: 18, borderBottomRightRadius: 4 }}>
+            <View style={{ alignSelf: "flex-end", maxWidth: "80%", backgroundColor: renk.morKoyu, paddingVertical: 10, paddingHorizontal: 13, borderRadius: 20, borderBottomRightRadius: 4 }}>
               <T style={{ color: "#fff" }}>{item.icerik}</T>
             </View>
           ) : (
             <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-end", maxWidth: "88%" }}>
               <Avatar />
-              <View style={{ backgroundColor: renk.kart, borderWidth: 1, borderColor: renk.kenar, paddingVertical: 10, paddingHorizontal: 13, borderRadius: 18, borderBottomLeftRadius: 4, flexShrink: 1 }}>
+              <View style={{ backgroundColor: renk.kart, borderWidth: 1, borderColor: renk.kenar, paddingVertical: 10, paddingHorizontal: 13, borderRadius: 20, borderBottomLeftRadius: 4, flexShrink: 1 }}>
                 <T style={{ lineHeight: 19 }}>{item.icerik}</T>
               </View>
             </View>
@@ -171,20 +181,20 @@ export default function Sohbet() {
           {bitti ? (
             <Kart altin style={{ padding: 12 }}>
               <T tur="altin" style={{ textAlign: "center" }}>Cadıyla konuşmaya devam et</T>
-              <T tur="soluk" style={{ textAlign: "center", fontSize: 11.5, marginTop: 2, marginBottom: 10 }}>Mesaj hakkın kalmadı. Bir reklam izle ya da mesaj paketi al.</T>
+              <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 2, marginBottom: 10 }}>Mesaj hakkın kalmadı. Bir reklam izle ya da mesaj paketi al.</T>
               <View style={{ flexDirection: "row", gap: 8 }}>
                 <Dugme style={{ flex: 1 }} tur="mor" ikon="oynat" yazi={`Reklam İzle · +${reklamMesaj}`} onPress={reklamIzle} yukleniyor={reklamda} />
                 <Dugme style={{ flex: 1 }} ikon="kart" yazi="Mesaj Al" onPress={() => router.push("/magaza?bolum=mesaj")} />
               </View>
               <Pressable onPress={() => router.push("/premium")}>
-                <T tur="soluk" style={{ textAlign: "center", fontSize: 11, marginTop: 8 }}>Sınırsız sohbet için <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin }}>Cadının Sırdaşı ol ›</Text></T>
+                <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Sınırsız sohbet için <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin }}>Cadının Sırdaşı ol ›</Text></T>
               </Pressable>
             </Kart>
           ) : (
             <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
               <TextInput value={metin} onChangeText={setMetin} onSubmitEditing={() => gonder()} placeholder={konu ? `${konuAdi} hakkında sor…` : "Cadı Falı'ya fısılda…"} placeholderTextColor={renk.cokSoluk} multiline
-                style={{ flex: 1, backgroundColor: "#1f0f36", borderWidth: 1, borderColor: "rgba(107,63,160,0.5)", borderRadius: 24, paddingHorizontal: 16, paddingVertical: 12, color: renk.metin, fontFamily: yazi.normal, fontSize: 13.5, maxHeight: 110 }} />
-              <Pressable onPress={() => gonder()} style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: renk.altin, alignItems: "center", justifyContent: "center" }}>
+                style={{ flex: 1, backgroundColor: renk.girdi, borderWidth: 1, borderColor: "rgba(107,63,160,0.5)", borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, color: renk.metin, fontFamily: yazi.normal, fontSize: 14, maxHeight: 110 }} />
+              <Pressable onPress={() => gonder()} accessibilityRole="button" accessibilityLabel="Mesajı gönder" style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: renk.altin, alignItems: "center", justifyContent: "center" }}>
                 <Ikon ad="gonder" boyut={20} renk={renk.yazi} />
               </Pressable>
             </View>

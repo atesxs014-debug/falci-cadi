@@ -42,7 +42,7 @@ export default function KahveFali() {
     <Ekran>
       <Baslik ust="KAHVE FALI" baslik="Fincanıma Bak" sag={
         <View style={{ flexDirection: "row", gap: 5, alignItems: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.15)", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 }}>
-          <Ikon ad="kilit" boyut={12} renk={renk.yesil} /><T style={{ fontSize: 11 }}>Gizli</T>
+          <Ikon ad="kilit" boyut={12} renk={renk.yesil} /><T style={{ fontSize: 12 }}>Gizli</T>
         </View>} />
       <Kart altin style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
         <Fincan genislik={84} />
@@ -54,9 +54,9 @@ export default function KahveFali() {
       <T tur="kalin" style={{ marginTop: 14, marginBottom: 8 }}>Fotoğraflar <Text style={{ color: renk.soluk }}>({dolu.length}/4)</Text></T>
       <View style={{ flexDirection: "row", gap: 8 }}>
         {YERLER.map((y, i) => (
-          <Pressable key={y} onPress={() => sec(i)} style={{ flex: 1, height: 88, borderRadius: 14, overflow: "hidden", borderWidth: 1.5, borderStyle: fotolar[i] ? "solid" : "dashed", borderColor: fotolar[i] ? renk.altin : renk.mor, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(42,20,70,0.5)" }}>
+          <Pressable key={y} onPress={() => sec(i)} accessibilityRole="button" accessibilityLabel={`${y} fotoğrafı ekle`} style={{ flex: 1, height: 88, borderRadius: 16, overflow: "hidden", borderWidth: 1.5, borderStyle: fotolar[i] ? "solid" : "dashed", borderColor: fotolar[i] ? renk.altin : renk.mor, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(42,20,70,0.5)" }}>
             {fotolar[i] ? <Image source={{ uri: fotolar[i]! }} style={{ position: "absolute", width: "100%", height: "100%" }} /> : <Ikon ad="kamera" boyut={24} renk={renk.lila} />}
-            <Text style={{ position: "absolute", bottom: 4, fontSize: 9.5, color: fotolar[i] ? renk.altin : renk.lila, fontFamily: yazi.kalin }}>{y}</Text>
+            <Text style={{ position: "absolute", bottom: 4, fontSize: 11, color: fotolar[i] ? renk.altin : renk.lila, fontFamily: yazi.kalin }}>{y}</Text>
           </Pressable>
         ))}
       </View>
@@ -67,7 +67,7 @@ export default function KahveFali() {
         <T style={{ fontSize: 12, flex: 1 }}>Cadı Falı fincanına bakıyor, yorumun ortalama <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin }}>5 dk</Text> içinde hazır.</T>
       </Kart>
       <FalOdeme etiket="Falımı Gönder" onGonder={falGonder} gonderiliyor={gonderiliyor || yukleniyor} hazir={dolu.length >= 1} />
-      {dolu.length === 0 && <T tur="soluk" style={{ textAlign: "center", marginTop: 8, fontSize: 11 }}>En az 1 fincan fotoğrafı eklemelisin</T>}
+      {dolu.length === 0 && <T tur="soluk" style={{ textAlign: "center", marginTop: 8, fontSize: 12 }}>En az 1 fincan fotoğrafı eklemelisin</T>}
     </Ekran>
   );
 }

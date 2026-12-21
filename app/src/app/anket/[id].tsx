@@ -51,14 +51,14 @@ export default function AnketEkrani() {
         <AltinPara boyut={30} />
         <View style={{ flex: 1 }}>
           <T tur="kalin" style={{ fontSize: 13 }}>Tamamlayınca {anket.altin} Altın</T>
-          {anket.aciklama ? <T tur="soluk" style={{ fontSize: 11 }}>{anket.aciklama}</T> : null}
+          {anket.aciklama ? <T tur="soluk" style={{ fontSize: 12 }}>{anket.aciklama}</T> : null}
         </View>
       </Kart>
-      <T tur="soluk" style={{ fontSize: 11, marginTop: 8 }}>Doğru ya da yanlış cevap yok, aklından geçeni seç.</T>
+      <T tur="soluk" style={{ fontSize: 12, marginTop: 8 }}>Doğru ya da yanlış cevap yok, aklından geçeni seç.</T>
 
       {anket.sorular.map((q, i) => (
         <Kart key={q.id} style={{ marginTop: 12 }}>
-          <T tur="kalin" style={{ fontSize: 13.5 }}>{i + 1}. {q.metin}{q.zorunlu === false ? <T tur="soluk" style={{ fontSize: 11 }}>  (isteğe bağlı)</T> : null}</T>
+          <T tur="kalin" style={{ fontSize: 14 }}>{i + 1}. {q.metin}{q.zorunlu === false ? <T tur="soluk" style={{ fontSize: 12 }}>  (isteğe bağlı)</T> : null}</T>
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
             {q.tur === "tek" && q.secenekler?.map((o) => <Hap key={o} yazi={o} secili={cevap[q.id] === o} onPress={() => ayarla(q.id, o)} />)}
             {q.tur === "coklu" && q.secenekler?.map((o) => {
@@ -67,7 +67,7 @@ export default function AnketEkrani() {
               return <Hap key={o} yazi={o} secili={secili} onPress={() => ayarla(q.id, secili ? liste.filter((x) => x !== o) : [...liste, o])} />;
             })}
             {q.tur === "puan" && [1, 2, 3, 4, 5].map((n) => (
-              <Pressable key={n} onPress={() => ayarla(q.id, n)} hitSlop={6}>
+              <Pressable key={n} onPress={() => ayarla(q.id, n)} accessibilityRole="button" accessibilityLabel={`${n} puan`} hitSlop={6}>
                 <Ikon ad="yildiz" boyut={30} renk={(cevap[q.id] as number | undefined ?? 0) >= n ? renk.altin : "rgba(255,255,255,0.18)"} />
               </Pressable>
             ))}
@@ -76,7 +76,7 @@ export default function AnketEkrani() {
             <TextInput value={(cevap[q.id] as string | undefined) ?? ""} onChangeText={(t) => ayarla(q.id, t)} multiline maxLength={1000}
               placeholder="Yaz…" placeholderTextColor={renk.cokSoluk} style={[s.girdi, { minHeight: 80, textAlignVertical: "top" }]} />
           )}
-          {q.tur === "coklu" && <T tur="soluk" style={{ fontSize: 10.5, marginTop: 6 }}>Birden fazla seçebilirsin</T>}
+          {q.tur === "coklu" && <T tur="soluk" style={{ fontSize: 12, marginTop: 6 }}>Birden fazla seçebilirsin</T>}
         </Kart>
       ))}
 

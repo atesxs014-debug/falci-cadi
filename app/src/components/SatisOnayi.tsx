@@ -30,8 +30,8 @@ export const satisOnayiGovde = (d: SatisOnayDurumu, dijital: boolean) => ({ on_b
 
 function Kutu({ secili, onPress, children }: { secili: boolean; onPress: () => void; children: React.ReactNode }) {
   return (
-    <Pressable onPress={onPress} style={{ flexDirection: "row", gap: 10, paddingVertical: 6 }}>
-      <View style={{ width: 20, height: 20, borderRadius: 5, alignItems: "center", justifyContent: "center", backgroundColor: secili ? renk.altin : "transparent", borderWidth: secili ? 0 : 1.5, borderColor: renk.mor, marginTop: 1 }}>
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: secili }} style={{ flexDirection: "row", gap: 10, paddingVertical: 6 }}>
+      <View style={{ width: 20, height: 20, borderRadius: 6, alignItems: "center", justifyContent: "center", backgroundColor: secili ? renk.altin : "transparent", borderWidth: secili ? 0 : 1.5, borderColor: renk.mor, marginTop: 1 }}>
         {secili && <Ikon ad="tik" boyut={13} renk={renk.yazi} />}
       </View>
       <View style={{ flex: 1 }}>{children}</View>

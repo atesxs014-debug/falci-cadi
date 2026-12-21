@@ -41,13 +41,15 @@ export function useReklamDurumu() {
   const gereken = ayarlar?.reklam.gereken_reklam ?? 3;
   const beklemeSaat = ayarlar?.reklam.bekleme_saat ?? 8;
   const yenile = useCallback(async () => {
-    if (!profil) return;
+    if (!profil) return 0;
     let q = supabase.from("reklam_izlemeleri").select("olusturuldu")
       .eq("user_id", profil.id).eq("kullanildi", false).eq("amac", "fal");
     if (beklemeSaat > 0) q = q.gte("olusturuldu", new Date(Date.now() - beklemeSaat * 3600_000).toISOString());
     const { data } = await q.order("olusturuldu").limit(gereken);
-    setIzlenen(Math.min(data?.length ?? 0, gereken));
+    const sayi = Math.min(data?.length ?? 0, gereken);
+    setIzlenen(sayi);
     setIlkReklam(data?.[0]?.olusturuldu ? new Date(data[0].olusturuldu).getTime() : 0);
+    return sayi;
   }, [profil, gereken, beklemeSaat]);
   useEffect(() => { yenile(); }, [yenile]);
   // Ekran açık kalırsa süresi dolan reklamlar düşsün diye dakikada bir tazele.

@@ -4,13 +4,13 @@ import { Alert, Pressable, Text, View } from "react-native";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
-import { magazaAl } from "@/lib/magaza";
+import { altinYaz, magazaAl } from "@/lib/magaza";
 import { sirdasMi } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 const OZELLIK: [IkonAdi, string, string][] = [
   ["kapat", "Reklamsız kullanım", "Hiç reklam görmeden fal baktır"],
-  ["kalp", "Sınırsız sohbet", "Cadı Falı ile istediğin kadar konuş"],
+  ["sohbet", "Sınırsız sohbet", "Cadı Falı ile istediğin kadar konuş"],
   ["hediye", "Her hafta 1 bedava fal", "Kahve, tarot, rüya, istediğin türde"],
   ["ses", "Sesli yorumlar", "Tüm fallarını Cadı Falı’nın sesinden dinle"],
   ["simsek", "Öncelikli yorum", "Fincanına herkesten önce bakılır"],
@@ -39,12 +39,12 @@ export default function Premium() {
         <Kart style={{ alignItems: "center", borderWidth: sec ? 1.5 : 1, borderColor: sec ? renk.altin : renk.kenar }}>
           {k === "sirdas_yil" && kazanc > 0 && (
             <View style={{ position: "absolute", top: -11, backgroundColor: renk.pembe, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 2 }}>
-              <Text style={{ color: "#fff", fontSize: 10.5, fontFamily: yazi.cokKalin }}>%{kazanc} KAZANÇ</Text>
+              <Text style={{ color: renk.yazi, fontSize: 12, fontFamily: yazi.cokKalin }}>%{kazanc} KAZANÇ</Text>
             </View>
           )}
-          <T tur="soluk" style={{ fontSize: 11 }}>{baslik}</T>
-          <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 22 }}>{u?.fiyat.toLocaleString("tr-TR")} Altın</Text>
-          <T tur="soluk" style={{ fontSize: 10.5 }}>{alt}</T>
+          <T tur="soluk" style={{ fontSize: 12 }}>{baslik}</T>
+          <Text style={{ color: sec ? renk.altin : "#fff", fontFamily: yazi.siyah, fontSize: 22 }}>{u ? altinYaz(u.fiyat) : "—"}</Text>
+          <T tur="soluk" style={{ fontSize: 12 }}>{alt}</T>
         </Kart>
       </Pressable>
     );
@@ -52,9 +52,9 @@ export default function Premium() {
 
   return (
     <Ekran>
-      <Pressable onPress={() => router.back()} style={s.ikonKutu}><Ikon ad="kapat" boyut={18} renk="#fff" /></Pressable>
+      <Pressable onPress={() => router.back()} style={s.ikonKutu} accessibilityRole="button" accessibilityLabel="Kapat"><Ikon ad="kapat" boyut={18} renk="#fff" /></Pressable>
       <View style={{ alignItems: "center" }}>
-        <View style={{ width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: renk.altin, backgroundColor: "#3a2410", alignItems: "center", justifyContent: "center" }}>
+        <View style={{ width: 84, height: 84, borderRadius: 42, borderWidth: 2, borderColor: renk.altin, backgroundColor: renk.zeminPremium, alignItems: "center", justifyContent: "center" }}>
           <Ikon ad="tac" boyut={44} renk={renk.altin} />
         </View>
         <Text style={{ fontFamily: yazi.baslik, fontSize: 24, color: renk.altin, marginTop: 10 }}>Cadının Sırdaşı</Text>
@@ -65,7 +65,7 @@ export default function Premium() {
         {ozellikler.map(([i, b, a], k) => (
           <View key={b} style={{ flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 9, borderBottomWidth: k < ozellikler.length - 1 ? 1 : 0, borderBottomColor: "rgba(255,255,255,0.06)" }}>
             <Ikon ad={i} boyut={22} renk={renk.altin} />
-            <View><T tur="kalin" style={{ fontSize: 13 }}>{b}</T><T tur="soluk" style={{ fontSize: 11 }}>{a}</T></View>
+            <View><T tur="kalin" style={{ fontSize: 13 }}>{b}</T><T tur="soluk" style={{ fontSize: 12 }}>{a}</T></View>
           </View>
         ))}
       </Kart>
@@ -73,8 +73,8 @@ export default function Premium() {
         <Plan k="sirdas_ay" baslik="Aylık" alt="30 gün" />
         <Plan k="sirdas_yil" baslik="Yıllık" alt={yil ? `ayda ${Math.round(yil.fiyat / 12)} Altın` : ""} />
       </View>
-      <Dugme yazi={sirdasMi(profil) ? "Üyeliğimi Uzat" : "Sırdaş Ol"} ikon="tac" style={{ marginTop: 14 }} onPress={al} yukleniyor={bekle} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 10.5, marginTop: 8 }}>Altınla alınır, tek seferliktir, otomatik yenilenmez. Süre bitince istersen tekrar uzatırsın. Altının yetmezse Mağazadan yükleyebilirsin.</T>
+      <Dugme yazi={sirdasMi(profil) ? "Üyeliğimi Uzat" : "Sırdaş Ol"} ikon="tac" style={{ marginTop: 14 }} onPress={al} yukleniyor={bekle} devreDisi={!ayarlar?.urunler[secili]} />
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Altınla alınır, tek seferliktir, otomatik yenilenmez. Süre bitince istersen tekrar uzatırsın. Altının yetmezse Mağazadan yükleyebilirsin.</T>
     </Ekran>
   );
 }
