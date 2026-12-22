@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, TextInput } from "react-native";
 import { Baslik, Dugme, Ekran, Kart, s, T, Yukleniyor } from "@/components/Ui";
@@ -7,7 +7,8 @@ import { renk } from "@/lib/tema";
 
 /** Şifre sıfırlama e-postasındaki bağlantı (falcicadi://sifre?code=…) bu ekranı açar. */
 export default function Sifre() {
-  const { code } = useLocalSearchParams<{ code?: string }>();
+  const { code, error, error_code } = useLocalSearchParams<{ code?: string; error?: string; error_code?: string }>();
+  const baglantidan = !!(code || error || error_code);
   const [durum, setDurum] = useState<"bekle" | "hazir" | "gecersiz">("bekle");
   const [sifre, setSifre] = useState("");
   const [tekrar, setTekrar] = useState("");
@@ -28,6 +29,8 @@ export default function Sifre() {
     router.replace("/");
   };
 
+  // E-postadaki bağlantıyla gelinmediyse bu ekranın işi yok.
+  if (!baglantidan) return <Redirect href="/" />;
   if (durum === "bekle") return <Yukleniyor />;
   return (
     <Ekran>
