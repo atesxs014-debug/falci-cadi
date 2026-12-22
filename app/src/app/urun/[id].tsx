@@ -1,5 +1,4 @@
 import { router, useLocalSearchParams } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
@@ -7,8 +6,9 @@ import { Ikon } from "@/components/Ikon";
 import { SatisOnayi, satisOnayiGovde, satisOnayiTamam } from "@/components/SatisOnayi";
 import { Anahtar, Baslik, Dugme, Ekran, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
 import { altinYaz, tl } from "@/lib/magaza";
+import { odemeyeGit } from "@/lib/odeme";
 import { useOturum } from "@/lib/oturum";
-import { enCokAltin, fonksiyon, indirimYuzde, supabase, type MistikUrun } from "@/lib/supabase";
+import { enCokAltin, indirimYuzde, supabase, type MistikUrun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 /** Cadı Mağazası ürünü (fiziksel): kartla Shopier'de ödenir, Altın yalnızca sınırlı indirim olarak kullanılır. */
@@ -44,10 +44,7 @@ export default function UrunDetay() {
   const ode = async () => {
     setBekle(true);
     try {
-      const { adres, siparis_no } = await fonksiyon<{ adres: string; siparis_no: string }>("odeme-baslat", { mistik: m.id, altin: indirim, onay: satisOnayiGovde(onay, false) });
-      // Shopier sayfasında kart ve teslimat adresi alınır; onay sunucuya bildirimle gelir.
-      await WebBrowser.openBrowserAsync(adres);
-      router.replace(`/odeme-sonuc?siparis=${siparis_no}`);
+      await odemeyeGit({ mistik: m.id, altin: indirim, onay: satisOnayiGovde(onay, false) });
     } catch (e) {
       Alert.alert("Ödeme", (e as Error).message);
     } finally {

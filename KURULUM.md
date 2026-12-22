@@ -46,8 +46,7 @@ Bölge olarak **Frankfurt (eu-central-1)** seç; KVKK metninde de bu bölge yazm
 ```bash
 supabase secrets set \
   ANTHROPIC_API_KEY=sk-ant-... \
-  SHOPIER_API_KEY=... \
-  SHOPIER_API_SECRET=... \
+  SHOPIER_PAT=... \
   ELEVENLABS_API_KEY=... \
   ELEVENLABS_SES_ID=... \
   ADMOB_REKLAM_BIRIMLERI=ca-app-pub-XXX/111,ca-app-pub-XXX/222   # Android ve iOS ödüllü reklam birimleri
@@ -92,12 +91,13 @@ Uygulama giriş ekranındaki düğmeleri Supabase'de **açık olan** sağlayıc�
 
 ## 4. Shopier
 
-1. Shopier hesabında **API erişimi** (kullanıcı adı / şifre) bilgilerini al ve yukarıdaki secrets'a yaz.
-2. Shopier panelinde **geri dönüş (callback) adresi** olarak şunu gir:
-   `https://htktygkmkhtzkjbrkvqt.supabase.co/functions/v1/shopier-geri-donus`
-3. Shopier'den küçük bir gerçek ödeme yapıp fal hakkının geldiğini doğrula.
+Bütün kartlı ödemeler Shopier'den geçer; alıcı uygulamadan çıkmaz.
 
-> **Önemli:** Shopier imza formatı, yaygın kullanılan açık kaynak kütüphaneden alındı (`random_nr + sipariş no + tutar + para birimi`, HMAC-SHA256). Canlıya çıkmadan önce Shopier'in sana verdiği güncel entegrasyon dokümanıyla karşılaştır. Kod: `supabase/functions/odeme-baslat` ve `shopier-geri-donus`.
+1. Shopier panelinde **Hesap Yönetimi → Kişisel Erişim Anahtarı** oluştur, Supabase secret'larına `SHOPIER_PAT` adıyla ekle.
+2. `shopier-kurulum` fonksiyonunu bir kez çağır; `order.created` bildirimini kaydeder.
+3. Küçük bir gerçek ödeme yapıp Altının geldiğini doğrula.
+
+Akış: `odeme-baslat` siparişe özel tek kullanımlık ürün açar → uygulamadaki `odeme-sayfasi` ekranı Shopier'in ödeme formunu (`/s/shipping/<mağaza adı>`) gösterir → `shopier-webhook` ödemeyi tamamlar → ekran sonuca kendiliğinden geçer. Bildirim gecikirse `odeme-kontrol`, uygulama kapalıysa `shopier-temizlik` Shopier'e doğrudan sorar. Mağaza adı API'den okunur; gerekirse `SHOPIER_MAGAZA_ADI` secret'ı ile verilir.
 
 ## 5. AdMob
 

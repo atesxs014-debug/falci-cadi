@@ -1,14 +1,14 @@
 import { router, useLocalSearchParams } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Ikon } from "@/components/Ikon";
 import { SatisOnayi, satisOnayiGovde, satisOnayiTamam } from "@/components/SatisOnayi";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
+import { odemeyeGit } from "@/lib/odeme";
 import { useOturum } from "@/lib/oturum";
 import { altinYaz, tl } from "@/lib/magaza";
-import { fonksiyon, supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 const ETIKET: Record<string, string> = { fal_3: "%17", fal_5: "EN AVANTAJLI", mesaj_100: "EN AVANTAJLI", altin_1000: "EN AVANTAJLI" };
@@ -44,10 +44,7 @@ export default function Odeme() {
   const ode = async () => {
     setBekle(true);
     try {
-      const { adres, siparis_no } = await fonksiyon<{ adres: string; siparis_no: string }>("odeme-baslat", { urun: secili, kod: indirim?.kod, onay: satisOnayiGovde(onay, true) });
-      // Shopier ödeme sayfası açılır; onay sunucuya bildirimle gelir, sonuç ekranı siparişi takip eder.
-      await WebBrowser.openBrowserAsync(adres);
-      router.replace(`/odeme-sonuc?siparis=${siparis_no}`);
+      await odemeyeGit({ urun: secili, kod: indirim?.kod, onay: satisOnayiGovde(onay, true) });
     } catch (e) {
       Alert.alert("Ödeme", (e as Error).message);
     } finally {
@@ -109,7 +106,7 @@ export default function Odeme() {
         <Ikon ad="kart" boyut={24} renk={renk.lila} />
         <View style={{ flex: 1 }}>
           <T tur="kalin" style={{ fontSize: 14 }}>Kredi / Banka Kartı</T>
-          <T tur="soluk" style={{ fontSize: 12 }}>Ödeme Shopier güvenli ödeme sayfasında alınır</T>
+          <T tur="soluk" style={{ fontSize: 12 }}>Uygulamadan çıkmadan, Shopier güvencesiyle ödersin</T>
         </View>
         <Ikon ad="kilit" boyut={18} renk={renk.yesil} />
       </Kart>

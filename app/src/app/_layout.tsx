@@ -72,6 +72,8 @@ function Gezinti() {
         <Stack.Screen name="anket/[id]" />
         <Stack.Screen name="degerlendir/[id]" />
         <Stack.Screen name="odeme" />
+        {/* Kart bilgisi girilirken yanlışlıkla kaydırıp çıkılmasın. */}
+        <Stack.Screen name="odeme-sayfasi" options={{ gestureEnabled: false }} />
         <Stack.Screen name="odeme-sonuc" />
         <Stack.Screen name="premium" options={{ presentation: "modal" }} />
         <Stack.Screen name="destek" />

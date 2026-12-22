@@ -5,28 +5,32 @@ import { Ikon } from "@/components/Ikon";
 import { Dugme, Ekran, Kart, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
 import { altinYaz, tl } from "@/lib/magaza";
+import { odemeDurumu } from "@/lib/odeme";
 import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 type Odeme = { siparis_no: string; urun: string; tutar: number; durum: "bekliyor" | "odendi" | "basarisiz" | "iptal"; odendi: string | null; olusturuldu: string };
 
 export default function OdemeSonuc() {
-  const { siparis } = useLocalSearchParams<{ siparis: string }>();
+  // kapatti: ödeme sayfası kullanıcı tarafından kapatıldı; "onaylanıyor" diye bekletmeden seçenekler gösterilir.
+  const { siparis, kapatti } = useLocalSearchParams<{ siparis: string; kapatti?: string }>();
   const { profil, ayarlar, yenile } = useOturum();
   const [o, setO] = useState<Odeme | null>(null);
 
   // bekle: onay bekleniyor · gecikti: bir dakikadır onay yok · durdu: kontrol bitti, elle yenilenir
-  const [asama, setAsama] = useState<"bekle" | "gecikti" | "durdu">("bekle");
+  const [asama, setAsama] = useState<"bekle" | "gecikti" | "durdu">(kapatti ? "gecikti" : "bekle");
   const [tur, setTur] = useState(0);
 
   useEffect(() => {
     let say = 0;
-    setAsama("bekle");
+    setAsama(kapatti && tur === 0 ? "gecikti" : "bekle");
     const t = setInterval(async () => {
+      // Bildirim gecikirse arada bir sunucudan Shopier'e doğrudan bakması istenir.
+      if (say % 8 === 1) odemeDurumu(siparis);
       const { data } = await supabase.from("odemeler").select("*").eq("siparis_no", siparis).maybeSingle();
       if (data) setO(data as Odeme);
       say++;
-      if (say === 40) setAsama("gecikti");
+      if (say === 40 && !(kapatti && tur === 0)) setAsama("gecikti");
       if ((data && data.durum !== "bekliyor") || say > 120) {
         clearInterval(t);
         setAsama("durdu");
@@ -34,7 +38,7 @@ export default function OdemeSonuc() {
       }
     }, 1500);
     return () => clearInterval(t);
-  }, [siparis, yenile, tur]);
+  }, [siparis, kapatti, yenile, tur]);
 
   if (!o || o.durum === "bekliyor") {
     return (
@@ -47,6 +51,7 @@ export default function OdemeSonuc() {
               Ödeme sayfasını tamamlamadan kapattıysan kartından para çekilmez, yeniden deneyebilirsin. Ödediysen onay gelince hesabına kendiliğinden eklenir.{"\n"}Sipariş no: {siparis}
             </T>
           )}
+          {kapatti && asama !== "bekle" && <Dugme yazi="Ödemeyi Yeniden Dene" onPress={() => (router.canGoBack() ? router.back() : router.replace("/magaza"))} />}
           {asama === "durdu" && <Dugme yazi="Yeniden Kontrol Et" onPress={() => setTur((x) => x + 1)} />}
           {asama !== "bekle" && <Dugme yazi="Destek" tur="cizgi" ikon="yardim" onPress={() => router.replace("/destek")} />}
           <Dugme yazi="Ana Sayfaya Dön" tur="cizgi" onPress={() => router.replace("/")} />
