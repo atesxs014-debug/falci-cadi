@@ -17,6 +17,9 @@ function Gezinti() {
   const onayli = !!profil?.yas_onay;
   const tanisti = !!profil?.dogum_tarihi;
   const icerde = hazir && girisli && onayli && tanisti;
+  // Kapalı bir ekrana düşen kullanıcının gideceği yer. Verilmezse expo-router alfabetik ilk açık ekranı seçer
+  // ("sifre", "tanisma"dan önce gelir) ve yeni kullanıcı onaydan sonra Yeni Şifre ekranında takılır.
+  const siradaki = !girisli ? "/giris" : !onayli ? "/onay" : !tanisti ? "/tanisma" : "/";
 
   // Bildirime dokunulunca ilgili ekranı aç. useLastNotificationResponse, uygulama kapalıyken
   // dokunulan bildirimi de verir; ekranlar (giriş/onay kontrolü) hazır olana kadar beklenir.
@@ -42,20 +45,16 @@ function Gezinti() {
   if (!hazir || (oturum && !profil && !sifrede)) return <Yukleniyor />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: renk.arka }, animation: "fade" }}>
-      {/* Paylaşılan fal linki: girişli ya da girişsiz herkes görebilir. */}
-      <Stack.Screen name="f/[kod]" />
-      {/* E-postadaki şifre sıfırlama bağlantısı burayı açar. */}
-      <Stack.Screen name="sifre" />
-      <Stack.Protected guard={!girisli}>
+      <Stack.Protected guard={!girisli} redirectTo={siradaki}>
         <Stack.Screen name="giris" />
       </Stack.Protected>
-      <Stack.Protected guard={girisli && !onayli}>
+      <Stack.Protected guard={girisli && !onayli} redirectTo={siradaki}>
         <Stack.Screen name="onay" />
       </Stack.Protected>
-      <Stack.Protected guard={girisli && onayli && !tanisti}>
+      <Stack.Protected guard={girisli && onayli && !tanisti} redirectTo={siradaki}>
         <Stack.Screen name="tanisma" />
       </Stack.Protected>
-      <Stack.Protected guard={girisli && onayli && tanisti}>
+      <Stack.Protected guard={girisli && onayli && tanisti} redirectTo={siradaki}>
         <Stack.Screen name="(sekmeler)" />
         <Stack.Screen name="fal/kahve" />
         <Stack.Screen name="fal/tarot" />
@@ -79,6 +78,10 @@ function Gezinti() {
         <Stack.Screen name="destek" />
         <Stack.Screen name="profil-duzenle" />
       </Stack.Protected>
+      {/* Paylaşılan fal linki: girişli ya da girişsiz herkes görebilir. */}
+      <Stack.Screen name="f/[kod]" />
+      {/* E-postadaki şifre sıfırlama bağlantısı burayı açar. */}
+      <Stack.Screen name="sifre" />
     </Stack>
   );
 }
