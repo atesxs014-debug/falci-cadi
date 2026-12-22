@@ -67,8 +67,8 @@ export function Kart({ children, style, altin, onPress, dis }: { children: React
 }
 
 type DugmeTuru = "altin" | "mor" | "cizgi";
-export function Dugme({ yazi: metin, onPress, tur = "altin", ikon, yukleniyor, devreDisi, style }: {
-  yazi: string; onPress?: () => void; tur?: DugmeTuru; ikon?: IkonAdi; yukleniyor?: boolean; devreDisi?: boolean; style?: StyleProp<ViewStyle>;
+export function Dugme({ yazi: metin, onPress, tur = "altin", ikon, yukleniyor, devreDisi, kucuk, style }: {
+  yazi: string; /** Dar kartlar için alçak düğme */ kucuk?: boolean; onPress?: () => void; tur?: DugmeTuru; ikon?: IkonAdi; yukleniyor?: boolean; devreDisi?: boolean; style?: StyleProp<ViewStyle>;
 }) {
   const renkler: Record<DugmeTuru, [string, string]> = {
     altin: [renk.altinAcik, renk.altinKoyu], mor: [renk.morDugme, renk.morKoyu], cizgi: ["rgba(42,20,70,0.5)", "rgba(42,20,70,0.5)"],
@@ -77,11 +77,11 @@ export function Dugme({ yazi: metin, onPress, tur = "altin", ikon, yukleniyor, d
   return (
     <Pressable onPress={onPress} disabled={devreDisi || yukleniyor} accessibilityRole="button" accessibilityLabel={metin} accessibilityState={{ disabled: !!devreDisi, busy: !!yukleniyor }} style={[{ opacity: devreDisi ? 0.5 : 1 }, style]}>
       <LinearGradient colors={renkler[tur]} start={{ x: 0, y: 0 }} end={tur === "mor" ? { x: 1, y: 0 } : { x: 0, y: 1 }}
-        style={[s.dugme, tur === "cizgi" && { borderWidth: 1.5, borderColor: "rgba(183,124,255,0.55)" }]}>
+        style={[s.dugme, kucuk && { paddingVertical: 9, paddingHorizontal: 8 }, tur === "cizgi" && { borderWidth: 1.5, borderColor: "rgba(183,124,255,0.55)" }]}>
         {yukleniyor ? <ActivityIndicator color={yaziRengi} /> : (
           <>
             {ikon && <Ikon ad={ikon} boyut={17} renk={yaziRengi} />}
-            <Text style={[s.dugmeYazi, { color: yaziRengi }]}>{metin}</Text>
+            <Text numberOfLines={kucuk ? 1 : undefined} adjustsFontSizeToFit={kucuk} style={[s.dugmeYazi, { color: yaziRengi }, kucuk && { fontSize: 13 }]}>{metin}</Text>
           </>
         )}
       </LinearGradient>

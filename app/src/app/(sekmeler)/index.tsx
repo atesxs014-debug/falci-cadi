@@ -1,13 +1,13 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Cadi, Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { MagazaVitrini } from "@/components/MagazaVitrini";
-import { Dugme, Ekran, Kart, T } from "@/components/Ui";
-import { useReklamDurumu } from "@/lib/fal";
+import { ReklamKarti } from "@/components/ReklamKarti";
+import { Ekran, Kart, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
 import { sirdasMi, supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
@@ -42,7 +42,6 @@ function Kutucuk({ baslik, aciklama, ikon, r, yol }: { baslik: string; aciklama:
 
 export default function AnaSayfa() {
   const { profil, ayarlar, seriHediye } = useOturum();
-  const reklam = useReklamDurumu();
   const [fisilti, setFisilti] = useState<string | null>(null);
   const odulGunu = ayarlar?.seri.odul_gunu ?? 7;
   const seri = profil?.seri_gun ?? 0;
@@ -117,19 +116,7 @@ export default function AnaSayfa() {
 
       {/* İki kart aynı yükseklikte; düğmeler altta hizalı. */}
       <View style={{ flexDirection: "row", gap: 10, marginTop: 10, alignItems: "stretch" }}>
-        <Kart style={[st.ikiliKart, { borderColor: "rgba(183,124,255,0.4)" }]}>
-          <View style={st.ikiliBaslik}>
-            <Ikon ad="oynat" boyut={16} renk={renk.lila} />
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[st.ikiliBaslikYazi, { color: renk.metin }]}>REKLAMLA ÜCRETSİZ</Text>
-          </View>
-          <T tur="soluk" style={st.ikiliAciklama}>{reklam.gereken} reklam izle, 1 fal bedava</T>
-          <View style={[st.ikiliOrta, { flexDirection: "row", gap: 4 }]}>
-            {Array.from({ length: reklam.gereken }, (_, k) => (
-              <View key={k} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: k < reklam.izlenen ? renk.mor : "rgba(255,255,255,0.13)" }} />
-            ))}
-          </View>
-          <Dugme style={st.ikiliDugme} yazi={reklam.beklemede ? "YAKINDA" : `İZLE (${reklam.izlenen}/${reklam.gereken})`} tur="mor" onPress={() => router.push("/reklam")} />
-        </Kart>
+        <ReklamKarti />
         <MagazaVitrini />
       </View>
 
@@ -169,12 +156,3 @@ export default function AnaSayfa() {
     </Ekran>
   );
 }
-
-const st = StyleSheet.create({
-  ikiliKart: { flex: 1, padding: 12 },
-  ikiliBaslik: { flexDirection: "row", gap: 6, alignItems: "center", height: 20 },
-  ikiliBaslikYazi: { flexShrink: 1, fontFamily: yazi.cokKalin, fontSize: 12, letterSpacing: 0.3 },
-  ikiliAciklama: { fontSize: 12, lineHeight: 16, height: 32, marginTop: 6 },
-  ikiliOrta: { flex: 1, minHeight: 30, alignItems: "center", marginTop: 4, marginBottom: 8 },
-  ikiliDugme: { marginTop: "auto" },
-});
