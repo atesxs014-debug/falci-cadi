@@ -12,6 +12,7 @@ const YOLLAR = {
   isilti: <Path d="M12 2l2 7 7 3-7 3-2 7-2-7-7-3 7-3z" />,
   kamera: <Path d="M4 7h4l2-3h4l2 3h4v13H4zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fillRule="evenodd" />,
   kilit: <Path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z" fillRule="evenodd" />,
+  dukkan: <Path d="M4 3h16l2 6a2.7 2.7 0 0 1-5 1.3 2.9 2.9 0 0 1-5 0 2.9 2.9 0 0 1-5 0A2.7 2.7 0 0 1 2 9zM4 13.500h16V21h-6v-5h-4v5H4z" />,
   kart: <Path d="M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1H2zm0 4h20v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" />,
   simsek: <Path d="M13 2 4 14h7l-1 8 9-12h-7z" />,
   hediye: <Path d="M3 9h18v3H3zM4 12h7v9H4zm9 0h7v9h-7zM11 9h2v12h-2z" />,
