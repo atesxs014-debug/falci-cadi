@@ -48,6 +48,7 @@
           "color": "#f3c868"
         }
       ],
+      "expo-background-task",
       [
         "expo-image-picker",
         {

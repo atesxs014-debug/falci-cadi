@@ -4,9 +4,11 @@ import * as Notifications from "expo-notifications";
 import { router, Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useRef } from "react";
+import { AppState } from "react-native";
 import mobileAds from "react-native-google-mobile-ads";
 import { Yukleniyor } from "@/components/Ui";
-import { bildirimleriTazele } from "@/lib/bildirim";
+import { arkaplanKur } from "@/lib/arkaplan";
+import { bildirimleriTazele, panelBildirimleriniGoster } from "@/lib/bildirim";
 import { OturumSaglayici, useOturum } from "@/lib/oturum";
 import { renk } from "@/lib/tema";
 
@@ -38,6 +40,17 @@ function Gezinti() {
     if (profil) bildirimleriTazele(profil);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [profilNo]);
+
+  // Panelden gönderilen bildirimler: açılışta, uygulamaya dönünce ve açıkken yarım dakikada bir bakılır.
+  useEffect(() => {
+    if (!icerde) return;
+    arkaplanKur();
+    const bak = () => { if (AppState.currentState === "active") panelBildirimleriniGoster().catch((e) => console.warn("Panel bildirimleri okunamadı", e)); };
+    bak();
+    const sayac = setInterval(bak, 30_000);
+    const abone = AppState.addEventListener("change", bak);
+    return () => { clearInterval(sayac); abone.remove(); };
+  }, [icerde, profilNo]);
 
   if (!hazir || (oturum && !profil && !sifrede)) return <Yukleniyor />;
   return (

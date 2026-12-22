@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import * as Notifications from "expo-notifications";
-import { Platform } from "react-native";
+import { Alert, Platform } from "react-native";
 import { supabase } from "./supabase";
 
 const KANAL = "varsayilan";
@@ -168,4 +168,41 @@ export async function falHazirBildirimi(falNo: string, zaman: string, tur: strin
 /** Kullanıcı hazır falı zaten uygulamada gördüyse (ya da fal başarısız olduysa) bekleyen bildirimi kaldırır. */
 export function falBildirimiIptal(falNo: string) {
   Notifications.cancelScheduledNotificationAsync(`fal-${falNo}`).catch(() => {});
+}
+
+let bakiliyor = false;
+
+/**
+ * Yönetim panelinden gönderilen bekleyen bildirimleri sunucudan alıp telefonda gösterir.
+ * Telefon izni kapalıysa uygulama açıkken pencere olarak gösterilir; arka planda ise bekletilir.
+ */
+export async function panelBildirimleriniGoster(arkaplanda = false) {
+  if (bakiliyor) return;
+  bakiliyor = true;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return;
+    const izin = await izinVarMi(false);
+    const { data, error } = await supabase.rpc("bildirimlerim", { p_izin: izin });
+    if (error) throw error;
+    const gosterilen: number[] = [];
+    for (const b of (data ?? []) as { id: number; baslik: string; metin: string }[]) {
+      if (izin) {
+        // Kimlik sabit: teslim bilgisi sunucuya yazılamazsa sonraki denemede ikinci bir bildirim oluşmaz.
+        await Notifications.scheduleNotificationAsync({
+          identifier: `panel-${b.id}`,
+          content: { title: b.baslik, body: b.metin, sound: "default", data: { url: "/" } },
+          trigger: Platform.OS === "android" ? { channelId: KANAL } : null,
+        });
+      } else if (!arkaplanda) Alert.alert(b.baslik, b.metin);
+      else continue;
+      gosterilen.push(b.id);
+    }
+    if (gosterilen.length) {
+      const { error: hata } = await supabase.rpc("bildirim_teslim", { p_idler: gosterilen });
+      if (hata) throw hata;
+    }
+  } finally {
+    bakiliyor = false;
+  }
 }
