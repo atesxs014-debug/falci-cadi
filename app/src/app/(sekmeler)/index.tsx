@@ -5,9 +5,9 @@ import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Cadi, Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
+import { MagazaVitrini } from "@/components/MagazaVitrini";
 import { Dugme, Ekran, Kart, T } from "@/components/Ui";
 import { useReklamDurumu } from "@/lib/fal";
-import { altinYaz } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
 import { sirdasMi, supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
@@ -115,7 +115,7 @@ export default function AnaSayfa() {
         </View>
       </Kart>
 
-      {/* İki kart aynı iskeleti paylaşır (başlık, açıklama, 30px orta satır, altta düğme) ki yan yana hizalı dursun. */}
+      {/* İki kart aynı yükseklikte; düğmeler altta hizalı. */}
       <View style={{ flexDirection: "row", gap: 10, marginTop: 10, alignItems: "stretch" }}>
         <Kart style={[st.ikiliKart, { borderColor: "rgba(183,124,255,0.4)" }]}>
           <View style={st.ikiliBaslik}>
@@ -130,18 +130,7 @@ export default function AnaSayfa() {
           </View>
           <Dugme style={st.ikiliDugme} yazi={reklam.beklemede ? "YAKINDA" : `İZLE (${reklam.izlenen}/${reklam.gereken})`} tur="mor" onPress={() => router.push("/reklam")} />
         </Kart>
-        <Kart altin style={st.ikiliKart}>
-          <View style={st.ikiliBaslik}>
-            <Ikon ad="simsek" boyut={16} renk={renk.altin} />
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={[st.ikiliBaslikYazi, { color: renk.altin }]}>HEMEN BAK</Text>
-          </View>
-          <T tur="soluk" style={st.ikiliAciklama}>Beklemeden, detaylı yorum</T>
-          <View style={[st.ikiliOrta, { flexDirection: "row", gap: 6 }]}>
-            <AltinPara boyut={20} />
-            <Text numberOfLines={1} style={{ color: "#fff", fontFamily: yazi.siyah, fontSize: 18, lineHeight: 24, includeFontPadding: false }}>{altinYaz(ayarlar?.urunler.fal_1?.fiyat ?? 100)}</Text>
-          </View>
-          <Dugme style={st.ikiliDugme} yazi="MAĞAZA" onPress={() => router.push("/magaza?bolum=fal")} />
-        </Kart>
+        <MagazaVitrini />
       </View>
 
       {!sirdasMi(profil) && (
@@ -186,6 +175,6 @@ const st = StyleSheet.create({
   ikiliBaslik: { flexDirection: "row", gap: 6, alignItems: "center", height: 20 },
   ikiliBaslikYazi: { flexShrink: 1, fontFamily: yazi.cokKalin, fontSize: 12, letterSpacing: 0.3 },
   ikiliAciklama: { fontSize: 12, lineHeight: 16, height: 32, marginTop: 6 },
-  ikiliOrta: { height: 30, alignItems: "center", marginTop: 4, marginBottom: 8 },
+  ikiliOrta: { flex: 1, minHeight: 30, alignItems: "center", marginTop: 4, marginBottom: 8 },
   ikiliDugme: { marginTop: "auto" },
 });
