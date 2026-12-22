@@ -69,7 +69,8 @@ export function Kullanicilar() {
 
 type Detay = {
   profil: Record<string, unknown> & { id: string; ad: string | null; fal_hakki: number; mesaj_hakki?: number; altin?: number; sirdas_bitis: string | null; engelli: boolean; engel_sebebi: string | null;
-    davet_kodu: string; seri_gun: number; son_giris: string | null; olusturuldu: string; bildirim_var: boolean; bildirim_izni: boolean };
+    davet_kodu: string; seri_gun: number; son_giris: string | null; olusturuldu: string; bildirim_var: boolean; bildirim_izni: boolean;
+    bildirim_fal: boolean; bildirim_kampanya: boolean; bildirim_telefon: boolean | null; bildirim_son_bakis: string | null };
   hesap: { eposta: string | null; telefon: string | null; son_oturum: string | null; saglayici: string | null } | null;
   yonetici: boolean;
   davet_eden: { id: string; ad: string | null; davet_kodu: string } | null;
@@ -105,7 +106,7 @@ export function KullaniciDetay({ id }: { id: string }) {
     ["Son oturum", veri.hesap?.son_oturum ? `${tarih(veri.hesap.son_oturum)} (${once(veri.hesap.son_oturum)})` : "—"],
     ["Giriş serisi", `${p.seri_gun} gün`],
     ["Davet eden", veri.davet_eden ? <a onClick={() => git(`kullanici/${veri.davet_eden!.id}`)}>{veri.davet_eden.ad ?? veri.davet_eden.davet_kodu}</a> : "—"],
-    ["Bildirim", p.bildirim_izni && p.bildirim_var ? <span className="yesil">Açık</span> : <span className="soluk">Kapalı</span>],
+    ["Bildirim", <BildirimDurumu p={p} />],
     ["Giriş yöntemi", veri.hesap?.saglayici ?? "—"],
   ];
   const kapat = () => setPencere(null);
@@ -209,7 +210,7 @@ export function KullaniciDetay({ id }: { id: string }) {
         aciklama={p.engelli ? "Kullanıcı tekrar giriş yapabilecek." : "Kullanıcının oturumu kapanır ve tekrar giriş yapamaz. Verileri silinmez, istediğin zaman geri açabilirsin."}
         kapat={kapat} uygula={(_, sebep) => islem("yonetim_engelle", { uid: id, engel: !p.engelli, sebep })} />}
       {pencere === "sil" && <HesapSil id={id} ad={p.ad ?? veri.hesap?.eposta ?? "bu kullanıcı"} kapat={kapat} />}
-      {pencere === "bildirim" && <KisiyeBildirim uid={id} kapat={kapat} />}
+      {pencere === "bildirim" && <KisiyeBildirim p={p} kapat={kapat} />}
     </>
   );
 }
@@ -275,13 +276,30 @@ function HesapSil({ id, ad, kapat }: { id: string; ad: string; kapat: () => void
   );
 }
 
-function KisiyeBildirim({ uid, kapat }: { uid: string; kapat: () => void }) {
+function BildirimDurumu({ p }: { p: Detay["profil"] }) {
+  if (!(p.bildirim_fal || p.bildirim_izni || p.bildirim_kampanya)) return <span className="soluk">Kapalı</span>;
+  if (p.bildirim_telefon || p.bildirim_var) return <span className="yesil">Açık</span>;
+  return <span className="soluk">{p.bildirim_telefon === false ? "Telefon izni kapalı" : "Uygulaması eski sürüm"}</span>;
+}
+
+/** Bildirimin bu kişiye nasıl ulaşacağını (ya da neden ulaşmayacağını) anlatır. */
+function ulasmaNotu(p: Detay["profil"]): string {
+  if (p.engelli) return "Bu kullanıcı engelli, bildirim gönderilemez.";
+  if (!(p.bildirim_fal || p.bildirim_izni || p.bildirim_kampanya)) return "Bu kullanıcı uygulamada bütün bildirimleri kapatmış, bildirim gönderilemez.";
+  if (p.bildirim_var) return "";
+  if (!p.bildirim_son_bakis) return "Bu kullanıcının uygulaması henüz eski sürüm. Bildirim bekletilir, 7 gün içinde yeni sürümü açarsa görür.";
+  if (p.bildirim_telefon === false) return "Telefonunda bildirim izni kapalı. Mesajı uygulamayı açınca ekranda görür.";
+  return "Uygulama açıksa yarım dakika içinde görünür. Kapalıysa telefonun arka plan kontrolünde ya da uygulama açılınca gelir.";
+}
+
+function KisiyeBildirim({ p, kapat }: { p: Detay["profil"]; kapat: () => void }) {
+  const uid = p.id, not = ulasmaNotu(p);
   const [baslik, setBaslik] = useState(""); const [metin, setMetin] = useState(""); const [sonuc, setSonuc] = useState(""); const [bekle, setBekle] = useState(false);
   const { veri: kitle } = useVeri(() => rpc<number>("yonetim_bildirim_kitle", { hedef: "kisi", p_uid: uid }), [uid]);
   return (
     <Modal baslik="Bu kişiye bildirim" kapat={kapat}>
       <div className="dikey">
-        {kitle === 0 && <div className="uyari sari">Bu kullanıcı bildirim iznini vermemiş, bildirim ulaşmaz.</div>}
+        {not && <div className="uyari sari">{not}</div>}
         <input placeholder="Başlık" value={baslik} onChange={(e) => setBaslik(e.target.value)} maxLength={60} />
         <textarea rows={3} placeholder="Metin" value={metin} onChange={(e) => setMetin(e.target.value)} maxLength={200} />
         {sonuc && <span className="altin">{sonuc}</span>}

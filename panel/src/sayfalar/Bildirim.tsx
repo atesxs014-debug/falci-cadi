@@ -7,7 +7,7 @@ const HEDEFLER: [string, string][] = [["hepsi", "Herkes"], ["sirdas", "Sırdaş 
 const HEDEF_AD = Object.fromEntries(HEDEFLER);
 
 type Kayit = { id: number; baslik: string; metin: string; hedef: string; hedef_uid: string | null; zaman: string; durum: string;
-  gonderilen: number | null; olusturuldu: string; profiller: { ad: string | null } | null };
+  gonderilen: number | null; teslim: number; olusturuldu: string; profiller: { ad: string | null } | null };
 
 export function Bildirim() {
   const { tam } = usePanel();
@@ -61,7 +61,7 @@ export function Bildirim() {
                 {adaylar?.map((a) => <div key={a.id} className="aday" onClick={() => setKisi({ id: a.id, ad: a.ad ?? a.eposta ?? "İsimsiz" })}>{a.ad ?? "İsimsiz"} <span className="soluk kucuk">{a.eposta}</span></div>)}
               </div>
             ))}
-            <div className="soluk kucuk">Bildirim izni olan <b className="altin">{kitle ?? "…"}</b> kişiye ulaşır.</div>
+            <div className="soluk kucuk"><b className="altin">{kitle ?? "…"}</b> kişiye gönderilir{hedef === "kisi" ? "" : " (kampanya bildirimine onay verenler)"}. Uygulaması kapalı olanlara telefonun arka plan kontrolünde ya da uygulama açılınca gelir.</div>
             <label>Başlık<input placeholder="ör. Dolunay gecesi!" value={baslik} onChange={(e) => setBaslik(e.target.value)} maxLength={60} /></label>
             <label>Metin<textarea rows={3} placeholder="ör. Cadı bu gece kartlarını senin için açtı 🔮" value={metin} onChange={(e) => setMetin(e.target.value)} maxLength={200} /></label>
             <div className="satir" style={{ margin: 0 }}>
@@ -97,7 +97,7 @@ export function Bildirim() {
             </div>
             <div className="sag">
               <Durum d={b.durum} />
-              <div className="soluk kucuk">{tarih(b.zaman)}{b.gonderilen != null && ` · ${b.gonderilen} kişi`}</div>
+              <div className="soluk kucuk">{tarih(b.zaman)}{b.gonderilen != null && ` · ${b.gonderilen} kişi, ${b.teslim} telefona ulaştı`}</div>
               {tam && b.durum === "planli" && <button className="dugme ince" style={{ marginTop: 6 }} onClick={async () => { await rpc("yonetim_bildirim_iptal", { p_id: b.id }); yenile(); }}>İptal et</button>}
             </div>
           </div>
