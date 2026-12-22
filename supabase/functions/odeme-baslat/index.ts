@@ -3,7 +3,7 @@
 // Cadı Mağazası fiziksel ürünlerinde ({ mistik: id, altin: n }) Shopier'de kargolu ürün açılır; kullanıcı Altınını
 // fiyatın en fazla ayarlar.mistik.altin_max_yuzde'si kadar indirim olarak kullanabilir (1 Altın = 1 ₺).
 import { ayar, cors, gerekli, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
-import { ic, shopier } from "../_shared/shopier.ts";
+import { ic, magazaAdi, shopier } from "../_shared/shopier.ts";
 
 type Urun = { ad: string; fiyat: number; fal?: number; gun?: number; mesaj?: number; altin?: number };
 type Mistik = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; aktif: boolean };
@@ -114,7 +114,11 @@ Deno.serve(async (req) => {
     const adres = al("paymentUrl", "checkoutUrl", "url", "link", "buy_url") ?? `https://shopier.com/product/${urunNo}`;
     console.log("Shopier ürünü açıldı", siparis, urunNo, adres, "alanlar:", Object.keys(ham).join(","));
     await db.from("odemeler").update({ shopier_urun_id: urunNo }).eq("siparis_no", siparis);
-    return json({ siparis_no: siparis, adres });
+    // form: uygulama içindeki ödeme ekranı ürün sayfasını atlayıp bu adrese gönderir (kart ve alıcı bilgisi Shopier'de girilir).
+    // Eski uygulama sürümleri yalnızca adres alanını kullanır.
+    const magaza = await magazaAdi(db);
+    const form = magaza ? { adres: `https://www.shopier.com/s/shipping/${encodeURIComponent(magaza)}`, govde: new URLSearchParams({ product_id: urunNo, quantity: "1" }).toString() } : null;
+    return json({ siparis_no: siparis, adres, form });
   } catch (e) {
     console.error("Shopier ürünü oluşturulamadı", siparis, e);
     await db.from("odemeler").update({ durum: "basarisiz" }).eq("siparis_no", siparis);
