@@ -7,6 +7,7 @@ import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Baslik, Dugme, Ekran, Hap, Kart, s as ui, T } from "@/components/Ui";
 import { altinYaz, magazaAl, tl } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
+import { KARTLA_ALTIN } from "@/lib/sabit";
 import { enCokAltin, indirimYuzde, sirdasMi, supabase, type MistikUrun, type Urun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -24,7 +25,7 @@ export default function Magaza() {
   const { profil, ayarlar, yenile } = useOturum();
   const mistikAcik = ayarlar?.mistik?.acik !== false;
   // Mağaza açılınca önce Cadı Mağazası ürünleri gelir; satış kapalıysa Altın yükleme.
-  const [bolum, setBolum] = useState<Bolum>(ilk ?? (mistikAcik ? "urun" : "yukle"));
+  const [bolum, setBolum] = useState<Bolum>((ilk === "yukle" && !KARTLA_ALTIN ? undefined : ilk) ?? (mistikAcik ? "urun" : KARTLA_ALTIN ? "yukle" : "fal"));
   const [alinan, setAlinan] = useState<string | null>(null);
   const [hareketler, setHareketler] = useState<Hareket[]>([]);
   const [mistik, setMistik] = useState<MistikUrun[] | null>(null);
@@ -95,7 +96,7 @@ export default function Magaza() {
       <Baslik ust="MAĞAZA" baslik="Cadı Mağazası" />
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-        {([...(mistikAcik ? [["urun", "Ürünler"]] : []), ["yukle", "Altın Yükle"], ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"]] as [Bolum, string][]).map(([k, a]) => (
+        {([...(mistikAcik ? [["urun", "Ürünler"]] : []), ...(KARTLA_ALTIN ? [["yukle", "Altın Yükle"]] : []), ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"]] as [Bolum, string][]).map(([k, a]) => (
           <Hap key={k} yazi={a} secili={bolum === k} onPress={() => setBolum(k)} />
         ))}
       </View>
@@ -109,12 +110,12 @@ export default function Magaza() {
               <Text style={{ color: renk.altin, fontFamily: yazi.siyah, fontSize: 24 }}>{altinYaz(altin)}</Text>
               <T tur="soluk" style={{ fontSize: 12 }}>{profil?.fal_hakki ?? 0} fal hakkı · {profil?.mesaj_hakki ?? 0} mesaj{sirdasMi(profil) ? " · Sırdaş ✦" : ""}</T>
             </View>
-            {bolum !== "yukle" && <Dugme yazi="Yükle" ikon="kart" onPress={() => setBolum("yukle")} />}
+            {KARTLA_ALTIN && bolum !== "yukle" && <Dugme yazi="Yükle" ikon="kart" onPress={() => setBolum("yukle")} />}
           </Kart>
 
           <Kart onPress={() => router.push("/kazan")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10, padding: 12 }}>
             <Ikon ad="hediye" boyut={22} renk={renk.altin} />
-            <T style={{ flex: 1, fontSize: 13 }}>Kart kullanmadan da Altın kazan: reklam, anket, görev, davet</T>
+            <T style={{ flex: 1, fontSize: 13 }}>{KARTLA_ALTIN ? "Kart kullanmadan da Altın kazan" : "Altın kazan"}: reklam, anket, görev, davet</T>
             <T tur="altin" style={{ fontSize: 12 }}>KAZAN ›</T>
           </Kart>
         </>

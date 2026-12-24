@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useReklamDurumu, type OdemeTuru } from "@/lib/fal";
 import { magazaAl } from "@/lib/magaza";
 import { useOturum } from "@/lib/oturum";
+import { KARTLA_ALTIN } from "@/lib/sabit";
 import { sirdasMi } from "@/lib/supabase";
 import { Dugme, s } from "./Ui";
 
@@ -46,6 +47,8 @@ export function FalOdeme({ etiket, onGonder, gonderiliyor, hazir }: {
             setAliniyor(false);
             if (tamam) onGonder("hak");
           }} />
+        ) : !KARTLA_ALTIN ? (
+          <Dugme style={{ flex: 1 }} yazi="Altın Kazan" tur="cizgi" ikon="hediye" onPress={() => router.push("/kazan")} />
         ) : (
           <Dugme style={{ flex: 1 }} yazi="Altın Yükle" tur="cizgi" ikon="kart" onPress={() => router.push("/magaza?bolum=yukle")} />
         )}

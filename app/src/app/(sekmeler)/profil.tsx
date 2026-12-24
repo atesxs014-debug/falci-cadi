@@ -7,7 +7,7 @@ import { Anahtar, Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { bildirimAyarla, telefonIzniVar, type BildirimTuru } from "@/lib/bildirim";
 import { davetMetni } from "@/lib/kazan";
 import { useOturum } from "@/lib/oturum";
-import { BELGE_ADRESI, uygulamaLinki } from "@/lib/sabit";
+import { BELGE_ADRESI, KARTLA_ALTIN, uygulamaLinki } from "@/lib/sabit";
 import { fonksiyon, sirdasMi, supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -124,6 +124,7 @@ export default function Profil() {
     if (error || !r) return Alert.alert("Kod", "Kod kontrol edilemedi, tekrar dene.");
     if (!r.gecerli) return Alert.alert("Kod", r.mesaj);
     setHediye("");
+    if (r.tur === "indirim" && !KARTLA_ALTIN) return Alert.alert("Kod", "Bu indirim kodu uygulamanın bu sürümünde kullanılamıyor.");
     if (r.tur === "indirim") return router.push(`/odeme?kod=${encodeURIComponent(r.kod!)}`);
     Alert.alert("Hediye 🎁", r.mesaj); yenile();
   };

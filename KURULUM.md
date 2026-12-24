@@ -142,6 +142,8 @@ Mağaza sürümü:
 
 ```bash
 eas build --platform android      # Google Play için .aab
+# ya da EAS olmadan, Android SDK kurulu bir makinede (kartla Altın satışı kapalı Play sürümü):
+app/araclar/play-aab.sh <artan sürüm kodu> <yükleme anahtarı klasörü>
 eas build --platform ios          # App Store için
 eas submit --platform android
 eas submit --platform ios

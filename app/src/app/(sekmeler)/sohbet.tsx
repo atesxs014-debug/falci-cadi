@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Cadi } from "@/components/Cadi";
 import { Ikon } from "@/components/Ikon";
 import { Dugme, Ekran, Hap, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
+import { icerikBildir } from "@/lib/icerikBildir";
 import { useOturum } from "@/lib/oturum";
 import { odulGelmediMetni, odulluReklamGoster, reklamYokMetni } from "@/lib/reklam";
 import { fonksiyon, sirdasMi, supabase, type FalTuru } from "@/lib/supabase";
@@ -165,8 +166,15 @@ export default function Sohbet() {
           ) : (
             <View style={{ flexDirection: "row", gap: 8, alignItems: "flex-end", maxWidth: "88%" }}>
               <Avatar />
-              <View style={{ backgroundColor: renk.kart, borderWidth: 1, borderColor: renk.kenar, paddingVertical: 10, paddingHorizontal: 13, borderRadius: 20, borderBottomLeftRadius: 4, flexShrink: 1 }}>
-                <T style={{ lineHeight: 19 }}>{item.icerik}</T>
+              <View style={{ flexShrink: 1 }}>
+                <View style={{ backgroundColor: renk.kart, borderWidth: 1, borderColor: renk.kenar, paddingVertical: 10, paddingHorizontal: 13, borderRadius: 20, borderBottomLeftRadius: 4 }}>
+                  <T style={{ lineHeight: 19 }}>{item.icerik}</T>
+                </View>
+                {item.id !== "k" && !String(item.id).startsWith("konu-") && (
+                  <Pressable onPress={() => icerikBildir("sohbet", String(item.id), item.icerik)} hitSlop={8} accessibilityRole="button" accessibilityLabel="Bu mesajı bildir" style={{ alignSelf: "flex-start", marginTop: 3, marginLeft: 8 }}>
+                    <T tur="soluk" style={{ fontSize: 11 }}>Bildir</T>
+                  </Pressable>
+                )}
               </View>
             </View>
           )}

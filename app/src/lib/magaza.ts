@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Alert } from "react-native";
+import { KARTLA_ALTIN } from "./sabit";
 import { supabase } from "./supabase";
 
 export type MagazaSonuc = { basarili: boolean; yetersiz?: boolean; mesaj: string; altin?: number; bedel?: number };
@@ -14,7 +15,7 @@ export async function magazaAl(urun: string, yenile: () => Promise<void>): Promi
   if (r.yetersiz) {
     Alert.alert("Altının yetmiyor", `Bunun için ${r.bedel} Altın gerekiyor, sende ${r.altin ?? 0} var.`, [
       { text: "Vazgeç", style: "cancel" },
-      { text: "Altın Yükle", onPress: () => router.push("/magaza?bolum=yukle") },
+      KARTLA_ALTIN ? { text: "Altın Yükle", onPress: () => router.push("/magaza?bolum=yukle") } : { text: "Altın Kazan", onPress: () => router.push("/kazan") },
     ]);
   } else Alert.alert("Mağaza", r.mesaj);
   return false;

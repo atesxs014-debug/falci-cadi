@@ -8,6 +8,7 @@ import { SesCalar } from "@/components/SesCalar";
 import { TarotKart } from "@/components/TarotKart";
 import { Baslik, Dugme, Ekran, Kart, s, T, Yukleniyor } from "@/components/Ui";
 import { falBildirimiIptal } from "@/lib/bildirim";
+import { icerikBildir } from "@/lib/icerikBildir";
 import { useOturum } from "@/lib/oturum";
 import { supabase, type Fal } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
@@ -150,7 +151,10 @@ export default function FalSonucu() {
             <Ikon ad="yildiz" boyut={15} renk={renk.altin} />
             <T tur="altin" style={{ fontSize: 13 }}>Bu falı değerlendir, Altın kazan</T>
           </Pressable>
-          <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 12 }}>Fallar eğlence amaçlıdır.</T>
+          <Pressable onPress={() => icerikBildir("fal", fal.id, fal.yorum ?? "")} hitSlop={8} accessibilityRole="button" style={{ alignSelf: "center", marginTop: 14 }}>
+            <T tur="soluk" style={{ fontSize: 12, textDecorationLine: "underline" }}>Uygunsuz yorumu bildir</T>
+          </Pressable>
+          <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Fallar eğlence amaçlıdır.</T>
         </>
       )}
     </Ekran>
