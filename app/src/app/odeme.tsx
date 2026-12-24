@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
@@ -8,12 +8,18 @@ import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { odemeyeGit } from "@/lib/odeme";
 import { useOturum } from "@/lib/oturum";
 import { altinYaz, tl } from "@/lib/magaza";
+import { KARTLA_ALTIN } from "@/lib/sabit";
 import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 const ETIKET: Record<string, string> = { fal_3: "%17", fal_5: "EN AVANTAJLI", mesaj_100: "EN AVANTAJLI", altin_1000: "EN AVANTAJLI" };
 
-export default function Odeme() {
+/** Kartla Altın yükleme. Google Play sürümünde yoktur, "Altın Kazan" açılır. */
+export default function OdemeEkrani() {
+  return KARTLA_ALTIN ? <Odeme /> : <Redirect href="/kazan" />;
+}
+
+function Odeme() {
   const { urun: ilk, kod: ilkKod } = useLocalSearchParams<{ urun?: string; kod?: string }>();
   const { ayarlar, yenile } = useOturum();
   const [kod, setKod] = useState(ilkKod ?? "");

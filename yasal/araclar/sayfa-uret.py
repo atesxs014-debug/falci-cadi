@@ -5,7 +5,7 @@ from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
 SAYFALAR = {"gizlilik": "gizlilik.md", "kosullar": "kullanim-kosullari.md", "kvkk": "kvkk-aydinlatma.md",
-            "acik-riza": "acik-riza.md", "mesafeli-satis": "mesafeli-satis.md", "on-bilgilendirme": "on-bilgilendirme.md"}
+            "acik-riza": "acik-riza.md", "mesafeli-satis": "mesafeli-satis.md", "on-bilgilendirme": "on-bilgilendirme.md", "hesap-sil": "hesap-silme.md"}
 bilgi = json.loads((KOK / "yasal/bilgiler.json").read_text(encoding="utf-8"))
 s = bilgi.get("satici", {})
 VARSAYILAN_ILETISIM = "uygulama içindeki Destek bölümü"

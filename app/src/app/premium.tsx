@@ -5,6 +5,7 @@ import { Ikon, type IkonAdi } from "@/components/Ikon";
 import { Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
 import { altinYaz, magazaAl } from "@/lib/magaza";
+import { KARTLA_ALTIN } from "@/lib/sabit";
 import { sirdasMi } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -74,7 +75,7 @@ export default function Premium() {
         <Plan k="sirdas_yil" baslik="Yıllık" alt={yil ? `ayda ${Math.round(yil.fiyat / 12)} Altın` : ""} />
       </View>
       <Dugme yazi={sirdasMi(profil) ? "Üyeliğimi Uzat" : "Sırdaş Ol"} ikon="tac" style={{ marginTop: 14 }} onPress={al} yukleniyor={bekle} devreDisi={!ayarlar?.urunler[secili]} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Altınla alınır, tek seferliktir, otomatik yenilenmez. Süre bitince istersen tekrar uzatırsın. Altının yetmezse Mağazadan yükleyebilirsin.</T>
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Altınla alınır, tek seferliktir, otomatik yenilenmez. Süre bitince istersen tekrar uzatırsın. {KARTLA_ALTIN ? "Altının yetmezse Mağazadan yükleyebilirsin." : "Altını reklam, görev ve davetle kazanırsın."}</T>
     </Ekran>
   );
 }

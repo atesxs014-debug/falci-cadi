@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import { Alert, Pressable, Text, TextInput, View } from "react-native";
 import { Baslik, Dugme, Ekran, Kart, s, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
+import { KARTLA_ALTIN } from "@/lib/sabit";
 import { supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 const SSS: [string, string][] = [
-  ["Ödeme yaptım ama Altınım gelmedi", "Shopier onayı genelde birkaç saniye sürer. 10 dakika içinde gelmezse aşağıdan sipariş numaranla bize yaz, hemen yükleyelim."],
+  ...(KARTLA_ALTIN ? [["Ödeme yaptım ama Altınım gelmedi", "Shopier onayı genelde birkaç saniye sürer. 10 dakika içinde gelmezse aşağıdan sipariş numaranla bize yaz, hemen yükleyelim."] as [string, string]] : []),
   ["Reklam izledim ama sayılmadı", "Reklamın sonuna kadar izlenmesi gerekir. Sayılması birkaç saniye sürebilir; sayfayı kapatıp açmayı dene."],
   ["Ücretsiz fal hakkım ne zaman yenilenir?", "Reklamla ücretsiz fal hakkı, son kullanımından 8 saat sonra yenilenir. Reklam sayfasında geri sayımı görebilirsin."],
   ["Altınla ne yapabilirim?", "Mağazadan fal hakkı, sohbet mesajı ya da Sırdaş üyeliği alabilir, Cadı Mağazası ürünlerinde indirim olarak kullanabilirsin. Altın nakde çevrilmez."],

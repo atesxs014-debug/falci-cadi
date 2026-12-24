@@ -1,6 +1,9 @@
 import Constants from "expo-constants";
 
-const ek = (Constants.expoConfig?.extra ?? {}) as { paylasimAdresi?: string };
+const ek = (Constants.expoConfig?.extra ?? {}) as { paylasimAdresi?: string; playSurumu?: boolean };
+
+/** Kartla Altın satışı. Google Play derlemesinde (app.config.js, PLAY_SURUMU=1) kapalıdır; Altın yalnızca kazanılır. */
+export const KARTLA_ALTIN = !ek.playSurumu;
 
 /** Paylaşım sitesi (web/ klasörü). Fal linki: {adres}/{kod} (eski {adres}/f/{kod} de çalışır), davetli indirme sayfası: {adres}/{davet kodu} (eski {adres}/?davet={kod} de çalışır) */
 export const PAYLASIM_ADRESI = (ek.paylasimAdresi || "https://falcicadi.app").replace(/\/$/, "");
