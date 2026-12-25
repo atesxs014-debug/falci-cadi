@@ -11,8 +11,9 @@ import { TUR_BILGI } from "@/lib/turler";
  * Instagram hikâyesine uygun (9:16) paylaşım kartı · "Altın çerçeve" tasarımı.
  * Cadı, falın özeti, kısa yorum, 3 puan; altta QR + fal linki + davet kodu.
  */
-export const PaylasimKarti = forwardRef<ComponentRef<typeof View>, { fal: Fal | null; link: string; davetKodu?: string }>(function PaylasimKarti({ fal, link, davetKodu }, ref) {
-  const kisaLink = link.replace(/^https?:\/\//, "");
+export const PaylasimKarti = forwardRef<ComponentRef<typeof View>, { fal: Fal | null; link: string; gorunenLink?: string | null; davetKodu?: string }>(function PaylasimKarti({ fal, link, gorunenLink, davetKodu }, ref) {
+  // QR sitenin kendi linkini taşır; yazı olarak (varsa) is.gd kısa linki görünür.
+  const kisaLink = (gorunenLink || link).replace(/^https?:\/\//, "");
   return (
     <View ref={ref} collapsable={false} style={{ aspectRatio: 9 / 16, borderRadius: 18, overflow: "hidden" }}>
       <LinearGradient colors={["#6d28d9", "#3a1760", "#1a0b2e", renk.arkaKoyu]} locations={[0, 0.3, 0.62, 1]} style={{ flex: 1, padding: 12 }}>
