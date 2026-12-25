@@ -2,8 +2,7 @@ import * as Linking from "expo-linking";
 import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
 import Constants from "expo-constants";
-import { Alert, Platform, Pressable, Text, TextInput, View } from "react-native";
-import { Cadi } from "@/components/Cadi";
+import { Alert, Image, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { Dugme, Ekran, s, T } from "@/components/Ui";
 import { BELGE_ADRESI, DESTEK_EPOSTA } from "@/lib/sabit";
 import { supabase } from "@/lib/supabase";
@@ -97,7 +96,7 @@ export default function Giris() {
   return (
     <Ekran>
       <View style={{ alignItems: "center", marginTop: 24 }}>
-        <Cadi genislik={190} />
+        <Image source={require("../../assets/logo.png")} style={{ width: 230, height: 230 }} accessibilityLabel="Cadının Fısıltısı logosu" />
         <T tur="baslik" style={{ fontSize: 28, color: renk.altin, marginTop: 8 }}>Falcı Cadı</T>
         <T style={{ fontFamily: yazi.kalin, fontSize: 11, letterSpacing: 3, color: renk.lila, marginTop: 4 }}>FALIN FISILDIYOR</T>
         <T tur="soluk" style={{ textAlign: "center", marginVertical: 18, marginHorizontal: 16, fontSize: 13 }}>

@@ -1,6 +1,6 @@
 // Panel servis çalışanı: ana ekrandan uygulama gibi açılabilmesi ve hızlı yüklenmesi için.
 // Veriler (Supabase) hiç önbelleğe alınmaz; yalnızca panelin kendi dosyaları.
-const ONBELLEK = "cadi-panel-v1";
+const ONBELLEK = "cadi-panel-v2";
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (e) => {

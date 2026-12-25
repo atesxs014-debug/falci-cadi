@@ -8,7 +8,7 @@ body{min-height:100vh;font-family:Poppins,system-ui,-apple-system,"Segoe UI",Rob
   background:linear-gradient(180deg,#3a1760 0%,#1a0b2e 45%,#0d0618 100%) fixed;line-height:1.55}
 main{max-width:480px;margin:0 auto;padding:28px 18px 48px}
 .ust{display:flex;align-items:center;gap:12px;margin-bottom:22px}
-.ust img{width:52px;height:52px;border-radius:50%;border:2px solid var(--altin)}
+.ust img{width:84px;height:84px}
 .marka{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:24px;color:var(--altin)}
 .alt-yazi{font-size:12.5px;color:var(--soluk)}
 .kart{background:rgba(43,21,72,.85);border:1px solid rgba(107,63,160,.45);border-radius:20px;padding:18px;margin-bottom:14px}
