@@ -19,7 +19,7 @@ export const PaylasimKarti = forwardRef<ComponentRef<typeof View>, { fal: Fal | 
       <LinearGradient colors={["#6d28d9", "#3a1760", "#1a0b2e", renk.arkaKoyu]} locations={[0, 0.3, 0.62, 1]} style={{ flex: 1, padding: 12 }}>
         <View style={{ flex: 1, borderWidth: 2, borderColor: renk.altin, borderRadius: 20, padding: 4 }}>
           <View style={{ flex: 1, borderWidth: 1, borderColor: "rgba(243,200,104,0.35)", borderRadius: 16, alignItems: "center", paddingHorizontal: 14, paddingTop: 14, paddingBottom: 10 }}>
-            <Text style={{ fontFamily: yazi.baslik, color: renk.altin, fontSize: 17, letterSpacing: 2 }}>FALCI CADI</Text>
+            <Text style={{ fontFamily: yazi.baslik, color: renk.altin, fontSize: 17, letterSpacing: 2 }}>CADININ FISILTISI</Text>
             <Image source={require("../../assets/icon.png")} style={{ width: 96, height: 96, borderRadius: 48, borderWidth: 3, borderColor: renk.altin, marginTop: 10, marginBottom: 8 }} />
             <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin, letterSpacing: 2.5, fontSize: 9 }}>
               ✦ {fal ? TUR_BILGI[fal.tur].ad.toLocaleUpperCase("tr") : "FAL"} · BUGÜN FALIMDA ✦

@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
   if (!no || !/^\d{4,10}$/.test(kod)) return kancaHatasi("Eksik telefon ya da kod", 400);
 
   // Türkçe karakter yok: OTP paketi ve tek SMS boyu için.
-  const mesaj = `Falci Cadi giris kodun: ${kod}. Bu kodu kimseyle paylasma.`;
+  const mesaj = `Cadinin Fisiltisi giris kodun: ${kod}. Bu kodu kimseyle paylasma.`;
   const otp = Deno.env.get("NETGSM_OTP") === "1";
   try {
     const yetki = "Basic " + btoa(`${gerekli("NETGSM_KULLANICI")}:${gerekli("NETGSM_SIFRE")}`);

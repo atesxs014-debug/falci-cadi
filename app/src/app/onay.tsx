@@ -40,7 +40,7 @@ export default function Onay() {
     <Ekran>
       <View style={{ alignItems: "center", marginTop: 10 }}>
         <Cadi genislik={160} />
-        <T tur="baslik" style={{ fontSize: 24, color: renk.altin }}>Falcı Cadı</T>
+        <T tur="baslik" style={{ fontSize: 24, color: renk.altin }}>Cadının Fısıltısı</T>
         <T tur="soluk" style={{ marginTop: 4 }}>Hoş geldin güzel ruh, başlamadan önce…</T>
       </View>
       <Kart style={{ marginTop: 16, paddingVertical: 4 }}>

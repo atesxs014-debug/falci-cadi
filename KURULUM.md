@@ -1,4 +1,4 @@
-# Falcı Cadı — Kurulum Rehberi
+# Cadının Fısıltısı — Kurulum Rehberi
 
 Bu rehber, kodu çalışır hâle getirip mağazaya göndermek için gereken adımları sırayla anlatır.
 Toplam süre: hesaplar hazırsa yaklaşık 1 gün; mağaza onayları ayrıca 1–7 gün sürer.
@@ -83,7 +83,7 @@ Uygulama giriş ekranındaki düğmeleri Supabase'de **açık olan** sağlayıc�
   3. Authentication → Hooks → **Send SMS** → HTTPS → URL `https://htktygkmkhtzkjbrkvqt.supabase.co/functions/v1/sms-gonder` → "Generate secret", çıkan `v1,whsec_…` değerini `SEND_SMS_HOOK_SECRET` secret'ı olarak ekle.
   4. Providers → **Phone**'u aç (kanca açıkken oradaki SMS sağlayıcı bilgileri kullanılmaz). Numara uygulamada `05xx…` yazılsa da `+905xx…` biçimine çevrilir.
 - **Google**:
-  1. [Google Cloud Console](https://console.cloud.google.com) → yeni proje → **Google Auth Platform / OAuth consent screen**: uygulama adı "Falcı Cadı", kullanıcı türü **External**, destek e-postası. Kapsamlar: `email`, `profile`, `openid` (doğrulama gerektirmez). Yayın durumunu **In production** yap, yoksa yalnız test kullanıcıları girebilir.
+  1. [Google Cloud Console](https://console.cloud.google.com) → yeni proje → **Google Auth Platform / OAuth consent screen**: uygulama adı "Cadının Fısıltısı", kullanıcı türü **External**, destek e-postası. Kapsamlar: `email`, `profile`, `openid` (doğrulama gerektirmez). Yayın durumunu **In production** yap, yoksa yalnız test kullanıcıları girebilir.
   2. **Clients / Credentials → Create OAuth client ID** → tür **Web application**. *Authorized redirect URIs*: `https://htktygkmkhtzkjbrkvqt.supabase.co/auth/v1/callback`
   3. Çıkan **Client ID** ve **Client Secret**'ı Supabase → Providers → Google'a yapıştır, aç.
 - **Apple**: Apple Developer hesabı (yıllık $99) gerekir: Services ID + Sign in with Apple anahtarı. iOS'ta App Store'a çıkarken Google ile giriş varsa Apple ile giriş de **zorunludur** (Yönerge 4.8). Hesap yokken Apple düğmesi görünmez.

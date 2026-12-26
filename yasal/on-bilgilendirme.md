@@ -8,7 +8,7 @@
 **Şikâyet ve talepler:** uygulama içindeki Destek bölümü veya [SATICI_EPOSTA]
 
 ## 2. Aracı hizmet sağlayıcı
-Ödeme, Shopier (Shopier Elektronik Ticaret Hizmetleri A.Ş.) güvenli ödeme sayfasında kredi/banka kartıyla alınır. Kart bilgileriniz Falcı Cadı tarafından görülmez ve saklanmaz.
+Ödeme, Shopier (Shopier Elektronik Ticaret Hizmetleri A.Ş.) güvenli ödeme sayfasında kredi/banka kartıyla alınır. Kart bilgileriniz Cadının Fısıltısı tarafından görülmez ve saklanmaz.
 
 ## 3. Ürün, fiyat ve ödeme
 - **Altın paketleri (dijital):** Uygulama içinde fal, sohbet mesajı ve Cadının Sırdaşı üyeliği için kullanılan sanal birimdir. Paket adı, içerdiği Altın miktarı ve fiyatı ödeme ekranında gösterilir.

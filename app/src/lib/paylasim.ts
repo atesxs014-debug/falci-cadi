@@ -29,7 +29,7 @@ export function kisaYorum(yorum: string | null | undefined, sinir = 170) {
 export function paylasimMetni(fal: Fal, kod: string | null, davetKodu?: string, davetliAltin = 100, link?: string | null) {
   const tur = TUR_BILGI[fal.tur].ad;
   const satirlar = [
-    `🔮 Falcı Cadı ${tur.toLocaleLowerCase("tr")} falıma baktı…`,
+    `🔮 Cadının Fısıltısı ${tur.toLocaleLowerCase("tr")} falıma baktı…`,
     fal.ozet ? `✨ “${fal.ozet}”` : null,
     `👉 ${kisaLink(link || paylasimLinki(kod, davetKodu))}`,
     davetKodu ? `🎁 Davet kodum ${davetKodu}, ilk falında sana ${davetliAltin} Altın hediye!` : null,

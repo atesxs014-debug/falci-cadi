@@ -77,7 +77,7 @@ export function Bildirim() {
             <h3>Önizleme</h3>
             <div className="telefon">
               <div className="bildirim-onizleme">
-                <div className="soluk kucuk">FALCI CADI · şimdi</div>
+                <div className="soluk kucuk">CADININ FISILTISI · şimdi</div>
                 <b>{baslik || "Başlık"}</b>
                 <div>{metin || "Bildirim metni burada görünecek."}</div>
               </div>

@@ -42,7 +42,7 @@ export default function PaylasilanFalEkrani() {
   if (fal === undefined) return <Yukleniyor />;
   return (
     <Ekran>
-      <Baslik ust="FALCI CADI" baslik={fal ? `${fal.ad ? fal.ad + "'in" : "Arkadaşının"} ${TUR_BILGI[fal.tur].ad}` : "Fal bulunamadı"} />
+      <Baslik ust="CADININ FISILTISI" baslik={fal ? `${fal.ad ? fal.ad + "'in" : "Arkadaşının"} ${TUR_BILGI[fal.tur].ad}` : "Fal bulunamadı"} />
       {!fal ? (
         <Kart><T tur="soluk">Bu fal kaldırılmış ya da link eksik olabilir. Ama senin falın seni bekliyor!</T></Kart>
       ) : (

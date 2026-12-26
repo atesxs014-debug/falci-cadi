@@ -83,7 +83,7 @@ export function App() {
   }, [yol]);
   useEffect(() => {
     const toplam = rozet.destek + rozet.satis;
-    document.title = `${toplam ? `(${toplam}) ` : ""}Falcı Cadı · Yönetim`;
+    document.title = `${toplam ? `(${toplam}) ` : ""}Cadının Fısıltısı · Yönetim`;
   }, [rozet]);
 
   if (oturum === undefined) return null;
@@ -112,7 +112,7 @@ export function App() {
   }
   const aktif = yol === "kullanici" ? "kullanicilar" : yol;
   const menudekiRozet = MENU.some((m) => !ALT_SEKME.includes(m.yol) && m.rozet && rozet[m.rozet] > 0);
-  const sayfaAd = MENU.find((m) => m.yol === aktif)?.ad ?? "Falcı Cadı";
+  const sayfaAd = MENU.find((m) => m.yol === aktif)?.ad ?? "Cadının Fısıltısı";
 
   return (
     <PanelBaglam.Provider value={{ rol, tam: rol === "tam", uid: oturum.user.id, yenileRozet }}>
@@ -126,7 +126,7 @@ export function App() {
         </header>
         {menuAcik && <div className="menu-arka" onClick={() => setMenuAcik(false)} />}
         <nav className={menuAcik ? "acik" : ""}>
-          <div className="logo">✦ Falcı Cadı <small>Yönetim</small></div>
+          <div className="logo">✦ Cadının Fısıltısı <small>Yönetim</small></div>
           <div className="sayfa-tutamak" onClick={() => setMenuAcik(false)} />
           {MENU.map((m) => (
             <a key={m.yol} href={`#${m.yol}`} className={aktif === m.yol ? "secili" : ""} onClick={() => setMenuAcik(false)}>
@@ -186,7 +186,7 @@ function Giris() {
       setHata(error ? (error.message.includes("banned") ? "Bu hesap engellenmiş" : "E-posta veya şifre hatalı") : "");
     }}>
       <div className="logo buyuk">✦</div>
-      <h2>Falcı Cadı · Yönetim</h2>
+      <h2>Cadının Fısıltısı · Yönetim</h2>
       <input placeholder="E-posta" type="email" autoComplete="username" value={eposta} onChange={(e) => setEposta(e.target.value)} />
       <input placeholder="Şifre" type="password" autoComplete="current-password" value={sifre} onChange={(e) => setSifre(e.target.value)} />
       {hata && <span className="kirmizi">{hata}</span>}

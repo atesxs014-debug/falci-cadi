@@ -1,8 +1,8 @@
-# Falcı Cadı — Kişisel Verilerin Korunması Aydınlatma Metni
+# Cadının Fısıltısı — Kişisel Verilerin Korunması Aydınlatma Metni
 
 **Veri sorumlusu:** [SATICI_KUNYE]
 
-6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") 10. maddesi uyarınca, Falcı Cadı mobil uygulamasını ("Uygulama") kullanırken işlenen kişisel verileriniz hakkında sizi bilgilendiririz.
+6698 sayılı Kişisel Verilerin Korunması Kanunu ("KVKK") 10. maddesi uyarınca, Cadının Fısıltısı mobil uygulamasını ("Uygulama") kullanırken işlenen kişisel verileriniz hakkında sizi bilgilendiririz.
 
 ## 1. İşlenen kişisel veriler
 

@@ -97,7 +97,6 @@ export default function Giris() {
     <Ekran>
       <View style={{ alignItems: "center", marginTop: 24 }}>
         <Image source={require("../../assets/logo.png")} style={{ width: 230, height: 230 }} accessibilityLabel="Cadının Fısıltısı logosu" />
-        <T tur="baslik" style={{ fontSize: 28, color: renk.altin, marginTop: 8 }}>Falcı Cadı</T>
         <T style={{ fontFamily: yazi.kalin, fontSize: 11, letterSpacing: 3, color: renk.lila, marginTop: 4 }}>FALIN FISILDIYOR</T>
         <T tur="soluk" style={{ textAlign: "center", marginVertical: 18, marginHorizontal: 16, fontSize: 13 }}>
           Fincanın, kartların ve yıldızların sana söylediklerini Cadı Falı’dan dinle.

@@ -50,7 +50,7 @@ async function pushAnahtari(): Promise<string | null> {
 /** Profil > Bildirimler'deki anahtarlar (profiller tablosundaki sütunlar). */
 export type BildirimTuru = "bildirim_fal" | "bildirim_izni" | "bildirim_kampanya";
 
-/** Telefon ayarlarında Falcı Cadı'ya bildirim izni verilmiş mi (sormadan bakar). */
+/** Telefon ayarlarında Cadının Fısıltısı'na bildirim izni verilmiş mi (sormadan bakar). */
 export async function telefonIzniVar(): Promise<boolean> {
   return izinVarMi(false).catch(() => false);
 }
