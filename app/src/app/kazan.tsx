@@ -195,7 +195,7 @@ export default function Kazan() {
       </Kart>
 
       <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 16 }}>
-        Altın yalnızca Falcı Cadı içinde fal, sohbet ve Sırdaş için harcanır.{"\n"}Nakde çevrilmez, başka hesaba aktarılmaz. Kötüye kullanımda ödüller geri alınabilir.
+        Altın yalnızca Cadının Fısıltısı içinde fal, sohbet ve Sırdaş için harcanır.{"\n"}Nakde çevrilmez, başka hesaba aktarılmaz. Kötüye kullanımda ödüller geri alınabilir.
       </T>
     </Ekran>
   );

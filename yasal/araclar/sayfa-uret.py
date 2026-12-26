@@ -13,7 +13,7 @@ VARSAYILAN_ILETISIM = "uygulama içindeki Destek bölümü"
 def kunye() -> str:
     """Satıcı künyesi: dolu alanlar sırayla, boşlar atlanır (6563 m.3, Mesafeli Sözleşmeler Yön. m.5)."""
     vergi = " ".join(x for x in [s.get("vergi_dairesi", "") and f"{s['vergi_dairesi']} V.D.", s.get("vergi_no", "")] if x)
-    parcalar = [s.get("ad") or "Falcı Cadı",
+    parcalar = [s.get("ad") or "Cadının Fısıltısı",
                 s.get("adres") and f"Adres: {s['adres']}",
                 vergi and f"Vergi no: {vergi}",
                 s.get("mersis") and f"MERSİS: {s['mersis']}",
@@ -23,11 +23,11 @@ def kunye() -> str:
 
 def kisa_kunye() -> str:
     """Adres olmadan künye: site altı, gizlilik/KVKK/koşullar. Tam künye yalnız sözleşme ve ön bilgilendirmede."""
-    return " · ".join(p for p in [s.get("ad") or "Falcı Cadı", s.get("telefon") and f"Tel: {s['telefon']}",
+    return " · ".join(p for p in [s.get("ad") or "Cadının Fısıltısı", s.get("telefon") and f"Tel: {s['telefon']}",
                                   f"E-posta: {s['eposta']}" if s.get("eposta") else f"İletişim: {VARSAYILAN_ILETISIM}"] if p)
 
 TAM_KUNYE = {"mesafeli-satis", "on-bilgilendirme"}
-YER = {"[SATICI_KUNYE_KISA]": kisa_kunye(), "[SATICI_AD]": s.get("ad") or "Falcı Cadı",
+YER = {"[SATICI_KUNYE_KISA]": kisa_kunye(), "[SATICI_AD]": s.get("ad") or "Cadının Fısıltısı",
        "[SATICI_EPOSTA]": s.get("eposta") or VARSAYILAN_ILETISIM, "[SATICI_ADRES]": s.get("adres") or VARSAYILAN_ILETISIM,
        "[KARGO_GUN]": bilgi.get("kargo_gun", "3"), "[IADE_KARGO]": bilgi.get("iade_kargo", "Satıcı")}
 
@@ -72,13 +72,13 @@ SABLON = """<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{baslik} · Falcı Cadı</title>
+<title>{baslik} · Cadının Fısıltısı</title>
 <link rel="icon" href="/favicon.png">
 <link rel="stylesheet" href="/stil.css">
 </head>
 <body>
 <main class="yasal">
-  <a class="ust" href="/"><img src="/ikon.png" alt=""><div><div class="marka">Falcı Cadı</div></div></a>
+  <a class="ust" href="/"><img src="/ikon.png" alt=""><div><div class="marka">Cadının Fısıltısı</div></div></a>
   <article class="kart">
 {icerik}
   </article>
@@ -98,7 +98,7 @@ for ad, dosya in SAYFALAR.items():
     for eski, yeni in YER.items():
         md = md.replace(eski, yeni)
     eksik += [f"{dosya}: {x}" for x in re.findall(r"\[[^\]\d][^\]]*\](?!\()", md)]
-    baslik = re.search(r"^#\s+(.*)", md, re.M).group(1).replace("Falcı Cadı — ", "")
+    baslik = re.search(r"^#\s+(.*)", md, re.M).group(1).replace("Cadının Fısıltısı — ", "")
     (KOK / "web" / f"{ad}.html").write_text(SABLON.format(baslik=html.escape(baslik), icerik=cevir(md)), encoding="utf-8")
 if eksik:
     print("Doldurulmamış yerler:", *eksik, sep="\n  ", file=sys.stderr)

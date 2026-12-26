@@ -1,4 +1,4 @@
-# Falcı Cadı
+# Cadının Fısıltısı
 
 Kahve falı, tarot, rüya yorumu, el falı, aşk uyumu, yıldızname ve Cadı Falı ile sohbet sunan mobil fal uygulaması.
 

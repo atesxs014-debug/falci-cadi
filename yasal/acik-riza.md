@@ -1,6 +1,6 @@
 # Açık Rıza Metni
 
-Falcı Cadı KVKK Aydınlatma Metni'ni okudum. Aşağıdaki işlemler için açık rıza veriyorum:
+Cadının Fısıltısı KVKK Aydınlatma Metni'ni okudum. Aşağıdaki işlemler için açık rıza veriyorum:
 
 1. Fal, rüya ve sohbet hizmetinin sunulabilmesi için fincan/el fotoğraflarımın, yazdığım mesajların ve doğum bilgilerimin, yorumların hazırlanması amacıyla yurt dışında bulunan hizmet sağlayıcılara (Anthropic PBC, ElevenLabs Inc., Supabase Inc.) aktarılmasına.
 2. (İsteğe bağlı, ayrıca işaretlenir) Kampanya, indirim ve duyurular hakkında bildirim yoluyla ticari elektronik ileti gönderilmesine.

@@ -1,9 +1,9 @@
-# Falcı Cadı — Kullanım Koşulları
+# Cadının Fısıltısı — Kullanım Koşulları
 
 **Hizmet sağlayıcı:** [SATICI_KUNYE]
 
 ## 1. Hizmetin niteliği
-Falcı Cadı; kahve falı, tarot, rüya yorumu, el falı, aşk uyumu, yıldızname ve "Cadı Falı" karakteriyle sohbet içeriklerini sunan bir **eğlence** uygulamasıdır. Cadı Falı, uygulamanın kurgusal fal karakteridir; yorumlar yapay zekâ destekli sistemlerle hazırlanır.
+Cadının Fısıltısı; kahve falı, tarot, rüya yorumu, el falı, aşk uyumu, yıldızname ve "Cadı Falı" karakteriyle sohbet içeriklerini sunan bir **eğlence** uygulamasıdır. Cadı Falı, uygulamanın kurgusal fal karakteridir; yorumlar yapay zekâ destekli sistemlerle hazırlanır.
 
 **Yorumlar yalnızca eğlence amaçlıdır.** Gelecekle ilgili hiçbir kesinlik içermez; tıbbi, hukuki, psikolojik veya finansal tavsiye değildir. Sağlık, para, hukuk veya ilişki konularında alacağınız kararlar için ilgili uzmanlara danışın. Kendinize zarar verme düşünceniz varsa hemen 112'yi arayın.
 

@@ -2,7 +2,7 @@
 
 ## 1. Taraflar
 **Satıcı:** [SATICI_KUNYE]
-**Alıcı:** Falcı Cadı uygulamasında üye olan ve satın alma işlemini yapan kişi. Alıcının ad, iletişim ve (fiziksel üründe) teslimat bilgileri ödeme sırasında Shopier ödeme sayfasına girilen bilgilerdir.
+**Alıcı:** Cadının Fısıltısı uygulamasında üye olan ve satın alma işlemini yapan kişi. Alıcının ad, iletişim ve (fiziksel üründe) teslimat bilgileri ödeme sırasında Shopier ödeme sayfasına girilen bilgilerdir.
 
 ## 2. Konu
 İşbu sözleşme, 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği uyarınca, Alıcı'nın uygulama üzerinden satın aldığı dijital ürün (Altın) ve fiziksel ürünlere (Cadı Mağazası) ilişkin hak ve yükümlülükleri düzenler. Alıcı, siparişten önce [Ön Bilgilendirme Formu](/on-bilgilendirme)'nu okuyup onayladığını kabul eder.

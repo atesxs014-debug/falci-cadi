@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Falıma Cadı Falı baktı 🔮 · Falcı Cadı</title>
-<meta name="description" content="Arkadaşının falını oku, sen de Falcı Cadı'da falına baktır.">
+<title>Falıma Cadı Falı baktı 🔮 · Cadının Fısıltısı</title>
+<meta name="description" content="Arkadaşının falını oku, sen de Cadının Fısıltısı'nda falına baktır.">
 <meta property="og:type" content="article">
-<meta property="og:site_name" content="Falcı Cadı">
+<meta property="og:site_name" content="Cadının Fısıltısı">
 <meta property="og:title" content="Falıma Cadı Falı baktı 🔮">
 <meta property="og:description" content="Ne çıktığını görmek için tıkla. Sen de falına baktır, davet koduyla ilk falında hediye Altın!">
 <meta property="og:image" content="https://falci-cadi.299ates.workers.dev/paylasim.png">
@@ -18,7 +18,7 @@
 </head>
 <body>
 <main>
-  <div class="ust"><img src="/ikon.png" alt=""><div><div class="marka">Falcı Cadı</div><div class="alt-yazi">Cadı Falı fısıldıyor…</div></div></div>
+  <div class="ust"><img src="/ikon.png" alt=""><div><div class="marka">Cadının Fısıltısı</div><div class="alt-yazi">Cadı Falı fısıldıyor…</div></div></div>
   <div id="fal"><div class="yukleniyor">Kristal küreye bakılıyor…</div></div>
   <div class="kart">
     <div class="etiket">✦ Sıra sende</div>
@@ -60,7 +60,7 @@
     kutu.appendChild(k);
   } else {
     const kim = fal.ad ? fal.ad + "'in" : "Arkadaşının";
-    document.title = (fal.ad ? fal.ad + "'in " : "") + (TUR[fal.tur] || "Fal") + " · Falcı Cadı";
+    document.title = (fal.ad ? fal.ad + "'in " : "") + (TUR[fal.tur] || "Fal") + " · Cadının Fısıltısı";
     const k = el("div", "kart altin");
     k.appendChild(el("div", "etiket", "✦ " + kim + " " + (TUR[fal.tur] || "falı").toLocaleLowerCase("tr")));
     if (fal.ozet) k.appendChild(el("h1", null, "“" + fal.ozet + "”"));

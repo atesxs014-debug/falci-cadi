@@ -94,7 +94,7 @@ Deno.serve(async (req) => {
         title: baslik,
         description: m
           ? `${m.aciklama ?? m.ad}\n\nCadı Mağazası ürünü. Kargo dahil. ${altinIndirim > 0 ? `${altinIndirim} Altın indirimi uygulandı. ` : ""}Sipariş no: ${siparis}`
-          : `Falcı Cadı dijital hizmet. Sipariş no: ${siparis}`,
+          : `Cadının Fısıltısı dijital hizmet. Sipariş no: ${siparis}`,
         // Fiziksel üründe Shopier ödeme sayfası teslimat adresini kendisi ister. Kargo fiyata dahil.
         type: m ? "physical" : "digital",
         priceData: { currency: "TRY", price: tutar },

@@ -69,7 +69,7 @@ function BildirimAyarlari() {
   const degistir = async (tur: BildirimTuru, acik: boolean) => {
     setBekleyen((b) => ({ ...b, [tur]: acik }));
     const oldu = await bildirimAyarla(profil.id, tur, acik).catch(() => false);
-    if (!oldu) Alert.alert("Bildirim izni kapalı", "Bildirim alabilmek için telefonunun ayarlarından Falcı Cadı'ya bildirim izni ver.", [
+    if (!oldu) Alert.alert("Bildirim izni kapalı", "Bildirim alabilmek için telefonunun ayarlarından Cadının Fısıltısı'na bildirim izni ver.", [
       { text: "Vazgeç", style: "cancel" }, { text: "Ayarları aç", onPress: () => Linking.openSettings() },
     ]);
     await yenile();

@@ -56,8 +56,8 @@ export default function AnaSayfa() {
   return (
     <Ekran>
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-        <View>
-          <Text style={{ fontFamily: yazi.baslik, fontSize: 20, color: renk.altin }}>Falcı Cadı</Text>
+        <View style={{ flex: 1, marginRight: 10 }}>
+          <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: yazi.baslik, fontSize: 20, color: renk.altin }}>Cadının Fısıltısı</Text>
           <Text style={{ fontFamily: yazi.kalin, fontSize: 11, letterSpacing: 3, color: renk.lila }}>FALIN FISILDIYOR</Text>
         </View>
         <Pressable onPress={() => router.push("/magaza")} accessibilityRole="button" accessibilityLabel={`${profil?.altin ?? 0} Altın, mağazayı aç`} style={{ flexDirection: "row", alignItems: "center", gap: 7, backgroundColor: renk.kutu, borderWidth: 1, borderColor: "rgba(217,164,65,0.4)", borderRadius: 30, paddingVertical: 5, paddingLeft: 6, paddingRight: 12 }}>

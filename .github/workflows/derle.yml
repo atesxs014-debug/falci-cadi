@@ -32,7 +32,7 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: surum-${{ github.run_number }}
-          name: Falcı Cadı derleme ${{ github.run_number }}
+          name: Cadının Fısıltısı derleme ${{ github.run_number }}
           files: falci-cadi.apk
 
   android-test:
@@ -98,5 +98,5 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: surum-${{ github.run_number }}
-          name: Falcı Cadı derleme ${{ github.run_number }}
+          name: Cadının Fısıltısı derleme ${{ github.run_number }}
           files: falci-cadi.ipa

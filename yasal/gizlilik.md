@@ -1,6 +1,6 @@
 # Gizlilik Politikası (Privacy Policy)
 
-Falcı Cadı, kişisel verilerinizi yalnızca fal, sohbet ve ödeme hizmetini sunmak için işler. Ayrıntılar için [KVKK Aydınlatma Metni](https://falcicadi.app/kvkk)'ne bakın.
+Cadının Fısıltısı, kişisel verilerinizi yalnızca fal, sohbet ve ödeme hizmetini sunmak için işler. Ayrıntılar için [KVKK Aydınlatma Metni](https://falcicadi.app/kvkk)'ne bakın.
 
 - **Toplanan veriler:** ad, doğum bilgileri, telefon veya e-posta, fincan/el fotoğrafları, mesajlar, sipariş kayıtları, reklam izleme kayıtları, bildirim belirteci.
 - **Kullanım:** fal yorumlarının hazırlanması (yapay zekâ destekli hizmet sağlayıcılar aracılığıyla), ödeme, reklam ödülü doğrulama, bildirim.

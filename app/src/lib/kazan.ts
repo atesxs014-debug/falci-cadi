@@ -21,4 +21,4 @@ export async function kazanDurumu(): Promise<KazanDurumu | null> {
 
 /** Davet paylaşım metni: ödül miktarları sunucudaki ayardan gelir. */
 export const davetMetni = (kod: string, davetliAltin: number, link: string) =>
-  `🔮 Falcı Cadı'da falıma baktırdım, çok tuttu! Davet kodum ${kod}: ilk falında sana ${davetliAltin} Altın hediye 🎁\n👉 ${kisaLink(link)}`;
+  `🔮 Cadının Fısıltısı'nda falıma baktırdım, çok tuttu! Davet kodum ${kod}: ilk falında sana ${davetliAltin} Altın hediye 🎁\n👉 ${kisaLink(link)}`;

@@ -1,14 +1,14 @@
-# Falcı Cadı: Hesap ve veri silme
+# Cadının Fısıltısı: Hesap ve veri silme
 
-Falcı Cadı hesabınızı ve verilerinizi iki yolla silebilirsiniz. Silme işlemi ücretsizdir.
+Cadının Fısıltısı hesabınızı ve verilerinizi iki yolla silebilirsiniz. Silme işlemi ücretsizdir.
 
 ## Uygulamadan (hemen silinir)
-1. Falcı Cadı'yı açın ve giriş yapın.
+1. Cadının Fısıltısı'nı açın ve giriş yapın.
 2. **Profil** sekmesine gidin.
 3. En alttaki **Hesabımı sil** satırına dokunup onaylayın.
 
 ## Uygulama yüklü değilse (e-posta ile)
-Hesabınızı açtığınız e-posta adresinden [[SATICI_EPOSTA]](mailto:[SATICI_EPOSTA]?subject=Falc%C4%B1%20Cad%C4%B1%20hesap%20silme) adresine "Falcı Cadı hesabımı silin" yazmanız yeterlidir. Talebiniz en geç 30 gün içinde yerine getirilir. Hesabı kapatmadan yalnızca belirli verilerinizin (örneğin fotoğraflarınızın veya sohbetinizin) silinmesini de aynı adresten isteyebilirsiniz.
+Hesabınızı açtığınız e-posta adresinden [[SATICI_EPOSTA]](mailto:[SATICI_EPOSTA]?subject=Cad%C4%B1n%C4%B1n%20F%C4%B1s%C4%B1lt%C4%B1s%C4%B1%20hesap%20silme) adresine "Cadının Fısıltısı hesabımı silin" yazmanız yeterlidir. Talebiniz en geç 30 gün içinde yerine getirilir. Hesabı kapatmadan yalnızca belirli verilerinizin (örneğin fotoğraflarınızın veya sohbetinizin) silinmesini de aynı adresten isteyebilirsiniz.
 
 ## Neler silinir?
 - Ad, doğum bilgileri, e-posta veya telefon
