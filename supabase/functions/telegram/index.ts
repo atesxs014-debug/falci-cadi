@@ -5,6 +5,7 @@
 import { cors, esit, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
 
 const PANEL = "https://falci-cadi.299ates.workers.dev/panel/";
+const BAGLANDI = "✅ Bağlandı. Yeni destek mesajları artık buraya düşecek.";
 type Db = ReturnType<typeof yonetici>;
 type Talep = { id: number; konu: string; mesaj: string; siparis_no: string | null };
 type Guncelleme = { message?: { text?: string; chat: { id: number; title?: string; first_name?: string } } };
@@ -42,9 +43,9 @@ async function sil(db: Db, anahtarlar: string[]) {
 }
 
 /** Geçici hatalarda (bağlantı, 429, 5xx) iki kez daha dener. */
-async function gonder(token: string, govde: unknown) {
+async function gonder<T>(token: string, govde: unknown): Promise<T> {
   for (let deneme = 1; ; deneme++) {
-    try { return await telegram(token, "sendMessage", govde); } catch (h) {
+    try { return await telegram<T>(token, "sendMessage", govde); } catch (h) {
       const t = h as TelegramHatasi;
       if (deneme === 3 || !(t.kod === 0 || t.kod === 429 || t.kod >= 500)) throw h;
       await new Promise((r) => setTimeout(r, Math.min(t.bekle || deneme * 2, 20) * 1000));
@@ -83,7 +84,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const db = yonetici();
   try {
-    const govde = (await req.json().catch(() => ({}))) as { talep?: number; islem?: string; token?: string };
+    const govde = (await req.json().catch(() => ({}))) as { talep?: number; islem?: string; token?: string; sohbet?: string };
 
     const gelen = req.headers.get("x-temizlik-anahtari");
     if (gelen) {
@@ -102,11 +103,26 @@ Deno.serve(async (req) => {
     switch (govde.islem) {
       case "durum": return json(durum(a));
       case "kur": {
-        const token = govde.token?.trim() ?? "";
+        const token = govde.token?.trim() || a.telegram_token || ""; // boşsa kayıtlı anahtar kullanılır
+        const sohbet = govde.sohbet?.trim() ?? "";
         if (!/^\d{5,}:[\w-]{30,}$/.test(token)) return hata("Bu bir bot anahtarına benzemiyor. BotFather'ın verdiği satırın tamamını yapıştır.");
         let bot: { username: string };
         try { bot = await telegram(token, "getMe"); } catch (h) {
           return hata((h as TelegramHatasi).kod === 0 ? "Telegram'a ulaşılamadı, tekrar dene." : "Telegram bu anahtarı kabul etmedi. BotFather'dan yeniden kopyala.");
+        }
+        if (sohbet) {
+          // Chat ID elle girildiyse önce mesaj gönderilir; ulaşırsa kaydedilir.
+          if (!/^-?\d{3,}$/.test(sohbet)) return hata("Chat ID yalnızca rakamlardan oluşur (gruplarda başında - olur).");
+          if (sohbet === token.split(":")[0]) return hata("Bu, botun kendi numarası. Buraya senin chat ID'n gelmeli.");
+          let m: { chat: { title?: string; first_name?: string } };
+          try { m = await gonder(token, { chat_id: sohbet, text: BAGLANDI }); } catch (h) {
+            if (![400, 403].includes((h as TelegramHatasi).kod)) throw h;
+            return hata(`Bu chat ID'ye mesaj gidemedi. Telegram'da @${bot.username} botunu açıp Başlat'a bas, chat ID'yi kontrol edip tekrar kaydet.`);
+          }
+          await yaz(db, { telegram_token: token, telegram_bot: bot.username, telegram_sohbet: sohbet, telegram_kisi: m.chat.title ?? m.chat.first_name ?? "Telegram" });
+          await sil(db, ["telegram_kod"]);
+          await kaydet("telegram_bagla");
+          return json(durum(await oku(db)));
         }
         await sil(db, ["telegram_sohbet", "telegram_kisi"]);
         await yaz(db, { telegram_token: token, telegram_bot: bot.username, telegram_kod: crypto.randomUUID().replaceAll("-", "") });
@@ -119,7 +135,7 @@ Deno.serve(async (req) => {
         const gelenler = await telegram<Guncelleme[]>(a.telegram_token, "getUpdates", { limit: 100, allowed_updates: ["message"] });
         const m = gelenler.map((g) => g.message).reverse().find((x) => x?.text?.startsWith("/start") && x.text.trim().split(/\s+/)[1] === a.telegram_kod);
         if (!m) return hata("Henüz görünmüyor. Telegram'da botu açıp Başlat'a bastıktan sonra tekrar dene.");
-        await gonder(a.telegram_token, { chat_id: m.chat.id, text: "✅ Bağlandı. Yeni destek mesajları artık buraya düşecek." });
+        await gonder(a.telegram_token, { chat_id: m.chat.id, text: BAGLANDI });
         await yaz(db, { telegram_sohbet: String(m.chat.id), telegram_kisi: m.chat.title ?? m.chat.first_name ?? "Telegram" });
         await sil(db, ["telegram_kod"]);
         await kaydet("telegram_bagla");
