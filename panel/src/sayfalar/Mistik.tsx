@@ -4,9 +4,12 @@ import { git, rpc, supabase, tarih, tl } from "../supabase";
 
 type Urun = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; aktif: boolean; sira: number; olusturuldu: string;
   /** 20261223000000_cadi_magazasi ile gelir */ kategori?: string | null; eski_fiyat?: number | null; gorseller?: string[] | null };
-type Siparis = { id: string; siparis_no: string; user_id: string | null; tutar: number; liste_fiyati: number | null; altin_indirim: number; durum: string;
+type Siparis = { id: string; siparis_no: string; user_id: string | null; tutar: number; liste_fiyati: number | null; altin_indirim: number; oneri_indirim?: number; oneren_id?: string | null; durum: string;
   odendi: string | null; olusturuldu: string; kargo_durum: string | null; kargo_firma: string | null; kargo_takip: string | null;
   teslimat: Record<string, unknown> | null; mistik_urunler: { ad: string } | null; profiller: { ad: string | null } | null };
+type OneriAyar = { acik: boolean; adet: number; yuzde: number };
+type OneriVeri = { ayar: OneriAyar | null; satis: number; indirim: number;
+  kisiler: { id: string; ad: string | null; davet_kodu: string; satis: number; iade: number; kullanilan: number; hak: number }[] };
 type MistikAyar = { altin_max_yuzde: number; acik: boolean };
 
 const KARGO: [string, string][] = [["hazirlaniyor", "Hazırlanıyor"], ["kargoda", "Kargoda"], ["teslim", "Teslim edildi"], ["iade", "İade"]];
@@ -21,13 +24,13 @@ function duzYaz(v: unknown, on = ""): [string, string][] {
 }
 
 export function Mistik({ sekmeIlk }: { sekmeIlk?: string }) {
-  const [sekme, setSekme] = useState<"siparis" | "urun">(sekmeIlk === "urun" ? "urun" : "siparis");
+  const [sekme, setSekme] = useState<"siparis" | "urun" | "oneri">(sekmeIlk === "urun" || sekmeIlk === "oneri" ? sekmeIlk : "siparis");
   return (
     <>
       <div className="baslik-satir"><h1>Cadı Mağazası</h1>
-        <Sekmeler deger={sekme} degis={(s) => { setSekme(s); history.replaceState(null, "", `#mistik/${s}`); }} secenekler={[["siparis", "Siparişler"], ["urun", "Ürünler ve Ayar"]]} />
+        <Sekmeler deger={sekme} degis={(s) => { setSekme(s); history.replaceState(null, "", `#mistik/${s}`); }} secenekler={[["siparis", "Siparişler"], ["urun", "Ürünler ve Ayar"], ["oneri", "Öneri Satışları"]]} />
       </div>
-      {sekme === "siparis" ? <Siparisler /> : <Urunler />}
+      {sekme === "siparis" ? <Siparisler /> : sekme === "urun" ? <Urunler /> : <Oneri />}
     </>
   );
 }
@@ -87,7 +90,8 @@ function SiparisPenceresi({ o, tam, kapat, kaydedildi }: { o: Siparis; tam: bool
   return (
     <Modal baslik={`Sipariş ${o.siparis_no}`} kapat={kapat} genis>
       <div className="dikey">
-        <div><b>{o.mistik_urunler?.ad}</b> · liste {tl(o.liste_fiyati ?? o.tutar)} · kartla {tl(o.tutar)}{o.altin_indirim ? ` · ${o.altin_indirim} Altın indirim` : ""}</div>
+        <div><b>{o.mistik_urunler?.ad}</b> · liste {tl(o.liste_fiyati ?? o.tutar)} · kartla {tl(o.tutar)}{o.altin_indirim ? ` · ${o.altin_indirim} Altın indirim` : ""}{Number(o.oneri_indirim) ? ` · ${tl(o.oneri_indirim)} öneri indirimi` : ""}
+          {o.oneren_id && <> · <a onClick={() => git(`kullanici/${o.oneren_id}`)}>öneren kişi</a></>}</div>
         <div className="kart" style={{ margin: 0 }}>
           <div className="soluk kucuk" style={{ marginBottom: 6 }}>Alıcı ve teslimat (Shopier'den)</div>
           {bilgi.length === 0 ? <span className="soluk">Bilgi gelmedi. Adresi Shopier panelinde bu siparişin ödemesinden bak.</span>
@@ -102,13 +106,64 @@ function SiparisPenceresi({ o, tam, kapat, kaydedildi }: { o: Siparis; tam: bool
             <Sekmeler deger={durum} degis={setDurum} secenekler={KARGO} />
             <label>Kargo firması<input value={firma} onChange={(e) => setFirma(e.target.value)} placeholder="ör. Yurtiçi Kargo" /></label>
             <label>Takip numarası<input value={takip} onChange={(e) => setTakip(e.target.value)} /></label>
-            {durum === "iade" && <div className="uyari sari">İade parasını Shopier panelinden geri ödemeyi unutma. Kullanılan Altın kendiliğinden geri yüklenmez; istersen Kullanıcılar sayfasından Altın ekle.</div>}
+            {durum === "iade" && <div className="uyari sari">İade parasını Shopier panelinden geri ödemeyi unutma. Kullanılan Altın kendiliğinden geri yüklenmez; istersen Kullanıcılar sayfasından Altın ekle. Ürün öneriyle satıldıysa önerenin satışından düşer.</div>}
             {hata && <span className="kirmizi">{hata}</span>}
             <div className="satir sag"><button type="button" className="dugme ince" onClick={kapat}>Vazgeç</button><button className="dugme" disabled={bekle}>Kaydet</button></div>
           </form>
         )}
       </div>
     </Modal>
+  );
+}
+
+/** Öneri indirimi: kişinin kendi koduyla satılan her N üründe bir kez %Y indirim. Tek kademeli; üye getirmeye ödül yok. */
+function Oneri() {
+  const { tam } = usePanel();
+  const { veri, hata, yenile } = useVeri(() => rpc<OneriVeri>("yonetim_oneri"), []);
+  const [form, setForm] = useState<OneriAyar | null>(null);
+  const [kayitHata, setKayitHata] = useState(""); const [bekle, setBekle] = useState(false);
+  if (hata) return <HataKutu mesaj={hata} />;
+  if (!veri) return <Yukleniyor />;
+  const ayar: OneriAyar = { acik: false, adet: 10, yuzde: 10, ...(veri.ayar ?? {}) };
+  const f = form ?? ayar;
+  const gecerli = Number.isInteger(f.adet) && f.adet >= 1 && f.adet <= 1000 && Number.isInteger(f.yuzde) && f.yuzde >= 1 && f.yuzde <= 50;
+  const kaydet = async (a: OneriAyar) => {
+    setBekle(true); setKayitHata("");
+    try { await rpc("yonetim_oneri_ayar", { p_acik: a.acik, p_adet: a.adet, p_yuzde: a.yuzde }); setForm(null); yenile(); }
+    catch (h) { setKayitHata((h as Error).message); } finally { setBekle(false); }
+  };
+  return (
+    <>
+      <div className="kart dikey">
+        <div><b>Öneri indirimi {ayar.acik ? <span className="chip yesil">Açık</span> : <span className="chip soluk">Kapalı</span>}</b>
+          <div className="soluk kucuk">Kullanıcının koduyla satılan her {ayar.adet} üründe, kullanıcı bir ürünü %{ayar.yuzde} indirimli alır. Para ödenmez, üye getirmeye ödül verilmez, iade edilen ürün sayılmaz.</div></div>
+        {!ayar.acik && <div className="uyari sari">Açmadan önce Ticaret Bakanlığı'na ya da bir avukata sor: satış karşılığı ödül veren sistemler “doğrudan satış” sayılırsa yetki belgesi ve sermaye şirketi gerekir (6502 m.47/A).</div>}
+        {tam && (
+          <div className="satir" style={{ margin: 0 }}>
+            <label className="satir-ic">Her<input type="number" min={1} max={1000} value={f.adet || ""} style={{ width: 80 }} onChange={(e) => setForm({ ...f, adet: Number(e.target.value) })} />satışta</label>
+            <label className="satir-ic">%<input type="number" min={1} max={50} value={f.yuzde || ""} style={{ width: 70 }} onChange={(e) => setForm({ ...f, yuzde: Number(e.target.value) })} />indirim</label>
+            {form && <button className="dugme" disabled={bekle || !gecerli} onClick={() => kaydet(f)}>Kaydet</button>}
+            {!form && <button className="dugme ince" disabled={bekle} onClick={() => kaydet({ ...ayar, acik: !ayar.acik })}>{ayar.acik ? "Kapat" : "Aç"}</button>}
+          </div>
+        )}
+        {form && <span className="soluk kucuk">{gecerli ? "Satış sayısını değiştirirsen herkesin kazandığı hak yeni sayıya göre yeniden hesaplanır." : "Satış 1 ile 1000, indirim 1 ile 50 arasında olmalı."}</span>}
+        {kayitHata && <span className="kirmizi">{kayitHata}</span>}
+      </div>
+      <p className="soluk">Öneriyle satılan ürün: <b>{veri.satis}</b> · verilen öneri indirimi: <b>{tl(veri.indirim)}</b></p>
+      {veri.kisiler.length === 0 ? <Bos>Henüz öneri koduyla satış yok.</Bos> : (
+        <div className="tablo-kap"><table className="tablo">
+          <thead><tr><th>Kullanıcı</th><th>Kod</th><th className="sag">Satış</th><th className="sag">İade</th><th className="sag">Kullanılan indirim</th><th className="sag">Kalan hak</th></tr></thead>
+          <tbody>{veri.kisiler.map((k) => (
+            <tr key={k.id}>
+              <td data-e="Kullanıcı"><a onClick={() => git(`kullanici/${k.id}`)}>{k.ad ?? "İsimsiz"}</a></td>
+              <td data-e="Kod"><code>{k.davet_kodu}</code></td>
+              <td data-e="Satış" className="sag"><b>{k.satis}</b></td><td data-e="İade" className="sag">{k.iade}</td>
+              <td data-e="Kullanılan indirim" className="sag">{k.kullanilan}</td><td data-e="Kalan hak" className="sag altin">{k.hak}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </>
   );
 }
 
