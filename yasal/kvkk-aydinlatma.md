@@ -44,6 +44,7 @@ Verileriniz yalnızca hizmetin sunulması için gereken ölçüde şu taraflara 
 | Shopier (ödeme) | Kartla ödeme alınması | Türkiye |
 | Google LLC (AdMob, giriş) / Apple Inc. (giriş) | Reklam gösterimi, hesapla giriş | ABD |
 | Expo (650 Industries) | Bildirim iletimi | ABD |
+| Telegram (mesajlaşma) | Destek mesajlarının destek ekibine iletilmesi (konu, mesaj, varsa sipariş numarası) | Yurt dışı |
 | Yetkili kamu kurumları | Yasal zorunluluk hâlinde | Türkiye |
 
 Yurt dışına aktarımlar KVKK m. 9 kapsamında; hizmet sağlayıcıyla Kurul'un ilan ettiği standart sözleşmenin imzalandığı ve Kurum'a bildirildiği durumlarda bu güvenceye, diğer durumlarda arızi olarak açık rızanıza (m. 9/6-a) dayanılarak yapılır.

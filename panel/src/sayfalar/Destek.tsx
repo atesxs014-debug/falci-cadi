@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Bos, Durum, HataKutu, Sekmeler, usePanel, useVeri, Yukleniyor } from "../ortak";
 import { git, supabase, tarih } from "../supabase";
+import { TelegramKutusu } from "./TelegramKutusu";
 
 type Talep = { id: number; user_id: string; konu: string; mesaj: string; siparis_no: string | null; durum: string; yanit: string | null;
   olusturuldu: string; profiller: { ad: string | null; fal_hakki: number } | null };
@@ -13,7 +14,7 @@ const HAZIR = [
 ];
 
 export function Destek({ odakId }: { odakId?: number }) {
-  const { rol } = usePanel();
+  const { rol, tam } = usePanel();
   const yazabilir = rol === "tam" || rol === "destek";
   const [durum, setDurum] = useState(odakId ? "" : "acik");
   const [yanitlar, setYanitlar] = useState<Record<number, string>>({});
@@ -34,6 +35,7 @@ export function Destek({ odakId }: { odakId?: number }) {
   return (
     <>
       <div className="baslik-satir"><h1>Destek</h1></div>
+      {tam && <TelegramKutusu />}
       <Sekmeler deger={durum} degis={setDurum} secenekler={[["acik", "Açık"], ["yanitlandi", "Yanıtlandı"], ["kapandi", "Kapandı"], ["", "Hepsi"]]} />
       <div style={{ height: 14 }} />
       {hata && <HataKutu mesaj={hata} />}
