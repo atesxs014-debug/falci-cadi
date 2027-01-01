@@ -29,7 +29,10 @@ desc = lambda d: lambda n: (n[1] or "").startswith(d)
 metin = lambda d: lambda n: n[0] == d
 def klavye(): return "mInputShown=true" in sh("dumpsys input_method")
 def klavye_kapat():
-    if klavye(): sh("input keyevent 4"); time.sleep(1)
+    time.sleep(2)
+    for _ in range(3):
+        if not klavye(): return
+        sh("input keyevent 4"); time.sleep(1.5)
 W, H = 720, 1280
 def liste_testi(ad):
     dokun(bul(desc("Doğum yerin:"))); bul(metin("Adana")); cek(f"{ad}-1-liste")
@@ -46,10 +49,10 @@ def liste_testi(ad):
     for ara, il in [("ordu", "Ordu"), ("sanli", "Şanlıurfa"), ("zongul", "Zonguldak"), ("igdir", "Iğdır")]:
         kutular = [n for n in dok() if n[1] == "Doğum yerin ara"]
         if not kutular: dokun(bul(desc("Doğum yerin:")))
-        dokun(bul(lambda n: n[1] == "Doğum yerin ara")); assert klavye(), "klavye acilmadi"
+        dokun(bul(lambda n: n[1] == "Doğum yerin ara")); time.sleep(1.5); assert klavye(), "klavye acilmadi"
         sh(f"input text {ara}"); time.sleep(1)
         n = bul(lambda n: n[0] == il and "EditText" not in n[3]); cek(f"{ad}-3-klavye-{ara}")
-        print(ad, ara, "->", n[0], n[2]); dokun(n)
+        print(ad, ara, "->", n[0], n[2]); dokun(n); klavye_kapat()
         bul(lambda n: n[1] == f"Doğum yerin: {il}", 10); print(ad, il, "secildi")
 sh(f"wm size {W}x{H}; wm density 320; settings put secure show_ime_with_hard_keyboard 1")
 subprocess.run(["adb", "reverse", "tcp:9999", "tcp:9999"], check=True)

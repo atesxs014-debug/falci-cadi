@@ -32,8 +32,8 @@ jobs:
       - if: always()
         run: |
           tail -40 sunucu.log
-          cd cikti; for f in kayit-1-liste kayit-3-klavye-ordu kayit-2-liste-sonu bulunamadi; do
-            [ -f $f.png ] && convert $f.png -resize 360x -quality 60 $f.jpg && echo "RESIM $f $(base64 -w0 $f.jpg)" || true
+          pip install -q pillow; cd cikti; for f in kayit-1-liste kayit-3-klavye-ordu kayit-2-liste-sonu bulunamadi; do
+            [ -f $f.png ] && python3 -c "from PIL import Image;im=Image.open('$f.png').convert('RGB');im.thumbnail((480,900));im.save('$f.jpg',quality=60)" && echo "RESIM $f $(base64 -w0 $f.jpg)" || true
           done
       - uses: actions/upload-artifact@v4
         if: always()
