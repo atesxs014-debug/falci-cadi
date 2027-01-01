@@ -9,6 +9,7 @@ import { Anahtar, Baslik, Dugme, Ekran, Kart, s as ui, SABIT_KAYDIRMA, T } from 
 import { altinYaz, tl } from "@/lib/magaza";
 import { odemeyeGit } from "@/lib/odeme";
 import { oneriDurumu, type OneriDurumu } from "@/lib/oneri";
+import { sadakatDurumu, sadakatHakki, type SadakatDurumu } from "@/lib/sadakat";
 import { useOturum } from "@/lib/oturum";
 import { enCokAltin, indirimYuzde, supabase, type MistikUrun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
@@ -25,7 +26,9 @@ export default function UrunDetay() {
   const [oneri, setOneri] = useState<OneriDurumu | null>(null);
   const [oneriKodu, setOneriKodu] = useState("");
   const [hakKullan, setHakKullan] = useState(true);
-  useEffect(() => { oneriDurumu().then(setOneri); }, []);
+  const [sadakat, setSadakat] = useState<SadakatDurumu | null>(null);
+  const [sadakatKullan, setSadakatKullan] = useState(true);
+  useEffect(() => { oneriDurumu().then(setOneri); sadakatDurumu().then(setSadakat); }, []);
   // Linkteki kod kutuya yazılır; kullanıcı görür, isterse siler. Kendi linkiyse boş kalır.
   useEffect(() => { if (kod && oneri && kod.toUpperCase() !== oneri.kod) setOneriKodu(kod.toUpperCase().slice(0, 16)); }, [kod, oneri]);
   const { width } = useWindowDimensions();
@@ -42,10 +45,13 @@ export default function UrunDetay() {
 
   const fiyat = Number(m.fiyat);
   const bakiye = profil?.altin ?? 0;
-  const oneriIndirim = oneri && oneri.hak > 0 && hakKullan ? Math.round(fiyat * oneri.yuzde) / 100 : 0;
-  const enCok = Math.min(enCokAltin(fiyat, yuzde), Math.max(0, Math.floor(fiyat - oneriIndirim) - 1));
+  const sadakatYuzde = sadakatHakki(sadakat);
+  const sadakatIndirim = sadakatKullan ? Math.round(fiyat * sadakatYuzde) / 100 : 0;
+  // İki indirim birleşmez: müşteri indirimi kullanılıyorsa öneri hakkı sonraya kalır.
+  const oneriIndirim = !sadakatIndirim && oneri && oneri.hak > 0 && hakKullan ? Math.round(fiyat * oneri.yuzde) / 100 : 0;
+  const enCok = Math.min(enCokAltin(fiyat, yuzde), Math.max(0, Math.floor(fiyat - oneriIndirim - sadakatIndirim) - 1));
   const indirim = altinKullan ? Math.min(enCok, bakiye) : 0;
-  const odenecek = Math.round((fiyat - indirim - oneriIndirim) * 100) / 100;
+  const odenecek = Math.round((fiyat - indirim - oneriIndirim - sadakatIndirim) * 100) / 100;
   const tukendi = m.stok !== null && m.stok <= 0;
   const fotolar = [m.gorsel, ...(m.gorseller ?? [])].filter((g): g is string => !!g && g.startsWith("https://"));
   const yuzdeIndirim = indirimYuzde(m);
@@ -53,7 +59,7 @@ export default function UrunDetay() {
   const ode = async () => {
     setBekle(true);
     try {
-      await odemeyeGit({ mistik: m.id, altin: indirim, oneri: oneri?.acik ? oneriKodu.trim() : "", oneri_hakki: oneriIndirim > 0, onay: satisOnayiGovde(onay, false) });
+      await odemeyeGit({ mistik: m.id, altin: indirim, oneri: oneri?.acik ? oneriKodu.trim() : "", oneri_hakki: oneriIndirim > 0, sadakat: sadakatIndirim > 0, onay: satisOnayiGovde(onay, false) });
     } catch (e) {
       Alert.alert("Ödeme", (e as Error).message);
     } finally {
@@ -102,7 +108,18 @@ export default function UrunDetay() {
         )}
       </Kart>
 
-      {!!oneri && oneri.hak > 0 && (
+      {sadakatYuzde > 0 && (
+        <Kart altin style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Ikon ad="hediye" boyut={24} renk={renk.altin} />
+          <View style={{ flex: 1 }}>
+            <T tur="kalin">%{sadakatYuzde} müşteri indirimimi kullan</T>
+            <T tur="soluk" style={{ fontSize: 12 }}>{sadakat?.alinan} ürün aldığın için kazandın · bir üründe geçer</T>
+          </View>
+          <Anahtar etiket="Müşteri indirimimi kullan" deger={sadakatKullan} degis={setSadakatKullan} />
+        </Kart>
+      )}
+
+      {!!oneri && oneri.hak > 0 && !sadakatIndirim && (
         <Kart style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10 }}>
           <Ikon ad="hediye" boyut={24} renk={renk.altin} />
           <View style={{ flex: 1 }}>
@@ -125,6 +142,7 @@ export default function UrunDetay() {
       <Kart style={{ marginTop: 10 }}>
         <Satir sol="Ürün fiyatı" sag={`${tl(fiyat)}`} />
         {indirim > 0 && <Satir sol={`Altın indirimi (${indirim} Altın)`} sag={`−${tl(indirim)}`} yesil />}
+        {sadakatIndirim > 0 && <Satir sol={`Müşteri indirimi (%${sadakatYuzde})`} sag={`−${tl(sadakatIndirim)}`} yesil />}
         {oneriIndirim > 0 && <Satir sol={`Öneri indirimi (%${oneri?.yuzde})`} sag={`−${tl(oneriIndirim)}`} yesil />}
         <Satir sol="Kargo" sag="Ücretsiz" />
         <View style={{ height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginVertical: 6 }} />

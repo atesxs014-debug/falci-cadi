@@ -3,6 +3,7 @@
 // Cadı Mağazası fiziksel ürünlerinde ({ mistik: id, altin: n }) Shopier'de kargolu ürün açılır; kullanıcı Altınını
 // fiyatın en fazla ayarlar.mistik.altin_max_yuzde'si kadar indirim olarak kullanabilir (1 Altın = 1 ₺).
 // { oneri: "CADI-XXXX" } ürünü öneren kişinin kodudur (satış ona yazılır, fiyat değişmez);
+// { sadakat: true } müşterinin kendi aldığı ürün sayısıyla kazandığı indirimi kullanır (ayarlar.sadakat); öneri indirimiyle birleşmez.
 // { oneri_hakki: true } alıcının kendi önerileriyle kazandığı indirim hakkını kullanır (ayarlar.oneri).
 import { ayar, cors, gerekli, hata, json, kullanici, yonetici } from "../_shared/ortak.ts";
 import { ic, magazaAdi, shopier } from "../_shared/shopier.ts";
@@ -14,7 +15,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const k = await kullanici(req);
   if (!k) return hata("Giriş yapmalısın", 401);
-  const govde = (await req.json().catch(() => ({}))) as { urun?: string; kod?: string; mistik?: number; altin?: number; oneri?: string; oneri_hakki?: boolean;
+  const govde = (await req.json().catch(() => ({}))) as { urun?: string; kod?: string; mistik?: number; altin?: number; oneri?: string; oneri_hakki?: boolean; sadakat?: boolean;
     onay?: { on_bilgi?: boolean; anlik_ifa?: boolean | null; surum?: string } };
   // Mesafeli Sözleşmeler Yönetmeliği: ön bilgilendirme ve sözleşme onayı ödemeden önce alınır, siparişe kaydedilir.
   // Eski uygulama sürümleri onay göndermez (kayıt boş kalır); yeni sürümde onaysız ödeme başlatılmaz.
@@ -30,6 +31,8 @@ Deno.serve(async (req) => {
   let m: Mistik | null = null;
   let altinIndirim = 0;
   let oneriIndirim = 0;
+  let sadakatIndirim = 0;
+  let sadakatKademe: 1 | 2 | null = null;
   let onerenId: string | null = null;
   if (govde.mistik !== undefined) {
     const ayarM = await ayar<{ altin_max_yuzde?: number; acik?: boolean }>(db, "mistik").catch(() => ({} as { altin_max_yuzde?: number; acik?: boolean }));
@@ -48,11 +51,18 @@ Deno.serve(async (req) => {
       onerenId = o.id;
     }
     // Hak kontrolünü sipariş kaydını açan veritabanı tetikleyicisi yapar. Kazanılmış hak, sistem kapatılsa da kullanılabilir.
-    if (govde.oneri_hakki === true) oneriIndirim = Math.round(fiyat * Math.min(50, Math.max(0, Number(ayarO.yuzde ?? 10)))) / 100;
+    if (govde.sadakat === true) {
+      const s = await ayar<{ yuzde1?: number; yuzde2?: number }>(db, "sadakat").catch(() => ({} as { yuzde1?: number; yuzde2?: number }));
+      const { data: h } = await db.rpc("sadakat_hesap", { uid: k.id }).maybeSingle<{ hak1: number; hak2: number }>();
+      sadakatKademe = (h?.hak2 ?? 0) > 0 ? 2 : (h?.hak1 ?? 0) > 0 ? 1 : null;
+      if (!sadakatKademe) return hata("İndirim hakkın yok, sayfayı yenileyip tekrar dene");
+      const y = Number(sadakatKademe === 2 ? s.yuzde2 ?? 20 : s.yuzde1 ?? 10);
+      sadakatIndirim = Math.round(fiyat * Math.min(50, Math.max(0, y))) / 100;
+    } else if (govde.oneri_hakki === true) oneriIndirim = Math.round(fiyat * Math.min(50, Math.max(0, Number(ayarO.yuzde ?? 10)))) / 100;
     const enCok = Math.floor((fiyat * Math.min(90, Math.max(0, Number(ayarM.altin_max_yuzde ?? 20)))) / 100);
     // Bakiye yeterliliğini sipariş kaydını açan veritabanı tetikleyicisi kontrol eder (yarım kalan eski
     // siparişin Altını aşağıda iade edildikten sonra).
-    altinIndirim = Math.max(0, Math.min(Math.floor(Number(govde.altin) || 0), enCok, Math.floor(fiyat - oneriIndirim) - 1));
+    altinIndirim = Math.max(0, Math.min(Math.floor(Number(govde.altin) || 0), enCok, Math.floor(fiyat - oneriIndirim - sadakatIndirim) - 1));
     urun = `mistik_${m.id}`;
     u = { ad: m.ad, fiyat };
   } else {
@@ -62,7 +72,7 @@ Deno.serve(async (req) => {
   if (!u || !urun) return hata("Ürün bulunamadı");
 
   // İndirim kodu (yönetim panelinden üretilir). Kullanım, ödeme onaylanınca odeme_tamamla'da sayılır.
-  let tutar = Math.round((Number(u.fiyat) - altinIndirim - oneriIndirim) * 100) / 100;
+  let tutar = Math.round((Number(u.fiyat) - altinIndirim - oneriIndirim - sadakatIndirim) * 100) / 100;
   let kod: string | null = null;
   if (hamKod?.trim() && !m) {
     kod = hamKod.trim().toUpperCase();
@@ -92,11 +102,13 @@ Deno.serve(async (req) => {
     ...(kod ? { kod, liste_fiyati: u.fiyat } : {}),
     ...(m ? { mistik_urun_id: m.id, altin_indirim: altinIndirim, liste_fiyati: u.fiyat } : {}),
     ...(onerenId ? { oneren_id: onerenId } : {}),
+    ...(sadakatKademe ? { sadakat_kademe: sadakatKademe, sadakat_indirim: sadakatIndirim } : {}),
     ...(oneriIndirim > 0 ? { oneri_indirim: oneriIndirim } : {}),
     ...(onay ? { on_bilgi_onay_at: new Date().toISOString(), sozlesme_surumu: String(onay.surum ?? "").slice(0, 20) || null, anlik_ifa_onay: m ? null : true } : {}) });
   if (error) {
     if (String(error.message).includes("altin yetersiz")) return hata("Altının yetmiyor, sayfayı yenileyip tekrar dene");
     if (String(error.message).includes("oneri hakki yok")) return hata("Öneri indirimi hakkın yok, sayfayı yenileyip tekrar dene");
+    if (String(error.message).includes("sadakat hakki yok")) return hata("İndirim hakkın yok, sayfayı yenileyip tekrar dene");
     return hata("Sipariş açılamadı", 500);
   }
 
@@ -110,7 +122,7 @@ Deno.serve(async (req) => {
       body: {
         title: baslik,
         description: m
-          ? `${m.aciklama ?? m.ad}\n\nCadı Mağazası ürünü. Kargo dahil. ${altinIndirim > 0 ? `${altinIndirim} Altın indirimi uygulandı. ` : ""}${oneriIndirim > 0 ? "Öneri indirimi uygulandı. " : ""}Sipariş no: ${siparis}`
+          ? `${m.aciklama ?? m.ad}\n\nCadı Mağazası ürünü. Kargo dahil. ${altinIndirim > 0 ? `${altinIndirim} Altın indirimi uygulandı. ` : ""}${sadakatIndirim > 0 ? "Müşteri indirimi uygulandı. " : ""}${oneriIndirim > 0 ? "Öneri indirimi uygulandı. " : ""}Sipariş no: ${siparis}`
           : `Cadının Fısıltısı dijital hizmet. Sipariş no: ${siparis}`,
         // Fiziksel üründe Shopier ödeme sayfası teslimat adresini kendisi ister. Kargo fiyata dahil.
         type: m ? "physical" : "digital",

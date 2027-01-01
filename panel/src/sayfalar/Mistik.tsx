@@ -4,9 +4,10 @@ import { git, rpc, supabase, tarih, tl } from "../supabase";
 
 type Urun = { id: number; ad: string; aciklama: string | null; fiyat: number; gorsel: string | null; stok: number | null; aktif: boolean; sira: number; olusturuldu: string;
   /** 20261223000000_cadi_magazasi ile gelir */ kategori?: string | null; eski_fiyat?: number | null; gorseller?: string[] | null };
-type Siparis = { id: string; siparis_no: string; user_id: string | null; tutar: number; liste_fiyati: number | null; altin_indirim: number; oneri_indirim?: number; oneren_id?: string | null; durum: string;
+type Siparis = { id: string; siparis_no: string; user_id: string | null; tutar: number; liste_fiyati: number | null; altin_indirim: number; oneri_indirim?: number; sadakat_indirim?: number; oneren_id?: string | null; durum: string;
   odendi: string | null; olusturuldu: string; kargo_durum: string | null; kargo_firma: string | null; kargo_takip: string | null;
   teslimat: Record<string, unknown> | null; mistik_urunler: { ad: string } | null; profiller: { ad: string | null } | null };
+type SadakatAyar = { acik: boolean; adet1: number; yuzde1: number; adet2: number; yuzde2: number };
 type OneriAyar = { acik: boolean; adet: number; yuzde: number };
 type OneriVeri = { ayar: OneriAyar | null; satis: number; indirim: number;
   kisiler: { id: string; ad: string | null; davet_kodu: string; satis: number; iade: number; kullanilan: number; hak: number }[] };
@@ -90,7 +91,7 @@ function SiparisPenceresi({ o, tam, kapat, kaydedildi }: { o: Siparis; tam: bool
   return (
     <Modal baslik={`Sipariş ${o.siparis_no}`} kapat={kapat} genis>
       <div className="dikey">
-        <div><b>{o.mistik_urunler?.ad}</b> · liste {tl(o.liste_fiyati ?? o.tutar)} · kartla {tl(o.tutar)}{o.altin_indirim ? ` · ${o.altin_indirim} Altın indirim` : ""}{Number(o.oneri_indirim) ? ` · ${tl(o.oneri_indirim)} öneri indirimi` : ""}
+        <div><b>{o.mistik_urunler?.ad}</b> · liste {tl(o.liste_fiyati ?? o.tutar)} · kartla {tl(o.tutar)}{o.altin_indirim ? ` · ${o.altin_indirim} Altın indirim` : ""}{Number(o.oneri_indirim) ? ` · ${tl(o.oneri_indirim)} öneri indirimi` : ""}{Number(o.sadakat_indirim) ? ` · ${tl(o.sadakat_indirim)} müşteri indirimi` : ""}
           {o.oneren_id && <> · <a onClick={() => git(`kullanici/${o.oneren_id}`)}>öneren kişi</a></>}</div>
         <div className="kart" style={{ margin: 0 }}>
           <div className="soluk kucuk" style={{ marginBottom: 6 }}>Alıcı ve teslimat (Shopier'den)</div>
@@ -113,6 +114,46 @@ function SiparisPenceresi({ o, tam, kapat, kaydedildi }: { o: Siparis; tam: bool
         )}
       </div>
     </Modal>
+  );
+}
+
+/** Alana indirim: müşterinin kendi aldığı ürün sayısına göre iki kademe. */
+function Sadakat() {
+  const { tam } = usePanel();
+  const [form, setForm] = useState<SadakatAyar | null>(null);
+  const [kayitHata, setKayitHata] = useState("");
+  const { veri, hata, yenile } = useVeri(async () => {
+    const { data, error } = await supabase.from("ayarlar").select("deger").eq("anahtar", "sadakat").maybeSingle();
+    if (error) throw error;
+    return { acik: false, adet1: 5, yuzde1: 10, adet2: 10, yuzde2: 20, ...(data?.deger ?? {}) } as SadakatAyar;
+  }, []);
+  if (hata) return <HataKutu mesaj={hata} />;
+  if (!veri) return null;
+  const f = form ?? veri;
+  const tam1 = (n: number, a: number, b: number) => Number.isInteger(n) && n >= a && n <= b;
+  const gecerli = tam1(f.adet1, 1, 999) && tam1(f.adet2, 2, 1000) && f.adet1 < f.adet2 && tam1(f.yuzde1, 1, 50) && tam1(f.yuzde2, 1, 50);
+  const kaydet = async (a: SadakatAyar) => {
+    setKayitHata("");
+    const { error } = await supabase.from("ayarlar").upsert({ anahtar: "sadakat", deger: a, guncellendi: new Date().toISOString() });
+    if (error) setKayitHata(error.message); else { setForm(null); yenile(); }
+  };
+  const kutu = (alan: "adet1" | "yuzde1" | "adet2" | "yuzde2") => (
+    <input type="number" aria-label={alan} min={1} value={f[alan] || ""} style={{ width: 70 }} onChange={(e) => setForm({ ...f, [alan]: Number(e.target.value) })} />);
+  return (
+    <div className="kart dikey">
+      <div><b>Alana indirim {veri.acik ? <span className="chip yesil">Açık</span> : <span className="chip soluk">Kapalı</span>}</b>
+        <div className="soluk kucuk">{veri.adet1} ürün alan müşteri sonraki bir üründe %{veri.yuzde1}, {veri.adet2} ürün alan sonraki bir üründe %{veri.yuzde2} indirim kazanır; {veri.adet2} üründen sonra sayım baştan başlar. Altın indirimi ayrıca eklenir.</div></div>
+      {tam && (
+        <div className="satir" style={{ margin: 0 }}>
+          <span className="satir-ic">{kutu("adet1")} ürüne %{kutu("yuzde1")}</span>
+          <span className="satir-ic">{kutu("adet2")} ürüne %{kutu("yuzde2")}</span>
+          {form ? <button className="dugme" disabled={!gecerli} onClick={() => kaydet(f)}>Kaydet</button>
+            : <button className="dugme ince" onClick={() => kaydet({ ...veri, acik: !veri.acik })}>{veri.acik ? "Kapat" : "Aç"}</button>}
+        </div>
+      )}
+      {form && <span className="soluk kucuk">{gecerli ? "Ürün sayısını değiştirirsen müşterilerin kazandığı haklar yeniden hesaplanır." : "İkinci ürün sayısı birinciden büyük, indirimler 1 ile 50 arasında olmalı."}</span>}
+      {kayitHata && <span className="kirmizi">{kayitHata}</span>}
+    </div>
   );
 }
 
@@ -214,6 +255,7 @@ function Urunler() {
           )}
         </div>
       </div>
+      <Sadakat />
       {veri.urunler.length === 0 ? <Bos>Cadı Mağazası'nda henüz ürün yok. “Yeni ürün” ile tütsü, tarot destesi, taş gibi ürünleri ekle.</Bos> : (
         <div className="tablo-kap">
           <table className="tablo">
