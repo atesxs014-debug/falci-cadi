@@ -66,6 +66,7 @@ input[type=checkbox], input[type=radio] { accent-color:var(--altin); width:16px;
 textarea { width:100%; resize:vertical; }
 input.ara { flex:1; min-width:200px; max-width:420px; }
 .dugme { background:var(--altin); color:#160a27; border:0; border-radius:10px; padding:9px 16px; font:inherit; font-weight:600; cursor:pointer; white-space:nowrap; }
+a.dugme { text-decoration:none; }
 .dugme:hover:not(:disabled) { filter:brightness(1.08); }
 .dugme.ince { background:none; color:var(--altin); border:1px solid #f3c86888; padding:6px 12px; font-weight:500; }
 .dugme.ince.secili { background:#f3c86822; }

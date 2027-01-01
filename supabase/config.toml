@@ -22,3 +22,6 @@ verify_jwt = false
 
 [functions.shopier-geri-donus]
 verify_jwt = false
+
+[functions.telegram]
+verify_jwt = false
