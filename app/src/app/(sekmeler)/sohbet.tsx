@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, FlatList, Keyboard, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Cadi } from "@/components/Cadi";
 import { Ikon } from "@/components/Ikon";
@@ -44,6 +44,14 @@ export default function Sohbet() {
   const [ucretsizKalan, setUcretsizKalan] = useState(0);
   const [konu, setKonu] = useState<KonuFal | null>(null);
   const [reklamda, setReklamda] = useState(false);
+  // Klavye açıkken alttaki sekme çubuğu onun arkasında kalır; yazı kutusu klavyenin hemen üstüne otursun.
+  const [klavye, setKlavye] = useState(false);
+  useEffect(() => {
+    const ios = Platform.OS === "ios";
+    const ac = Keyboard.addListener(ios ? "keyboardWillShow" : "keyboardDidShow", () => setKlavye(true));
+    const kapa = Keyboard.addListener(ios ? "keyboardWillHide" : "keyboardDidHide", () => setKlavye(false));
+    return () => { ac.remove(); kapa.remove(); };
+  }, []);
   const liste = useRef<FlatList<Mesaj>>(null);
   const sirdas = sirdasMi(profil);
   const kalan = sirdas ? null : ucretsizKalan + (profil?.mesaj_hakki ?? 0);
@@ -130,7 +138,7 @@ export default function Sohbet() {
 
   return (
     <Ekran kaydir={false}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined} keyboardVerticalOffset={0}>
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <View style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingBottom: 10, borderBottomWidth: 1, borderBottomColor: "rgba(255,255,255,0.08)" }}>
           <Avatar boyut={42} />
           <View style={{ flex: 1 }}>
@@ -185,7 +193,7 @@ export default function Sohbet() {
             </View>
           )}
         />
-        <View style={{ paddingBottom: i.bottom + 90, paddingTop: 8 }}>
+        <View style={{ paddingBottom: klavye ? 8 : i.bottom + 90, paddingTop: 8 }}>
           {bitti ? (
             <Kart altin style={{ padding: 12 }}>
               <T tur="altin" style={{ textAlign: "center" }}>Cadıyla konuşmaya devam et</T>

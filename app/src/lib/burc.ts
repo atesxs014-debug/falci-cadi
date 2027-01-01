@@ -1,3 +1,5 @@
+import { turkiyedenUtc } from "./turkiyeSaati";
+
 // Doğum bilgilerinden güneş, ay ve yükselen burcunu yaklaşık hesaplar (fal amaçlı, astronomik kesinlik iddiası yok).
 export const BURCLAR = ["Koç", "Boğa", "İkizler", "Yengeç", "Aslan", "Başak", "Terazi", "Akrep", "Yay", "Oğlak", "Kova", "Balık"] as const;
 export const BURC_SEMBOL: Record<string, string> = {
@@ -46,11 +48,11 @@ export function gunesBurcu(tarih: Date): string {
   return sinir[a % 12][2];
 }
 
-/** Türkiye saatiyle (UTC+3) verilen doğum anının J2000'den bu yana gün sayısı. */
+/** Türkiye saatiyle verilen doğum anının J2000'den bu yana gün sayısı. */
 function j2000Gun(tarih: Date, saat: string | null): number {
   const [s, d] = (saat ?? "12:00").split(":").map(Number);
-  const utc = Date.UTC(tarih.getFullYear(), tarih.getMonth(), tarih.getDate(), (s || 0) - 3, d || 0);
-  return (utc - Date.UTC(2000, 0, 1, 12)) / 86400000;
+  const yerel = Date.UTC(tarih.getFullYear(), tarih.getMonth(), tarih.getDate(), s || 0, d || 0);
+  return (turkiyedenUtc(yerel) - Date.UTC(2000, 0, 1, 12)) / 86400000;
 }
 
 export function ayBurcu(tarih: Date, saat: string | null): string {

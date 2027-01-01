@@ -21,10 +21,12 @@ type Durum = {
   ayarlar: Ayarlar | null;
   hazir: boolean;
   yenile: () => Promise<void>;
+  /** Oturum var ama profil bir türlü okunamadı (ör. internet yok). */
+  profilHatasi: boolean;
   seriHediye: boolean;
 };
 
-const Baglam = createContext<Durum>({ oturum: null, profil: null, ayarlar: null, hazir: false, yenile: async () => {}, seriHediye: false });
+const Baglam = createContext<Durum>({ oturum: null, profil: null, ayarlar: null, hazir: false, yenile: async () => {}, profilHatasi: false, seriHediye: false });
 
 export function OturumSaglayici({ children }: { children: ReactNode }) {
   const [oturum, setOturum] = useState<Session | null>(null);
@@ -32,13 +34,23 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
   const [ayarlar, setAyarlar] = useState<Ayarlar | null>(null);
   const [hazir, setHazir] = useState(false);
   const [seriHediye, setSeriHediye] = useState(false);
+  const [profilHatasi, setProfilHatasi] = useState(false);
 
   const yenile = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) { setProfil(null); return; }
     const { data } = await supabase.from("profiller").select("*").eq("id", session.user.id).single();
-    setProfil(data as Profil | null);
+    // Bağlantı bir an kesilirse eldeki profil korunur; silinseydi uygulama yükleniyor ekranında takılırdı.
+    if (data) setProfil(data as Profil);
+    setProfilHatasi(!data);
   }, []);
+
+  // Günlük giriş serisi. Ödülü hangi çağrı aldıysa kutlama ondan gösterilir.
+  const girisKaydet = useCallback(async () => {
+    const { data } = await supabase.rpc("giris_kaydet");
+    if ((data as { hediye?: boolean } | null)?.hediye) setSeriHediye(true);
+    await yenile();
+  }, [yenile]);
 
   // Fiyatlar ve kurallar: açılışta, giriş yapınca ve uygulamaya dönünce okunur; okunamazsa birkaç kez yeniden denenir.
   const kullaniciNo = oturum?.user.id;
@@ -59,23 +71,33 @@ export function OturumSaglayici({ children }: { children: ReactNode }) {
   useEffect(() => {
     supabase.auth.getSession().then(async ({ data }) => {
       setOturum(data.session);
-      if (data.session) {
-        const { data: s } = await supabase.rpc("giris_kaydet");
-        if ((s as { hediye?: boolean } | null)?.hediye) setSeriHediye(true);
-        await yenile();
-      }
+      if (data.session) await girisKaydet();
       setHazir(true);
     });
     const { data: dinleyici } = supabase.auth.onAuthStateChange((_olay, yeni) => {
       setOturum(yeni);
-      if (yeni) {
-        supabase.rpc("giris_kaydet").then(() => yenile());
-      } else setProfil(null);
+      // Supabase bu işlev içinde beklenmesin diye sonraki adıma bırakılır.
+      if (yeni) setTimeout(girisKaydet, 0);
+      else { setProfil(null); setProfilHatasi(false); }
     });
     return () => dinleyici.subscription.unsubscribe();
-  }, [yenile]);
+  }, [girisKaydet]);
 
-  return <Baglam.Provider value={{ oturum, profil, ayarlar, hazir, yenile, seriHediye }}>{children}</Baglam.Provider>;
+  // Uygulama kapatılmadan ertesi gün açılırsa da seri işlesin.
+  useEffect(() => {
+    if (!kullaniciNo) return;
+    const abone = AppState.addEventListener("change", (d) => { if (d === "active") girisKaydet(); });
+    return () => abone.remove();
+  }, [kullaniciNo, girisKaydet]);
+
+  // Profil okunamadıysa bağlantı gelene kadar arada bir yeniden dene.
+  useEffect(() => {
+    if (!profilHatasi || !kullaniciNo) return;
+    const t = setInterval(yenile, 5000);
+    return () => clearInterval(t);
+  }, [profilHatasi, kullaniciNo, yenile]);
+
+  return <Baglam.Provider value={{ oturum, profil, ayarlar, hazir, yenile, profilHatasi, seriHediye }}>{children}</Baglam.Provider>;
 }
 
 export const useOturum = () => useContext(Baglam);

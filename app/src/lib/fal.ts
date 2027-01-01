@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { falHazirBildirimi } from "./bildirim";
@@ -51,7 +51,8 @@ export function useReklamDurumu() {
     setIlkReklam(data?.[0]?.olusturuldu ? new Date(data[0].olusturuldu).getTime() : 0);
     return sayi;
   }, [profil, gereken, beklemeSaat]);
-  useEffect(() => { yenile(); }, [yenile]);
+  // Reklam ekranından geri dönünce sayaç hemen güncellensin.
+  useFocusEffect(useCallback(() => { yenile(); }, [yenile]));
   // Ekran açık kalırsa süresi dolan reklamlar düşsün diye dakikada bir tazele.
   useEffect(() => { const t = setInterval(yenile, 60_000); return () => clearInterval(t); }, [yenile]);
   const acilis = profil?.son_reklam_fali ? new Date(profil.son_reklam_fali).getTime() + beklemeSaat * 3600_000 : 0;

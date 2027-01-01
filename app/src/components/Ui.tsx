@@ -1,7 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Switch, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { renk, yazi } from "@/lib/tema";
 import { Ikon, type IkonAdi } from "./Ikon";
@@ -23,10 +23,14 @@ export function Ekran({ children, kaydir = true, alt }: { children: ReactNode; k
     <LinearGradient colors={[renk.arkaUst, renk.arka, renk.arkaKoyu]} locations={[0, 0.45, 1]} style={{ flex: 1, overflow: "hidden" }}>
       {kaydir ? (
         // Sayfa yalnızca dikeyde kayar; kenarlarda esneme (sağa sola / yukarı aşağı sekme) kapalı.
-        <ScrollView {...SABIT_KAYDIRMA} style={{ flex: 1 }}
-          contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 8, paddingBottom: i.bottom + 110, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
+        // Klavye yazılan kutuyu kapatmasın: Android'de (ekran kenardan kenara, pencere küçülmez) sayfa kısalır,
+        // iPhone'da kaydırma alanı klavye kadar içeri alınır.
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" enabled={Platform.OS === "android"}>
+          <ScrollView {...SABIT_KAYDIRMA} style={{ flex: 1 }} automaticallyAdjustKeyboardInsets
+            contentContainerStyle={{ flexGrow: 1, paddingTop: i.top + 8, paddingBottom: i.bottom + 110, paddingHorizontal: 16 }} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
+        </KeyboardAvoidingView>
       ) : (
         <View style={{ flex: 1, paddingTop: i.top + 8, paddingHorizontal: 16 }}>{children}</View>
       )}
