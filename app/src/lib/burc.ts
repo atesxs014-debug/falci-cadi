@@ -71,12 +71,3 @@ export function yukselen(tarih: Date, saat: string | null, sehir: string | null)
   const asc = Math.atan2(Math.cos(rad(lst)), -(Math.sin(rad(lst)) * Math.cos(e) + Math.tan(rad(enlem)) * Math.sin(e)));
   return burcAdi((asc * 180) / Math.PI);
 }
-
-export function tarihCoz(metin: string): Date | null {
-  const m = metin.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
-  if (!m) return null;
-  const t = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
-  if (t.getDate() !== Number(m[1]) || t.getFullYear() < 1920 || t > new Date()) return null;
-  return t;
-}
-
