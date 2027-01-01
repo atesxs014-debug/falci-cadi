@@ -4,8 +4,10 @@ import { Alert, Image, Pressable, Text, TextInput, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Fincan } from "@/components/Cadi";
 import { Ikon, type IkonAdi } from "@/components/Ikon";
+import { OneriKarti } from "@/components/OneriKarti";
 import { Baslik, Dugme, Ekran, Hap, Kart, s as ui, T } from "@/components/Ui";
 import { altinYaz, magazaAl, tl } from "@/lib/magaza";
+import { oneriDurumu, type OneriDurumu } from "@/lib/oneri";
 import { useOturum } from "@/lib/oturum";
 import { KARTLA_ALTIN } from "@/lib/sabit";
 import { enCokAltin, indirimYuzde, sirdasMi, supabase, type MistikUrun, type Urun } from "@/lib/supabase";
@@ -30,6 +32,7 @@ export default function Magaza() {
   const [hareketler, setHareketler] = useState<Hareket[]>([]);
   const [mistik, setMistik] = useState<MistikUrun[] | null>(null);
   const [siparisler, setSiparisler] = useState<Siparis[]>([]);
+  const [oneri, setOneri] = useState<OneriDurumu | null>(null);
   const [ara, setAra] = useState("");
   const [kategori, setKategori] = useState<string | null>(null);
   const [siralama, setSiralama] = useState<Siralama>("onerilen");
@@ -52,6 +55,7 @@ export default function Magaza() {
 
   useEffect(() => {
     if (bolum !== "urun" || !profil) return;
+    oneriDurumu().then(setOneri);
     // "*": kategori / eski fiyat / ek görsel alanları kurulu değilse de sorgu çalışsın.
     supabase.from("mistik_urunler").select("*").eq("aktif", true)
       .order("sira").order("id").then(({ data }) => setMistik((data ?? []) as MistikUrun[]));
@@ -215,6 +219,7 @@ export default function Magaza() {
               );
             })}
           </View>
+          {oneri && <OneriKarti d={oneri} />}
           {siparisler.length > 0 && (
             <>
               <T tur="kalin" style={{ marginTop: 18, marginBottom: 8 }}>Siparişlerim</T>

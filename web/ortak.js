@@ -17,9 +17,11 @@
     });
   }
 
-  function davetKutusu(kutu, kod) {
+  function davetKutusu(kutu, kod, oneri) {
     if (!kod) return;
-    kutu.appendChild(el("p", "alt-yazi", "Uygulamaya girerken bu davet kodunu yaz, ilk falında ikinize de Altın hediye 🎁"));
+    kutu.appendChild(el("p", "alt-yazi", oneri
+      ? "Cadı Mağazası'nda ürünü alırken bu öneri kodunu yaz. Ödeyeceğin tutar değişmez, satış sana önerene yazılır 🕯"
+      : "Uygulamaya girerken bu davet kodunu yaz, ilk falında ikinize de Altın hediye 🎁"));
     const satir = el("div", "davet");
     satir.appendChild(el("div", "kod", kod));
     const b = el("button", "dugme cizgi kopyala", "Kopyala");

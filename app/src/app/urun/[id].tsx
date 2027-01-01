@@ -1,25 +1,33 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Image, Pressable, ScrollView, Text, useWindowDimensions, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from "react-native";
 import { AltinPara } from "@/components/AltinPara";
 import { Ikon } from "@/components/Ikon";
+import { OneriKarti } from "@/components/OneriKarti";
 import { SatisOnayi, satisOnayiGovde, satisOnayiTamam } from "@/components/SatisOnayi";
-import { Anahtar, Baslik, Dugme, Ekran, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
+import { Anahtar, Baslik, Dugme, Ekran, Kart, s as ui, SABIT_KAYDIRMA, T } from "@/components/Ui";
 import { altinYaz, tl } from "@/lib/magaza";
 import { odemeyeGit } from "@/lib/odeme";
+import { oneriDurumu, type OneriDurumu } from "@/lib/oneri";
 import { useOturum } from "@/lib/oturum";
 import { enCokAltin, indirimYuzde, supabase, type MistikUrun } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
 /** Cadı Mağazası ürünü (fiziksel): kartla Shopier'de ödenir, Altın yalnızca sınırlı indirim olarak kullanılır. */
 export default function UrunDetay() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, kod } = useLocalSearchParams<{ id: string; /** ürün linkinden gelen öneri kodu */ kod?: string }>();
   const { profil, ayarlar } = useOturum();
   const [m, setM] = useState<MistikUrun | null | undefined>(undefined);
   const [altinKullan, setAltinKullan] = useState(true);
   const [bekle, setBekle] = useState(false);
   const [foto, setFoto] = useState(0);
   const [onay, setOnay] = useState({ onBilgi: false, anlikIfa: false });
+  const [oneri, setOneri] = useState<OneriDurumu | null>(null);
+  const [oneriKodu, setOneriKodu] = useState("");
+  const [hakKullan, setHakKullan] = useState(true);
+  useEffect(() => { oneriDurumu().then(setOneri); }, []);
+  // Linkteki kod kutuya yazılır; kullanıcı görür, isterse siler. Kendi linkiyse boş kalır.
+  useEffect(() => { if (kod && oneri && kod.toUpperCase() !== oneri.kod) setOneriKodu(kod.toUpperCase().slice(0, 16)); }, [kod, oneri]);
   const { width } = useWindowDimensions();
   const galeriGenislik = width - 32; // Ekran yatay boşluğu (16 + 16)
   const yuzde = ayarlar?.mistik?.altin_max_yuzde ?? 20;
@@ -34,9 +42,10 @@ export default function UrunDetay() {
 
   const fiyat = Number(m.fiyat);
   const bakiye = profil?.altin ?? 0;
-  const enCok = enCokAltin(fiyat, yuzde);
+  const oneriIndirim = oneri && oneri.hak > 0 && hakKullan ? Math.round(fiyat * oneri.yuzde) / 100 : 0;
+  const enCok = Math.min(enCokAltin(fiyat, yuzde), Math.max(0, Math.floor(fiyat - oneriIndirim) - 1));
   const indirim = altinKullan ? Math.min(enCok, bakiye) : 0;
-  const odenecek = Math.round((fiyat - indirim) * 100) / 100;
+  const odenecek = Math.round((fiyat - indirim - oneriIndirim) * 100) / 100;
   const tukendi = m.stok !== null && m.stok <= 0;
   const fotolar = [m.gorsel, ...(m.gorseller ?? [])].filter((g): g is string => !!g && g.startsWith("https://"));
   const yuzdeIndirim = indirimYuzde(m);
@@ -44,7 +53,7 @@ export default function UrunDetay() {
   const ode = async () => {
     setBekle(true);
     try {
-      await odemeyeGit({ mistik: m.id, altin: indirim, onay: satisOnayiGovde(onay, false) });
+      await odemeyeGit({ mistik: m.id, altin: indirim, oneri: oneri?.acik ? oneriKodu.trim() : "", oneri_hakki: oneriIndirim > 0, onay: satisOnayiGovde(onay, false) });
     } catch (e) {
       Alert.alert("Ödeme", (e as Error).message);
     } finally {
@@ -93,9 +102,30 @@ export default function UrunDetay() {
         )}
       </Kart>
 
+      {!!oneri && oneri.hak > 0 && (
+        <Kart style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Ikon ad="hediye" boyut={24} renk={renk.altin} />
+          <View style={{ flex: 1 }}>
+            <T tur="kalin">Öneri indirimimi kullan (%{oneri.yuzde})</T>
+            <T tur="soluk" style={{ fontSize: 12 }}>{oneri.hak} hakkın var · her hak bir üründe geçer</T>
+          </View>
+          <Anahtar etiket="Öneri indirimimi kullan" deger={hakKullan} degis={setHakKullan} />
+        </Kart>
+      )}
+
+      {oneri?.acik && !tukendi && (
+        <Kart style={{ marginTop: 10 }}>
+          <T tur="kalin" style={{ fontSize: 13 }}>Öneri kodu (isteğe bağlı)</T>
+          <T tur="soluk" style={{ fontSize: 12, marginTop: 2, marginBottom: 8 }}>Bu ürünü sana biri önerdiyse kodunu yaz. Ödeyeceğin tutar değişmez, satış ona yazılır.</T>
+          <TextInput value={oneriKodu} onChangeText={setOneriKodu} autoCapitalize="characters" autoCorrect={false} maxLength={16}
+            accessibilityLabel="Öneri kodu" placeholder="CADI-XXXX" placeholderTextColor={renk.cokSoluk} style={ui.girdi} />
+        </Kart>
+      )}
+
       <Kart style={{ marginTop: 10 }}>
         <Satir sol="Ürün fiyatı" sag={`${tl(fiyat)}`} />
         {indirim > 0 && <Satir sol={`Altın indirimi (${indirim} Altın)`} sag={`−${tl(indirim)}`} yesil />}
+        {oneriIndirim > 0 && <Satir sol={`Öneri indirimi (%${oneri?.yuzde})`} sag={`−${tl(oneriIndirim)}`} yesil />}
         <Satir sol="Kargo" sag="Ücretsiz" />
         <View style={{ height: 1, backgroundColor: "rgba(255,255,255,0.08)", marginVertical: 6 }} />
         <Satir sol="Kartla ödenecek" sag={`${tl(odenecek)}`} kalin />
@@ -107,9 +137,10 @@ export default function UrunDetay() {
       <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>
         Fiyata KDV ve kargo dâhildir; ek ücret yoktur. Siparişi onayladığında ödeme yükümlülüğü altına girersin.{"\n"}
         Teslimat adresin ve kart bilgin Shopier güvenli ödeme sayfasında alınır. En geç 30 gün içinde teslim edilir.{"\n"}
-        Ödeme tamamlanmazsa kullandığın Altın hesabına geri döner.{"\n"}
+        Ödeme tamamlanmazsa kullandığın Altın ve indirim hakkı hesabına geri döner.{"\n"}
         Teslimden itibaren 14 gün içinde cayma hakkın vardır (ambalajı açılmış hijyen ürünleri hariç). Altın nakde çevrilmez.
       </T>
+      {oneri?.acik && <OneriKarti d={oneri} urun={{ id: m.id, ad: m.ad }} />}
     </Ekran>
   );
 }

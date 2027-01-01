@@ -39,8 +39,11 @@
   // Davet kodu kısa linkte yolda ({site}/CADI-AB12), eski linklerde ?davet= içinde gelir.
   const yoldaki = (location.pathname.match(/^\/(cadi-[a-z0-9]+)\/?$/i) || [])[1];
   const kod = (yoldaki || new URLSearchParams(location.search).get("davet") || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").slice(0, 16);
-  FALCI.uygulamayaYonlendir("");
-  FALCI.davetKutusu(document.getElementById("davet"), kod);
+  // Ürün önerisi linki: {site}/CADI-AB12?urun=12 uygulamada ürünü öneri kodu dolu olarak açar.
+  const urunNo = new URLSearchParams(location.search).get("urun");
+  const oneri = !!kod && urunNo !== null;
+  FALCI.uygulamayaYonlendir(!oneri ? "" : /^\d{1,9}$/.test(urunNo) ? "urun/" + urunNo + "?kod=" + kod : "magaza?bolum=urun");
+  FALCI.davetKutusu(document.getElementById("davet"), kod, oneri);
   FALCI.magazaDugmeleri(document.getElementById("magaza"));
 </script>
 </body>
