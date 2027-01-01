@@ -1,6 +1,6 @@
 import * as WebBrowser from "expo-web-browser";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Alert, Pressable, Text, View } from "react-native";
 import { Cadi } from "@/components/Cadi";
 import { Ikon } from "@/components/Ikon";
 import { Dugme, Ekran, Kart, T } from "@/components/Ui";
@@ -69,7 +69,8 @@ export default function Onay() {
         if (!profil) return;
         setBekle(true);
         const simdi = new Date().toISOString();
-        await supabase.from("profiller").update({ yas_onay: true, kvkk_onay_at: simdi, ...(reklam ? { kisisel_reklam_izni: true, kisisel_reklam_at: simdi } : {}) }).eq("id", profil.id);
+        const { error } = await supabase.from("profiller").update({ yas_onay: true, kvkk_onay_at: simdi, ...(reklam ? { kisisel_reklam_izni: true, kisisel_reklam_at: simdi } : {}) }).eq("id", profil.id);
+        if (error) { setBekle(false); Alert.alert("Cadı Falı", "Onayın kaydedilemedi. İnternet bağlantını kontrol edip tekrar dener misin?"); return; }
         // "Falım hazır" bildirimi varsayılan açıktır; izin ilk fal gönderilirken istenir.
         const secilen: BildirimTuru[] = [...(bildirim ? ["bildirim_izni" as const] : []), ...(kampanya ? ["bildirim_kampanya" as const] : [])];
         await bildirimleriAc(profil.id, secilen);

@@ -76,13 +76,17 @@ export default function FalSonucu() {
   const { ayarlar } = useOturum();
   const { id } = useLocalSearchParams<{ id: string }>();
   const [fal, setFal] = useState<Fal | null>(null);
+  const [yok, setYok] = useState(false);
   const [simdi, setSimdi] = useState(Date.now());
 
   useEffect(() => {
-    let iptal = false;
+    let iptal = false, bitti = false;
     const getir = async () => {
-      const { data } = await supabase.from("fallar").select("*").eq("id", id).single();
-      if (!iptal && data) setFal(data as Fal);
+      if (bitti) return;
+      const { data, error } = await supabase.from("fallar").select("*").eq("id", id).maybeSingle();
+      if (iptal) return;
+      if (data) { setFal(data as Fal); bitti = data.durum !== "hazirlaniyor"; }
+      else if (!error) { setYok(true); bitti = true; }
     };
     getir();
     const t = setInterval(() => { setSimdi(Date.now()); getir(); }, 5000);
@@ -93,6 +97,7 @@ export default function FalSonucu() {
   // Fal ekranda görüldüyse (ya da okunamadıysa) "Falın hazır" bildirimi artık gereksiz.
   useEffect(() => { if (hazir || fal?.durum === "hata") falBildirimiIptal(id); }, [hazir, fal?.durum, id]);
 
+  if (yok) return <Ekran><Baslik ust="FALLARIM" baslik="Fal bulunamadı" /><Kart><T tur="soluk">Bu fal hesabında yok ya da silinmiş.</T></Kart></Ekran>;
   if (!fal) return <Yukleniyor />;
   const b = TUR_BILGI[fal.tur];
   const kartlar = (fal.girdi.kartlar ?? []) as { konum: string; kart: string; id?: string; ters: boolean }[];

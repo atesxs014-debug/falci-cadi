@@ -3,17 +3,34 @@ import { useFonts } from "expo-font";
 import * as Notifications from "expo-notifications";
 import { router, Stack, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect, useRef } from "react";
-import { AppState } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { AppState, View } from "react-native";
 import mobileAds from "react-native-google-mobile-ads";
-import { Yukleniyor } from "@/components/Ui";
+import { Dugme, Ekran, T, Yukleniyor } from "@/components/Ui";
 import { arkaplanKur } from "@/lib/arkaplan";
 import { bildirimleriTazele, panelBildirimleriniGoster } from "@/lib/bildirim";
 import { OturumSaglayici, useOturum } from "@/lib/oturum";
+import { supabase } from "@/lib/supabase";
 import { renk } from "@/lib/tema";
 
+/** Oturum açık ama profil okunamıyor: sonsuza dek dönen bir ekran yerine ne olduğunu söyler. */
+function BaglantiYok() {
+  const { yenile } = useOturum();
+  const [bekle, setBekle] = useState(false);
+  return (
+    <Ekran>
+      <View style={{ flex: 1, justifyContent: "center", gap: 14 }}>
+        <T tur="baslik" style={{ textAlign: "center" }}>Bağlanamadık</T>
+        <T tur="soluk" style={{ textAlign: "center" }}>İnternet bağlantını kontrol et. Bağlantı gelince kendiliğinden açılır.</T>
+        <Dugme yazi="Tekrar Dene" yukleniyor={bekle} onPress={async () => { setBekle(true); await yenile(); setBekle(false); }} />
+        <Dugme yazi="Çıkış Yap" tur="cizgi" onPress={() => supabase.auth.signOut({ scope: "local" })} />
+      </View>
+    </Ekran>
+  );
+}
+
 function Gezinti() {
-  const { oturum, profil, hazir } = useOturum();
+  const { oturum, profil, hazir, profilHatasi } = useOturum();
   const sifrede = usePathname() === "/sifre";
   const girisli = !!oturum;
   const onayli = !!profil?.yas_onay;
@@ -55,6 +72,7 @@ function Gezinti() {
     return () => { clearInterval(sayac); abone.remove(); };
   }, [icerde, profilNo]);
 
+  if (hazir && oturum && !profil && !sifrede && profilHatasi) return <BaglantiYok />;
   if (!hazir || (oturum && !profil && !sifrede)) return <Yukleniyor />;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: renk.arka }, animation: "fade" }}>

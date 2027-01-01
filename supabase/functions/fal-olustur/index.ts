@@ -33,6 +33,7 @@ Deno.serve(async (req) => {
   if (!p.yas_onay) return hata("Önce 18 yaş ve KVKK onayını vermelisin", 403);
 
   // ---- Ödeme ----
+  let kullanilanReklamlar: number[] = [];
   if (govde.odeme === "hak") {
     const { data: kalan } = await db.rpc("hak_ekle", { uid: k.id, adet: -1 });
     if (kalan === null) return hata("Fal hakkın kalmadı", 402);
@@ -55,6 +56,7 @@ Deno.serve(async (req) => {
       if (isaretlenen?.length) await db.from("reklam_izlemeleri").update({ kullanildi: false }).in("id", isaretlenen.map((r) => r.id));
       return hata("Tekrar dene", 409);
     }
+    kullanilanReklamlar = isaretlenen!.map((r) => r.id);
   } else if (govde.odeme === "sirdas") {
     if (!sirdasMi(p)) return hata("Sırdaş üyeliğin yok", 402);
     const sinir = new Date(Date.now() - 7 * 24 * 3600_000).toISOString();
@@ -65,11 +67,14 @@ Deno.serve(async (req) => {
     return hata("Geçersiz ödeme türü");
   }
 
-  // Hata olursa ödenen şeyi geri verir: hak ise hakkı, reklam/sırdaş ise bekleme süresini.
+  // Hata olursa ödenen şeyi geri verir: hak ise hakkı, reklam ise izlenen reklamları ve bekleme süresini, sırdaş ise haftalık hakkı.
   const iadeEt = async () => {
     if (govde.odeme === "hak") await db.rpc("hak_ekle", { uid: k.id, adet: 1 });
-    else if (govde.odeme === "reklam") await db.from("profiller").update({ son_reklam_fali: p.son_reklam_fali }).eq("id", k.id);
-    else await db.from("profiller").update({ sirdas_son_bedava: p.sirdas_son_bedava }).eq("id", k.id);
+    else if (govde.odeme === "reklam") {
+      await db.from("profiller").update({ son_reklam_fali: p.son_reklam_fali }).eq("id", k.id);
+      // Süreleri de tazelenir; yoksa 8 saati dolmak üzere olan reklamlar geri verilir verilmez silinirdi.
+      await db.from("reklam_izlemeleri").update({ kullanildi: false, olusturuldu: new Date().toISOString() }).in("id", kullanilanReklamlar);
+    } else await db.from("profiller").update({ sirdas_son_bedava: p.sirdas_son_bedava }).eq("id", k.id);
   };
 
   // ---- Tarot kartlarını sunucu çeker (hile yapılamasın diye) ----
