@@ -4,31 +4,9 @@ on:
     branches: [claude/project-thread-o98uo8]
 permissions:
   contents: read
+  actions: read
 jobs:
-  derle:
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: npm, cache-dependency-path: app/package-lock.json }
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - working-directory: app
-        run: |
-          npm ci
-          node -e '
-            const f=require("fs"),a=JSON.parse(f.readFileSync("app.json"));
-            a.expo.extra.supabaseUrl="http://localhost:9999";
-            const b=a.expo.plugins.find(p=>p[0]==="expo-build-properties")[1].android;
-            b.buildArchs=["x86_64"]; b.usesCleartextTraffic=true;
-            f.writeFileSync("app.json",JSON.stringify(a));'
-          npx expo prebuild -p android --no-install
-          cd android && ./gradlew assembleRelease --no-daemon --console=plain
-      - uses: actions/upload-artifact@v4
-        with: { name: test-apk, path: app/android/app/build/outputs/apk/release/app-release.apk }
   dene:
-    needs: derle
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -40,7 +18,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: actions/download-artifact@v4
-        with: { name: test-apk }
+        with: { name: test-apk, run-id: 53208363145, github-token: "${{ github.token }}" }
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -52,7 +30,11 @@ jobs:
             adb install -r app-release.apk
             python3 -u app/test-sehir/test.py
       - if: always()
-        run: cat sunucu.log | tail -60
+        run: |
+          tail -40 sunucu.log
+          cd cikti; for f in kayit-1-liste kayit-3-klavye-ordu kayit-2-liste-sonu bulunamadi; do
+            [ -f $f.png ] && convert $f.png -resize 360x -quality 60 $f.jpg && echo "RESIM $f $(base64 -w0 $f.jpg)" || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "ekranlar-${{ matrix.api }}", path: cikti }

@@ -14,9 +14,13 @@ def dok():
             return [(n.get("text"), n.get("content-desc"), [int(v) for v in re.findall(r"\d+", n.get("bounds"))], n.get("class")) for n in ET.fromstring(x).iter("node")]
         time.sleep(1)
     cek("dokum-hatasi"); sys.exit("ekran okunamadi")
+def kapat_anr():
+    for n in dok():
+        if n[0] in ("Wait", "Bekle"): dokun(n)
 def bul(f, sure=30):
     son = time.time() + sure
     while True:
+        kapat_anr()
         for n in dok():
             if f(n) and n[2][3] > n[2][1]: return n
         if time.time() > son: cek("bulunamadi"); print([(n[0], n[1]) for n in dok() if n[0] or n[1]]); sys.exit("oge bulunamadi")
@@ -55,8 +59,8 @@ def asagi(f):
         for n in dok():
             if f(n) and n[2][3] - n[2][1] > 20 and n[2][3] < H - 40: return n
         sh(f"input swipe {W//2} 800 {W//2} 500 400"); time.sleep(.8)
-    cek("bulunamadi"); sys.exit("asagida bulunamadi")
-dokun(asagi(desc("E-posta ile Devam Et")))
+    cek("bulunamadi"); print([(n[0], n[1], n[2]) for n in dok() if n[0] or n[1]]); sys.exit("asagida bulunamadi")
+bul(desc("E-posta ile Devam Et"), 120); dokun(asagi(desc("E-posta ile Devam Et")))
 dokun(asagi(lambda n: "ornek@mail.com" in (n[0] or ""))); sh("input text t@t.co"); klavye_kapat()
 dokun(asagi(lambda n: "••" in (n[0] or ""))); sh("input text sifre123"); klavye_kapat()
 dokun(asagi(desc("Giriş Yap"))); time.sleep(4)
