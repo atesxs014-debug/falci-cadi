@@ -45,6 +45,14 @@ export async function ayar<T = Record<string, unknown>>(db: SupabaseClient, anah
   return data.deger as T;
 }
 
+/** Yapay zekâ çağrısının giderini kaydeder (panel › Reklam ve Davet). Kayıt hatası kullanıcıyı etkilemez. */
+export function giderKaydi(db: SupabaseClient, user_id: string, kaynak: "reklam" | "hak" | "sirdas" | "sohbet", kaliteli: boolean) {
+  return async (g: { model: string; girdi_token: number; cikti_token: number; usd: number }) => {
+    const { error } = await db.from("yapay_zeka_giderleri").insert({ user_id, kaynak, kaliteli, ...g });
+    if (error) console.error("gider kaydı", error);
+  };
+}
+
 export function sirdasMi(p: { sirdas_bitis: string | null }): boolean {
   return !!p.sirdas_bitis && new Date(p.sirdas_bitis) > new Date();
 }

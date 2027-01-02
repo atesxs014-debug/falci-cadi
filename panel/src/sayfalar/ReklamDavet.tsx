@@ -10,6 +10,31 @@ type Veri = {
     en_cok: { id: string; ad: string | null; davet_kodu: string; adet: number; odullu: number }[] };
 };
 
+type Kar = { bin_gelir: number; gelir: number; bedava_gider: number; sohbet_gider: number; parali_gider: number; reklam_fali: number;
+  reklam_fali_ort: number | null; test_reklam: boolean; baslangic: string | null };
+const usd = (n: number) => `${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: Math.abs(n) < 1 ? 4 : 2 })} $`;
+
+function ReklamKari({ gun }: { gun: number }) {
+  const { veri: k, hata } = useVeri(() => rpc<Kar>("yonetim_reklam_kar", { gun }), [gun]);
+  if (hata) return <HataKutu mesaj={hata} />;
+  if (!k) return <Yukleniyor />;
+  const kar = k.gelir - k.bedava_gider;
+  return (
+    <>
+      <h3 className="bolum">Reklam kârı (tahmini)</h3>
+      {k.test_reklam && <div className="uyari">Test reklamı açık. Test reklamları para kazandırmaz, bu yüzden gerçek gelir buradakinden düşük olabilir.</div>}
+      <div className="kartlar">
+        <Istatistik vurgu etiket={kar >= 0 ? "Kâr" : "Zarar"} deger={usd(Math.abs(kar))} alt="gelir − bedava kullanım gideri" />
+        <Istatistik etiket="Reklam geliri" deger={usd(k.gelir)} alt={`1000 izlemeye ${usd(k.bin_gelir)}`} />
+        <Istatistik etiket="Bedava fal ve sohbet gideri" deger={usd(k.bedava_gider)} alt={`sohbet ${usd(k.sohbet_gider)}`} />
+        <Istatistik etiket="Reklamlı fal başına gider" deger={k.reklam_fali_ort == null ? "—" : usd(Number(k.reklam_fali_ort))} />
+        <Istatistik etiket="Paralı falların gideri" deger={usd(k.parali_gider)} alt="satış gelirinden karşılanır" />
+      </div>
+      <p className="soluk kucuk">Gider {k.baslangic ? new Date(k.baslangic).toLocaleDateString("tr-TR") : "ilk falla"} itibarıyla ölçülüyor; öncesi kayıtlı değil. 1000 izleme gelirini <a href="#ayarlar">Fiyatlar ve Ayarlar</a> sayfasından AdMob'daki gerçek değerle güncelle.</p>
+    </>
+  );
+}
+
 export function ReklamDavet() {
   const [gun, setGun] = useState<"7" | "30" | "90">("30");
   const [seri, setSeri] = useState<"izlenme" | "fal">("izlenme");
@@ -21,6 +46,8 @@ export function ReklamDavet() {
     <>
       <div className="baslik-satir"><h1>Reklam ve Davet</h1>
         <Sekmeler deger={gun} degis={setGun} secenekler={[["7", "7 gün"], ["30", "30 gün"], ["90", "90 gün"]]} /></div>
+
+      <ReklamKari gun={Number(gun)} />
 
       <h3 className="bolum">Ödüllü reklamlar</h3>
       <div className="kartlar">

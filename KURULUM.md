@@ -194,7 +194,7 @@ Yönetici hesabında Supabase **iki adımlı doğrulamayı (MFA)** aç ve güçl
 
 ## Yorum motoru hakkında
 
-Fal yorumları **Claude Sonnet 5.5**, sohbet ve günün fısıltısı **Claude Haiku 5.5** ile hazırlanır (Supabase secret `FAL_MODELI` / `SOHBET_MODELI` ile değiştirilebilir) (`supabase/functions/_shared/cadi.ts`). Güvenlik sınıflandırıcısı bir isteği reddederse, istek otomatik olarak uygun bir yedek modele yönlendirilir (`fallbacks: "default"`); böylece kullanıcı boş yorum görmez. Hata olursa kullanıcının hakkı iade edilir.
+Kartla ödenen paranın karşıladığı fallar **Claude Sonnet 5.5**; reklamla ya da bedava açılan fallar, sohbet ve günün fısıltısı **Claude Haiku 5.5** ile hazırlanır (Supabase secret `FAL_MODELI` / `UCUZ_FAL_MODELI` / `SOHBET_MODELI` ile değiştirilebilir) (`supabase/functions/_shared/cadi.ts`). Güvenlik sınıflandırıcısı bir isteği reddederse, istek otomatik olarak uygun bir yedek modele yönlendirilir (`fallbacks: "default"`); böylece kullanıcı boş yorum görmez. Hata olursa kullanıcının hakkı iade edilir.
 
 ## Fal paylaşım sitesi (web/)
 

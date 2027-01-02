@@ -1,7 +1,7 @@
 // Cadı Falı ile sohbet. Mesajlar satın alınan ya da reklamla kazanılan mesaj hakkından düşer
 // (yönetim panelinden günlük ücretsiz mesaj da açılabilir). Sırdaş üyeler sınırsız.
 // İstekte fal_id varsa cevap o fala göre verilir ("Sohbete Sor").
-import { ayar, cors, hata, json, kullanici, sirdasMi, yonetici } from "../_shared/ortak.ts";
+import { ayar, cors, giderKaydi, hata, json, kullanici, sirdasMi, yonetici } from "../_shared/ortak.ts";
 import { sohbetYanit, type SohbetFali } from "../_shared/cadi.ts";
 
 Deno.serve(async (req) => {
@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
 
   let cevap: string;
   try {
-    cevap = await sohbetYanit(sirali as { rol: "user" | "assistant"; icerik: string }[], p, fal);
+    cevap = await sohbetYanit(sirali as { rol: "user" | "assistant"; icerik: string }[], p, fal, giderKaydi(db, k.id, "sohbet", false));
   } catch (e) {
     console.error("sohbet yanıtı alınamadı", e);
     // Cevap gelmediyse harcanan mesaj hakkını geri ver.
