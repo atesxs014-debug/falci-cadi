@@ -1,7 +1,8 @@
 // Yeni fal isteği: ödemeyi (fal hakkı / reklam / sırdaş bedava hakkı) düşer, falı kaydeder,
 // yorumu arka planda üretir. Yorum, hazir_olma_zamani gelince uygulamada görünür.
-import { ayar, cors, hata, json, kullanici, sirdasMi, yonetici } from "../_shared/ortak.ts";
-import { falYorumla, TAROT_KARTLARI } from "../_shared/cadi.ts";
+import { ayar, cors, giderKaydi, hata, json, kullanici, sirdasMi, yonetici } from "../_shared/ortak.ts";
+import { falYorumla } from "../_shared/cadi.ts";
+import { TAROT_KARTLARI } from "../_shared/tarot.ts";
 
 const TURLER = ["kahve", "tarot", "ruya", "el", "ask", "yildizname"] as const;
 type Tur = typeof TURLER[number];
@@ -123,7 +124,14 @@ Deno.serve(async (req) => {
         const tip = dosya.type === "image/png" ? "image/png" : dosya.type === "image/webp" ? "image/webp" : "image/jpeg";
         resimler.push({ media_type: tip as "image/jpeg" | "image/png" | "image/webp", data: btoa(ikili) });
       }
-      const sonuc = await falYorumla(govde.tur, girdi, p, resimler);
+      // Reklamlı fal hep ucuz modelle; hak ve Sırdaş falı, kullanıcının ödediği para karşılıyorsa kaliteli modelle yazılır.
+      let kaliteli = false;
+      if (govde.odeme !== "reklam") {
+        const { data, error: eKalite } = await db.rpc("fal_kaliteli_mi", { uid: k.id });
+        if (eKalite) console.error("fal kalitesi", eKalite);
+        kaliteli = data === true;
+      }
+      const sonuc = await falYorumla(govde.tur, girdi, p, resimler, kaliteli, giderKaydi(db, k.id, govde.odeme, kaliteli));
       await db.from("fallar").update({
         durum: "hazir", yorum: sonuc.yorum, ozet: sonuc.ozet, puanlar: sonuc.puanlar, semboller: sonuc.semboller,
       }).eq("id", fal.id);

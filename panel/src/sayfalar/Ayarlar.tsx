@@ -8,6 +8,7 @@ type Bolum = { anahtar: string; baslik: string; aciklama: string; alanlar: Alan[
 const BOLUMLER: Bolum[] = [
   { anahtar: "panel", baslik: "Panel", aciklama: "Yalnızca panelde kullanılır, uygulamayı etkilemez.", alanlar: [
     { k: "shopier_komisyon_yuzde", etiket: "Shopier komisyonu", birim: "%", min: 0, max: 50, adim: 0.01, ipucu: "Net ciro hesabı için. Shopier panelindeki oranı yaz." },
+    { k: "reklam_bin_gelir_usd", etiket: "1000 reklam izlemesinin geliri", birim: "$", min: 0, max: 100, adim: 0.01, ipucu: "Reklam kârı hesabı için. AdMob'daki eBGBM (eCPM) değerini yaz." },
     { k: "aylik_hedef", etiket: "Aylık ciro hedefi", birim: "₺", min: 0, adim: 100 },
   ] },
   { anahtar: "reklam", baslik: "Reklamla ücretsiz fal", aciklama: "Ödüllü reklam izleyerek kazanılan fal.", alanlar: [

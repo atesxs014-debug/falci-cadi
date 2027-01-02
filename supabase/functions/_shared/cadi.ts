@@ -2,12 +2,23 @@ import Anthropic from "npm:@anthropic-ai/sdk";
 import { z } from "npm:zod";
 import { gerekli } from "./ortak.ts";
 
-// Maliyet/kalite dengesi: fal yorumu Sonnet 5.5 (fotoğrafı iyi okur), sohbet ve günün fısıltısı Haiku 5.5 (çok ucuz).
-// Supabase secret ile değiştirilebilir: FAL_MODELI, SOHBET_MODELI (ör. claude-opus-5-5).
+// Maliyet/kalite dengesi: parası ödenmiş fal Sonnet 5.5 (fotoğrafı iyi okur); reklamla/bedava açılan fal, sohbet ve
+// günün fısıltısı Haiku 5.5 (çok ucuz, reklam geliri gideri karşılasın diye).
+// Supabase secret ile değiştirilebilir: FAL_MODELI, UCUZ_FAL_MODELI, SOHBET_MODELI.
 export const FAL_MODELI = () => Deno.env.get("FAL_MODELI") ?? "claude-sonnet-5-5";
+export const UCUZ_FAL_MODELI = () => Deno.env.get("UCUZ_FAL_MODELI") ?? "claude-haiku-5-5";
 export const SOHBET_MODELI = () => Deno.env.get("SOHBET_MODELI") ?? "claude-haiku-5-5";
 /** Sunucu tarafı yedek model yalnızca Opus/Sonnet 5.x ve Fable'da var; Haiku'da gönderilmez. */
 const yedek = (model: string) => (model.startsWith("claude-haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" as const });
+
+/** Milyon token başına dolar (girdi, çıktı). Listede olmayan model en pahalısı gibi sayılır ki gider düşük görünmesin. */
+const FIYAT: [string, number, number][] = [["claude-haiku-5", 0.1, 0.5], ["claude-sonnet-5", 2, 10], ["claude-opus-5-", 4, 20]];
+export type Gider = { model: string; girdi_token: number; cikti_token: number; usd: number };
+type GiderYaz = (g: Gider) => Promise<void>;
+function gider(model: string, u: { input_tokens: number; output_tokens: number }): Gider {
+  const [, g, c] = FIYAT.find(([on]) => model.startsWith(on)) ?? ["", 10, 50];
+  return { model, girdi_token: u.input_tokens, cikti_token: u.output_tokens, usd: (u.input_tokens * g + u.output_tokens * c) / 1e6 };
+}
 
 let _istemci: Anthropic | null = null;
 export function claude(): Anthropic {
@@ -75,8 +86,6 @@ export const FAL_JSON_SEMA: Record<string, unknown> = {
 };
 export type Fal = z.infer<typeof FalSemasi>;
 
-export { TAROT_KARTLARI } from "./tarot.ts";
-
 type Profil = { ad?: string | null; dogum_tarihi?: string | null; gunes_burcu?: string | null; yukselen?: string | null; iliski?: string | null; cinsiyet?: string | null };
 
 function profilMetni(p: Profil): string {
@@ -104,6 +113,8 @@ export async function falYorumla(
   girdi: Record<string, unknown>,
   profil: Profil,
   fotograflar: { media_type: "image/jpeg" | "image/png" | "image/webp"; data: string }[],
+  kaliteli: boolean,
+  giderYaz: GiderYaz,
 ): Promise<Fal> {
   const icerik: Anthropic.Beta.BetaContentBlockParam[] = fotograflar.map((f) => ({
     type: "image" as const,
@@ -127,20 +138,31 @@ export async function falYorumla(
     }
   }
 
-  const yanit = await claude().beta.messages.create({
-    model: FAL_MODELI(),
-    max_tokens: 8000,
-    ...yedek(FAL_MODELI()),
-    output_config: {
-      effort: "medium",
-      format: { type: "json_schema", schema: FAL_JSON_SEMA },
-    },
-    system: KARAKTER,
-    messages: [{ role: "user", content: icerik }],
-  });
-  if (yanit.stop_reason === "refusal") throw new Error("Yorum üretilemedi (reddedildi)");
-  const metin = yanit.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-  return FalSemasi.parse(JSON.parse(metin));
+  const model = kaliteli ? FAL_MODELI() : UCUZ_FAL_MODELI();
+  // Ucuz modelde bozuk/yarım yanıt bir kez daha denenir. 5000 token sınırıyla iki deneme bile yaklaşık 0,7 senti geçmez (3 reklam ≈ 0,75 sent).
+  const denemeler = kaliteli ? 1 : 2;
+  for (let deneme = 1; ; deneme++) {
+    const yanit = await claude().beta.messages.create({
+      model,
+      max_tokens: kaliteli ? 8000 : 5000,
+      ...yedek(model),
+      output_config: {
+        effort: "medium",
+        format: { type: "json_schema", schema: FAL_JSON_SEMA },
+      },
+      system: KARAKTER,
+      messages: [{ role: "user", content: icerik }],
+    });
+    await giderYaz(gider(yanit.model, yanit.usage));
+    if (yanit.stop_reason === "refusal") throw new Error("Yorum üretilemedi (reddedildi)");
+    try {
+      const metin = yanit.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+      return FalSemasi.parse(JSON.parse(metin));
+    } catch (e) {
+      if (deneme >= denemeler) throw e;
+      console.error("yorum bozuk geldi, yeniden deneniyor", yanit.stop_reason);
+    }
+  }
 }
 
 /** Sohbette konuşulan falın özeti (kullanıcı fal sonucundan "Sohbete Sor"a bastıysa). */
@@ -151,7 +173,8 @@ const TUR_ADI: Record<string, string> = { kahve: "kahve falı", tarot: "tarot a�
 export async function sohbetYanit(
   gecmis: { rol: "user" | "assistant"; icerik: string }[],
   profil: Profil,
-  fal?: SohbetFali | null,
+  fal: SohbetFali | null,
+  giderYaz: GiderYaz,
 ): Promise<string> {
   const falMetni = fal
     ? `\n\nKullanıcı şu an sana daha önce baktığın ${TUR_ADI[fal.tur] ?? "fal"} hakkında soru soruyor (${new Date(fal.olusturuldu).toLocaleDateString("tr-TR")}). Cevaplarını bu fala dayandır, falda yazanlarla çelişme; falda olmayan bir şey sorulursa bu falın genel enerjisinden yola çıkarak yorumla.\nFal bilgileri: ${JSON.stringify(fal.girdi).slice(0, 1500)}\nSenin yorumun:\n${(fal.yorum ?? "").slice(0, 6000)}`
@@ -166,6 +189,7 @@ export async function sohbetYanit(
     system: sistem,
     messages: gecmis.map((m) => ({ role: m.rol, content: m.icerik })),
   });
+  await giderYaz(gider(yanit.model, yanit.usage));
   if (yanit.stop_reason === "refusal") return "Bu konuda yıldızlar sessiz kaldı canım… Başka neyi merak ediyorsun?";
   return yanit.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("").trim();
 }
