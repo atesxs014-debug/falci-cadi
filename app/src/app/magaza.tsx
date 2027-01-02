@@ -104,7 +104,7 @@ export default function Magaza() {
       <Baslik ust="MAĞAZA" baslik="Cadı Mağazası" />
 
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>
-        {([...(mistikAcik ? [["urun", "Ürünler"]] : []), ...(KARTLA_ALTIN ? [["yukle", "Altın Yükle"]] : []), ["fal", "Fal"], ["mesaj", "Sohbet"], ["sirdas", "Sırdaş"]] as [Bolum, string][]).map(([k, a]) => (
+        {([...(mistikAcik ? [["urun", "Ürünler"]] : []), ...(KARTLA_ALTIN ? [["yukle", "Altın Yükle"]] : []), ["fal", "Fal"], ["mesaj", "Sohbet"], ...(KARTLA_ALTIN ? [["sirdas", "Sırdaş"]] : [])] as [Bolum, string][]).map(([k, a]) => (
           <Hap key={k} yazi={a} secili={bolum === k} onPress={() => setBolum(k)} />
         ))}
       </View>
@@ -248,7 +248,7 @@ export default function Magaza() {
       ) : (
         <View style={{ marginTop: 12 }}>
           {liste[bolum].map(([k, u]) => {
-            const yetmez = altin < u.fiyat;
+            const yetmez = (bolum === "sirdas" ? profil?.altin_kart ?? 0 : altin) < u.fiyat;
             return (
               <Kart key={k} style={{ flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 8, padding: 12 }}>
                 <View style={{ width: 44, height: 44, borderRadius: 12, backgroundColor: renk.kutu, alignItems: "center", justifyContent: "center" }}>
@@ -266,7 +266,7 @@ export default function Magaza() {
               </Kart>
             );
           })}
-          {bolum === "sirdas" && <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 4 }}>Tek seferlik alımdır, otomatik yenilenmez.</T>}
+          {bolum === "sirdas" && <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 4 }}>Yalnızca kartla yüklenen Altınla alınır (sende {altinYaz(profil?.altin_kart)} var), kazanılan Altın geçmez.{"\n"}Tek seferlik alımdır, otomatik yenilenmez.</T>}
         </View>
       )}
 

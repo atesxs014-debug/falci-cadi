@@ -29,6 +29,8 @@ export type Profil = {
   fal_hakki: number;
   mesaj_hakki: number;
   altin: number;
+  /** Bakiyenin kartla yüklenen kısmı; Sırdaş yalnızca bununla alınır. */
+  altin_kart?: number;
   sirdas_bitis: string | null;
   sirdas_son_bedava: string | null;
   davet_kodu: string;

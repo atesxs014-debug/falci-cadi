@@ -147,10 +147,10 @@ export default function Profil() {
           <T tur="kalin" style={{ fontSize: 16 }}>{profil.ad}</T>
           <T tur="soluk" style={{ fontSize: 12 }}>{[profil.gunes_burcu, profil.yukselen && `Yükselen ${profil.yukselen}`].filter(Boolean).join(" · ")}</T>
         </View>
-        <Pressable onPress={() => router.push("/premium")} style={{ flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: renk.altin, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 }}>
+        {(sirdas || KARTLA_ALTIN) && <Pressable onPress={() => router.push("/premium")} style={{ flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: renk.altin, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 }}>
           <Ikon ad="tac" boyut={12} renk={renk.altin} />
           <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin, fontSize: 12 }}>{sirdas ? "Sırdaş" : "Sırdaş ol"}</Text>
-        </Pressable>
+        </Pressable>}
       </Kart>
       <View style={{ flexDirection: "row", gap: 10, marginTop: 10 }}>
         {[[(profil.altin ?? 0).toLocaleString("tr-TR"), "Altın", renk.altin], [String(profil.fal_hakki), "Fal hakkı", renk.sari], [`${profil.seri_gun} gün`, "Giriş serisi", renk.ates],
