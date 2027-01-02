@@ -220,7 +220,7 @@ function Urunler({ satir, gecmis, yenile }: { satir: AyarSatir; gecmis: Gecmis[]
         </table></div>
       </>}
       {tam && <div><button className="dugme ince" onClick={() => ekle("mesaj")}>＋ Mesaj paketi ekle</button></div>}
-      <h4>Cadının Sırdaşı üyelikleri (Altınla alınır)</h4>
+      <h4>Cadının Sırdaşı üyelikleri (yalnızca kartla yüklenen Altınla alınır)</h4>
       <div className="tablo-kap"><table className="tablo form-tablo">
         <thead><tr><th>Paket adı</th><th>Süre (gün)</th><th>Fiyat (Altın)</th><th /><th /></tr></thead>
         <tbody>{sirdas.map(([k, p]) => satirCiz(k, p, "gun"))}</tbody>

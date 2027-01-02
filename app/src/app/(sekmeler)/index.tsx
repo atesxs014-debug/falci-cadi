@@ -9,6 +9,7 @@ import { MagazaVitrini } from "@/components/MagazaVitrini";
 import { ReklamKarti } from "@/components/ReklamKarti";
 import { Ekran, Kart, T } from "@/components/Ui";
 import { useOturum } from "@/lib/oturum";
+import { KARTLA_ALTIN } from "@/lib/sabit";
 import { sirdasMi, supabase } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 
@@ -120,7 +121,7 @@ export default function AnaSayfa() {
         <MagazaVitrini />
       </View>
 
-      {!sirdasMi(profil) && (
+      {KARTLA_ALTIN && !sirdasMi(profil) && (
         <Kart altin onPress={() => router.push("/premium")} style={{ marginTop: 10, flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: renk.zeminPremium }}>
           <Ikon ad="tac" boyut={30} renk={renk.altin} />
           <View style={{ flex: 1 }}>

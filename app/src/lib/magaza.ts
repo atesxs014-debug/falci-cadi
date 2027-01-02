@@ -3,7 +3,7 @@ import { Alert } from "react-native";
 import { KARTLA_ALTIN } from "./sabit";
 import { supabase } from "./supabase";
 
-export type MagazaSonuc = { basarili: boolean; yetersiz?: boolean; mesaj: string; altin?: number; bedel?: number };
+export type MagazaSonuc = { basarili: boolean; yetersiz?: boolean; /** Sırdaş: kartla yüklenen Altın yetmiyor */ kart_gerek?: boolean; kart_altin?: number; mesaj: string; altin?: number; bedel?: number };
 
 /** Altınla mağazadan ürün alır (fal, mesaj, Sırdaş). Altın yetmezse yükleme ekranını önerir. */
 export async function magazaAl(urun: string, yenile: () => Promise<void>): Promise<boolean> {
@@ -12,7 +12,12 @@ export async function magazaAl(urun: string, yenile: () => Promise<void>): Promi
   if (error || !r) { Alert.alert("Mağaza", "Şu an satın alınamadı, tekrar dener misin?"); return false; }
   await yenile();
   if (r.basarili) return true;
-  if (r.yetersiz) {
+  if (r.kart_gerek && KARTLA_ALTIN) {
+    Alert.alert("Kartla yüklenen Altın gerekli", `Sırdaş üyeliği yalnızca kartla yüklenen Altınla alınır. ${r.bedel} Altın gerekiyor, sende kartla yüklenmiş ${r.kart_altin ?? 0} Altın var.`, [
+      { text: "Vazgeç", style: "cancel" },
+      { text: "Altın Yükle", onPress: () => router.push("/magaza?bolum=yukle") },
+    ]);
+  } else if (r.yetersiz) {
     Alert.alert("Altının yetmiyor", `Bunun için ${r.bedel} Altın gerekiyor, sende ${r.altin ?? 0} var.`, [
       { text: "Vazgeç", style: "cancel" },
       KARTLA_ALTIN ? { text: "Altın Yükle", onPress: () => router.push("/magaza?bolum=yukle") } : { text: "Altın Kazan", onPress: () => router.push("/kazan") },

@@ -70,12 +70,14 @@ export default function Premium() {
           </View>
         ))}
       </Kart>
+      {KARTLA_ALTIN ? <>
       <View style={{ flexDirection: "row", gap: 10, marginTop: 18 }}>
         <Plan k="sirdas_ay" baslik="Aylık" alt="30 gün" />
         <Plan k="sirdas_yil" baslik="Yıllık" alt={yil ? `ayda ${Math.round(yil.fiyat / 12)} Altın` : ""} />
       </View>
       <Dugme yazi={sirdasMi(profil) ? "Üyeliğimi Uzat" : "Sırdaş Ol"} ikon="tac" style={{ marginTop: 14 }} onPress={al} yukleniyor={bekle} devreDisi={!ayarlar?.urunler[secili]} />
-      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Altınla alınır, tek seferliktir, otomatik yenilenmez. Süre bitince istersen tekrar uzatırsın. {KARTLA_ALTIN ? "Altının yetmezse Mağazadan yükleyebilirsin." : "Altını reklam, görev ve davetle kazanırsın."}</T>
+      <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Yalnızca kartla yüklenen Altınla alınır (sende {altinYaz(profil?.altin_kart)} var), kazanılan Altın geçmez. Tek seferliktir, otomatik yenilenmez.</T>
+      </> : !sirdasMi(profil) && <T tur="soluk" style={{ textAlign: "center", fontSize: 13, marginTop: 18 }}>Sırdaş üyeliği şu an bu sürümde satışta değil.</T>}
     </Ekran>
   );
 }

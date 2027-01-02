@@ -8,6 +8,7 @@ import { Dugme, Ekran, Hap, Kart, SABIT_KAYDIRMA, T } from "@/components/Ui";
 import { icerikBildir } from "@/lib/icerikBildir";
 import { useOturum } from "@/lib/oturum";
 import { odulGelmediMetni, odulluReklamGoster, reklamYokMetni } from "@/lib/reklam";
+import { KARTLA_ALTIN } from "@/lib/sabit";
 import { fonksiyon, sirdasMi, supabase, type FalTuru } from "@/lib/supabase";
 import { renk, yazi } from "@/lib/tema";
 import { TUR_BILGI } from "@/lib/turler";
@@ -202,9 +203,9 @@ export default function Sohbet() {
                 <Dugme style={{ flex: 1 }} tur="mor" ikon="oynat" yazi={`Reklam İzle · +${reklamMesaj}`} onPress={reklamIzle} yukleniyor={reklamda} />
                 <Dugme style={{ flex: 1 }} ikon="kart" yazi="Mesaj Al" onPress={() => router.push("/magaza?bolum=mesaj")} />
               </View>
-              <Pressable onPress={() => router.push("/premium")}>
+              {KARTLA_ALTIN && <Pressable onPress={() => router.push("/premium")}>
                 <T tur="soluk" style={{ textAlign: "center", fontSize: 12, marginTop: 8 }}>Sınırsız sohbet için <Text style={{ color: renk.altin, fontFamily: yazi.cokKalin }}>Cadının Sırdaşı ol ›</Text></T>
-              </Pressable>
+              </Pressable>}
             </Kart>
           ) : (
             <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
